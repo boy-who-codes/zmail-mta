@@ -83,10 +83,11 @@ if [ -f "$ENV_FILE" ]; then
   chmod 600 "$ENV_FILE"
 fi
 
-# Restart backend if running so new credentials & signing secret take effect
+# Restart backend (and gateway so Nginx refreshes backend's container IP)
 if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q '^mailops-backend$'; then
   docker restart mailops-backend >/dev/null
-  echo "✓ Restarted mailops-backend with updated credentials."
+  docker restart mailops-gateway >/dev/null 2>&1 || true
+  echo "✓ Restarted mailops-backend and mailops-gateway with updated credentials."
 fi
 
 echo "=================================================="
