@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# HawkMTA Master Credential & Signing Secret Rotation Script
-# Generates a fresh random Master Admin ID, high-entropy Password, and
-# HMAC-SHA256 session signing key. Locks cred.txt permissions to 0600.
+# HawkMTA Master Credential & Signing Secret Setup / Rotation Script
+# Prompts the sysadmin to set their chosen Master ID & Password (or accepts
+# <username> <password> arguments), locks cred.txt (0600), and updates
+# AUTH_HMAC_SECRET + mailops-backend.
 # ==============================================================================
 
 set -euo pipefail
@@ -10,17 +11,38 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-CUSTOM_USER="${1:-}"
+NEW_USER="${1:-}"
+NEW_PASS="${2:-}"
 
-if [ -n "$CUSTOM_USER" ]; then
-  NEW_USER="$CUSTOM_USER"
-else
-  RAND_SUFFIX=$(openssl rand -hex 3)
-  NEW_USER="hawk_${RAND_SUFFIX}"
+if [ -z "$NEW_USER" ]; then
+  read -r -p "Enter new Master ID / Username [admin]: " input_user
+  NEW_USER="${input_user:-admin}"
 fi
 
-# Generate 24-char cryptographically random password
-NEW_PASS=$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9@#%^&*_-' | head -c 24)
+if [ -z "$NEW_PASS" ]; then
+  while true; do
+    read -r -s -p "Enter new Master Password (min 8 chars, or leave blank to auto-generate): " input_pass
+    echo ""
+    if [ -z "$input_pass" ]; then
+      NEW_PASS=$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9@#%^&*_-' | head -c 16)
+      echo "Auto-generated password: ${NEW_PASS}"
+      break
+    fi
+    if [ "${#input_pass}" -lt 8 ]; then
+      echo "❌ Password must be at least 8 characters. Try again."
+      continue
+    fi
+    read -r -s -p "Confirm Master Password: " confirm_pass
+    echo ""
+    if [ "$input_pass" != "$confirm_pass" ]; then
+      echo "❌ Passwords do not match. Try again."
+      continue
+    fi
+    NEW_PASS="$input_pass"
+    break
+  done
+fi
+
 NEW_HMAC=$(openssl rand -hex 32)
 
 # Write cred.txt with strict 0600 permissions
@@ -64,13 +86,12 @@ fi
 # Restart backend if running so new credentials & signing secret take effect
 if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -q '^mailops-backend$'; then
   docker restart mailops-backend >/dev/null
-  echo "✓ Restarted mailops-backend with rotated credentials and session secret."
+  echo "✓ Restarted mailops-backend with updated credentials."
 fi
 
 echo "=================================================="
-echo "  ✓ New HawkMTA Master Credentials Generated"
+echo "  ✓ HawkMTA Master Credentials Saved"
 echo "=================================================="
 echo "  Master ID / Username : ${NEW_USER}"
-echo "  Master Password      : ${NEW_PASS}"
 echo "  Saved to             : cred.txt (chmod 600)"
 echo "=================================================="
