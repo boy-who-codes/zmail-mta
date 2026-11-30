@@ -44,8 +44,8 @@ fi
 
 # If still empty, prompt or generate
 if [ -z "$ADMIN_USER" ]; then
-  read -r -p "Enter Master Admin Email / Username [zekea.me]: " input_user
-  ADMIN_USER="${input_user:-zekea.me}"
+  read -r -p "Enter Master Admin Email / Username [admin]: " input_user
+  ADMIN_USER="${input_user:-admin}"
 fi
 
 if [ -z "$ADMIN_PASS" ]; then

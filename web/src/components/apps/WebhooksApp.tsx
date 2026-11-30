@@ -238,12 +238,12 @@ export const WebhooksApp: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-[#ff69b4]/30 selection:text-white">
+    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-white/[0.18] selection:text-white">
       {/* Top Header & Metrics Bar */}
       <div className="border-b border-slate-800 bg-slate-900/60 p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ff69b4]/10 border border-[#ff69b4]/30 flex items-center justify-center text-[#ff69b4]">
+            <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               <Webhook className="w-5 h-5" />
             </div>
             <div>
@@ -270,7 +270,7 @@ export const WebhooksApp: React.FC = () => {
             <button
               onClick={handleTestEvent}
               disabled={testingEvent}
-              className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-[#ff69b4]/20"
+              className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
             >
               <Zap className="w-3.5 h-3.5" />
               {testingEvent ? "Sending..." : "Test Webhook Event"}
@@ -288,7 +288,7 @@ export const WebhooksApp: React.FC = () => {
               className="p-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/80 rounded-lg transition-all"
               title="Refresh"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#ff69b4]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#fcfdff]" : ""}`} />
             </button>
           </div>
         </div>
@@ -298,7 +298,7 @@ export const WebhooksApp: React.FC = () => {
           <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
             <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
               Stream Buffer Depth
-              <Layers className="w-3.5 h-3.5 text-[#ff69b4]" />
+              <Layers className="w-3.5 h-3.5 text-[#fcfdff]" />
             </div>
             <div className="text-xl font-bold text-white mt-1">
               {ingestStats.stream_depth.toLocaleString()}
@@ -346,7 +346,7 @@ export const WebhooksApp: React.FC = () => {
             onClick={() => setActiveTab("stream")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "stream"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -357,7 +357,7 @@ export const WebhooksApp: React.FC = () => {
             onClick={() => setActiveTab("webhooks")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "webhooks"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -368,7 +368,7 @@ export const WebhooksApp: React.FC = () => {
             onClick={() => setActiveTab("logs")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "logs"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -379,7 +379,7 @@ export const WebhooksApp: React.FC = () => {
             onClick={() => setActiveTab("verify")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "verify"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -414,12 +414,12 @@ export const WebhooksApp: React.FC = () => {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#ff69b4]" />
+                    <Zap className="w-4 h-4 text-[#fcfdff]" />
                     Distributed Redis Stream Ingestion Pipeline
                   </h3>
                   <p className="text-xs text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
                     To deliver tens of millions of emails daily without HTTP REST thread starvation or disk IO bottlenecks,
-                    MailOps uses an O(1) Redis Stream buffer (<code className="text-[#ff69b4]">XADD mailops:ingest:stream</code>).
+                    MailOps uses an O(1) Redis Stream buffer (<code className="text-[#fcfdff]">XADD mailops:ingest:stream</code>).
                     Incoming messages return an instant <code className="text-emerald-400">202 Accepted</code> acknowledgement in &lt;1ms, while a pool of 8 concurrent consumer goroutines validates suppressions, checks subaccount quotas, and streams messages directly to KumoMTA.
                   </p>
                 </div>
@@ -453,7 +453,7 @@ export const WebhooksApp: React.FC = () => {
                       onClick={() => setBenchmarkCount(count)}
                       className={`px-2.5 py-1 text-xs rounded border transition-all ${
                         benchmarkCount === count
-                          ? "bg-[#ff69b4]/15 border-[#ff69b4] text-[#ff69b4] font-semibold"
+                          ? "bg-white/[0.1] border-white/40 text-[#fcfdff] font-semibold"
                           : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
                       }`}
                     >
@@ -463,7 +463,7 @@ export const WebhooksApp: React.FC = () => {
                   <button
                     onClick={handleRunBenchmark}
                     disabled={benchmarking}
-                    className="px-3.5 py-1 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded transition-all flex items-center gap-1.5 shadow-sm shadow-[#ff69b4]/20"
+                    className="px-3.5 py-1 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     {benchmarking ? "Buffering..." : "Run Bulk Ingest"}
@@ -528,7 +528,7 @@ export const WebhooksApp: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowSubModal(true)}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Webhook
@@ -575,7 +575,7 @@ export const WebhooksApp: React.FC = () => {
                       {/* Secret */}
                       <div className="flex items-center gap-2 mt-2 text-[11px]">
                         <span className="text-slate-500">Signing Secret:</span>
-                        <code className="text-[#ff69b4] font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                        <code className="text-[#fcfdff] font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
                           {sub.secret}
                         </code>
                         <button
@@ -640,7 +640,7 @@ export const WebhooksApp: React.FC = () => {
               </div>
               <button
                 onClick={handleTestEvent}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
               >
                 <Zap className="w-3.5 h-3.5" />
                 Dispatch Test Event
@@ -710,14 +710,14 @@ export const WebhooksApp: React.FC = () => {
             <div>
               <h3 className="text-sm font-semibold text-white">HMAC-SHA256 Webhook Signature Verification</h3>
               <p className="text-xs text-slate-400 mt-1">
-                Every webhook HTTP POST sent by MailOps includes the <code className="text-[#ff69b4]">X-Mailops-Signature</code> header.
+                Every webhook HTTP POST sent by MailOps includes the <code className="text-[#fcfdff]">X-Mailops-Signature</code> header.
                 This allows your server to cryptographically verify that the payload originated from MailOps and was not altered in transit.
               </p>
             </div>
 
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
               <div className="text-xs font-semibold text-slate-300 mb-2">Signature Header Structure</div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-[#ff69b4]">
+              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-[#fcfdff]">
                 X-Mailops-Signature: t=1700000000,v1=9b3a4f82847c2e...
               </div>
               <p className="text-[11px] text-slate-400 mt-2">
@@ -774,7 +774,7 @@ def verify_mailops_signature(raw_body: bytes, header: str, secret: str) -> bool:
           <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Webhook className="w-4 h-4 text-[#ff69b4]" />
+                <Webhook className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Create Event Webhook Subscription</h3>
               </div>
               <button
@@ -796,7 +796,7 @@ def verify_mailops_signature(raw_body: bytes, header: str, secret: str) -> bool:
                   placeholder="e.g. Production Billing Event Consumer"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                 />
               </div>
 
@@ -810,7 +810,7 @@ def verify_mailops_signature(raw_body: bytes, header: str, secret: str) -> bool:
                   placeholder="https://api.yourdomain.com/webhooks/mailops"
                   value={subUrl}
                   onChange={(e) => setSubUrl(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                 />
               </div>
 
@@ -841,7 +841,7 @@ def verify_mailops_signature(raw_body: bytes, header: str, secret: str) -> bool:
                             setSubEvents(subEvents.filter((item) => item !== ev.id));
                           }
                         }}
-                        className="rounded border-slate-800 text-[#ff69b4] focus:ring-[#ff69b4]"
+                        className="rounded border-slate-800 text-[#fcfdff] focus:ring-white/30"
                       />
                       <span className="font-mono text-[11px] text-slate-300">{ev.label}</span>
                     </label>
@@ -860,7 +860,7 @@ def verify_mailops_signature(raw_body: bytes, header: str, secret: str) -> bool:
                 <button
                   type="submit"
                   disabled={creatingSub}
-                  className="px-4 py-2 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
                 >
                   {creatingSub ? "Creating..." : "Save Webhook"}
                 </button>

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { AppId, WindowInstance, ClusterStatus, SystemNotification, AuthUser } from "../types/os";
 import { APPS, INITIAL_CLUSTER_STATUS, INITIAL_NOTIFICATIONS } from "../data/mockData";
 import { fetchSystemStatus, getAuthMe, clearAuthSession } from "../lib/api";
+import { getRoundcubeUrl } from "../lib/roundcube";
 
 export type WallpaperId = "obsidian" | "midnight" | "matrix" | "aurora" | "slate" | "cosmic";
 
@@ -37,6 +38,7 @@ interface WindowManagerContextType {
   closeWindow: (windowId: string) => void;
   minimizeWindow: (windowId: string) => void;
   toggleMaximizeWindow: (windowId: string) => void;
+  snapWindow: (windowId: string, side: "left" | "right") => void;
   focusWindow: (windowId: string) => void;
   updateWindowBounds: (
     windowId: string,
@@ -210,6 +212,13 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const openApp = (appId: AppId) => {
+    if (appId === "webmail") {
+      if (typeof window !== "undefined") {
+        window.open(getRoundcubeUrl(), "_blank");
+      }
+      return;
+    }
+
     setWindows((prev) => {
       const maxZ = prev.length > 0 ? Math.max(...prev.map((w) => w.zIndex), 10) : 10;
       const nextZ = maxZ + 1;
@@ -321,6 +330,30 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
     );
   };
 
+  const snapWindow = (windowId: string, side: "left" | "right") => {
+    if (typeof window === "undefined") return;
+    const availableWidth = window.innerWidth;
+    const availableHeight = Math.max(400, window.innerHeight - 36 - 68);
+    const halfWidth = Math.floor(availableWidth / 2);
+
+    setWindows((prev) =>
+      prev.map((w) => {
+        if (w.id !== windowId) return w;
+        return {
+          ...w,
+          isMaximized: false,
+          isMinimized: false,
+          prevBounds: w.prevBounds || { x: w.x, y: w.y, width: w.width, height: w.height },
+          x: side === "left" ? 0 : halfWidth,
+          y: 36,
+          width: halfWidth,
+          height: availableHeight,
+        };
+      })
+    );
+    focusWindow(windowId);
+  };
+
   const focusWindow = (windowId: string) => {
     setWindows((prev) => {
       const target = prev.find((w) => w.id === windowId);
@@ -385,6 +418,7 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
         closeWindow,
         minimizeWindow,
         toggleMaximizeWindow,
+        snapWindow,
         focusWindow,
         updateWindowBounds,
         toggleNotificationCenter,

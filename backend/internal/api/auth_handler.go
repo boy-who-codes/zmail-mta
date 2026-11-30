@@ -2,22 +2,49 @@ package api
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"mailops.io/backend/internal/models"
 )
 
-// Session signing key secret
-const (
-	AuthHMACSecretKey = "mailops-enterprise-gdm-session-signing-secret-key-2026"
+var (
+	authSecretOnce sync.Once
+	authSecretKey  []byte
 )
+
+// getAuthHMACSecret dynamically loads or generates a 32-byte random HMAC-SHA256 signing key.
+func getAuthHMACSecret() []byte {
+	authSecretOnce.Do(func() {
+		if envSecret := strings.TrimSpace(os.Getenv("AUTH_HMAC_SECRET")); envSecret != "" {
+			authSecretKey = []byte(envSecret)
+			return
+		}
+		for _, p := range []string{"data/.auth_secret", "/app/data/.auth_secret"} {
+			if data, err := os.ReadFile(p); err == nil && len(strings.TrimSpace(string(data))) >= 16 {
+				authSecretKey = []byte(strings.TrimSpace(string(data)))
+				return
+			}
+		}
+		buf := make([]byte, 32)
+		_, _ = rand.Read(buf)
+		hexKey := hex.EncodeToString(buf)
+		authSecretKey = []byte(hexKey)
+		_ = os.MkdirAll("data", 0700)
+		_ = os.WriteFile(filepath.Join("data", ".auth_secret"), []byte(hexKey), 0600)
+	})
+	return authSecretKey
+}
 
 // GetMasterAdminCredentials dynamically resolves master credentials from environment variables or cred.txt file
 // No credentials are hardcoded anywhere in the codebase.
@@ -79,7 +106,7 @@ func GenerateAuthToken(user models.AuthUser) (string, error) {
 	}
 	payloadB64 := base64.RawURLEncoding.EncodeToString(payloadBytes)
 
-	mac := hmac.New(sha256.New, []byte(AuthHMACSecretKey))
+	mac := hmac.New(sha256.New, getAuthHMACSecret())
 	mac.Write([]byte(payloadB64))
 	sigB64 := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
 
@@ -96,7 +123,7 @@ func ValidateAuthToken(tokenStr string) (*models.AuthUser, error) {
 	payloadB64 := parts[0]
 	sigB64 := parts[1]
 
-	mac := hmac.New(sha256.New, []byte(AuthHMACSecretKey))
+	mac := hmac.New(sha256.New, getAuthHMACSecret())
 	mac.Write([]byte(payloadB64))
 	expectedSig := mac.Sum(nil)
 
@@ -151,7 +178,7 @@ func (s *Server) authenticateRequest(r *http.Request) (*models.AuthUser, error) 
 	return nil, fmt.Errorf("no authorization token provided")
 }
 
-// handleAuthLogin processes login for both Master Admin (zekea.me) and Tenants
+// handleAuthLogin processes login for both Master Admin and Tenants
 func (s *Server) handleAuthLogin(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, `{"error": "Method not allowed"}`, http.StatusMethodNotAllowed)
@@ -184,6 +211,14 @@ func (s *Server) handleAuthLogin(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 
+			http.SetCookie(w, &http.Cookie{
+				Name:     "mailops_session",
+				Value:    token,
+				Path:     "/",
+				HttpOnly: true,
+				SameSite: http.SameSiteLaxMode,
+				MaxAge:   7 * 24 * 3600,
+			})
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(models.AuthResponse{
 				Token:            token,

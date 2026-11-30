@@ -41,7 +41,8 @@ import {
   fetchIPPools,
   IPPool,
   testSmtpConnection,
-  SMTPTestResult
+  SMTPTestResult,
+  fetchDomains
 } from "../../lib/api";
 import { copyToClipboardSafe } from "../../lib/clipboard";
 
@@ -108,6 +109,8 @@ export const SmtpConnectApp: React.FC = () => {
 
   // Code snippets language state
   const [codeLang, setCodeLang] = useState<"nodejs" | "python" | "php" | "go" | "curl" | "wordpress">("nodejs");
+  const [availableDomains, setAvailableDomains] = useState<string[]>([]);
+  const [snippetDomain, setSnippetDomain] = useState<string>("your-domain.com");
 
   const copyToClipboard = async (text: string, id: string) => {
     const ok = await copyToClipboardSafe(text);
@@ -122,18 +125,26 @@ export const SmtpConnectApp: React.FC = () => {
       if (typeof window !== "undefined") {
         setClientHost(window.location.hostname || "localhost");
       }
-      const [info, wl, conn, creds, poolList] = await Promise.all([
+      const [info, wl, conn, creds, poolList, domList] = await Promise.all([
         fetchSmtpInfo().catch(() => null),
         fetchRelayWhitelist().catch(() => []),
         fetchIncomingConnections().catch(() => []),
         fetchSmtpCredentials().catch(() => []),
         fetchIPPools().catch(() => []),
+        fetchDomains().catch(() => []),
       ]);
       if (info) setHostInfo(info);
       if (Array.isArray(wl)) setWhitelist(wl);
       if (Array.isArray(conn)) setConnections(conn);
       if (Array.isArray(creds)) setCredentials(creds);
       if (Array.isArray(poolList)) setPools(poolList);
+      if (Array.isArray(domList) && domList.length > 0) {
+        const names = domList.map((d: any) => d.domain || d.DomainName || d.domain_name).filter(Boolean);
+        setAvailableDomains(names);
+        if (names.length > 0) {
+          setSnippetDomain(names[0]);
+        }
+      }
     } catch {
       // ignore
     }
@@ -262,7 +273,7 @@ export const SmtpConnectApp: React.FC = () => {
         <div className="space-y-1">
           <div className="px-3 py-2 border-b border-[#23252a] mb-2">
             <div className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
-              <Radio className="w-4 h-4 text-[#ff69b4]" />
+              <Radio className="w-4 h-4 text-[#fcfdff]" />
               <span>SMTP & App Connect</span>
             </div>
             <div className="text-[10px] text-[#8a8f98] mt-0.5 font-mono">
@@ -287,7 +298,7 @@ export const SmtpConnectApp: React.FC = () => {
             }`}
           >
             <div className="flex items-center gap-2">
-              <Key className="w-3.5 h-3.5 text-[#ff69b4]" />
+              <Key className="w-3.5 h-3.5 text-[#fcfdff]" />
               <span>SMTP Credentials</span>
             </div>
             <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#18191a] text-[#8a8f98] font-mono">
@@ -413,7 +424,7 @@ export const SmtpConnectApp: React.FC = () => {
                 <div className="text-[10px] font-mono uppercase text-[#62666d]">Authentication Method</div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-[#f7f8f8] font-bold">SMTP AUTH & IP Relay</span>
-                  <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#ff69b4]/20 text-[#ff69b4] font-mono">
+                  <span className="px-1.5 py-0.5 rounded text-[10px] bg-white/[0.12] text-[#fcfdff] font-mono">
                     Dual Mode
                   </span>
                 </div>
@@ -426,7 +437,7 @@ export const SmtpConnectApp: React.FC = () => {
               <div className="p-4 rounded-xl bg-[#141518] border border-[#2b2d35] space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Laptop className="w-4 h-4 text-[#ff69b4]" />
+                    <Laptop className="w-4 h-4 text-[#fcfdff]" />
                     <span className="font-semibold text-[#f7f8f8]">Microsoft Outlook & Email Client Connection</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -441,7 +452,7 @@ export const SmtpConnectApp: React.FC = () => {
                     <button
                       onClick={() => {
                         const c = credentials[0];
-                        const allInfo = `=== OUTLOOK ACCOUNT CONFIGURATION ===\nOutgoing Server (SMTP): ${effectiveHost}\nSMTP Port: 587\nSMTP Security: STARTTLS\n\nIncoming Server (IMAP): ${effectiveHost}\nIMAP Port: 993\nIMAP Security: SSL/TLS\n\nUsername: ${c.username}\nPassword: ${c.password || "zmail_live_sec_2026"}`;
+                        const allInfo = `=== OUTLOOK ACCOUNT CONFIGURATION ===\nOutgoing Server (SMTP): ${effectiveHost}\nSMTP Port: 587\nSMTP Security: STARTTLS\n\nIncoming Server (IMAP): ${effectiveHost}\nIMAP Port: 993\nIMAP Security: SSL/TLS\n\nUsername: ${c.username}\nPassword: ${c.password || "hawkmta_live_sec_2026"}`;
                         copyToClipboard(allInfo, "outlook-all");
                       }}
                       className="px-2.5 py-1 rounded bg-[#23252a] hover:bg-[#2e3137] text-[11px] font-mono text-[#f7f8f8] flex items-center gap-1.5 cursor-pointer"
@@ -501,7 +512,7 @@ export const SmtpConnectApp: React.FC = () => {
                   <div className="p-2.5 rounded bg-[#090a0c] border border-[#1e2025] flex items-center justify-between">
                     <div>
                       <div className="text-[9px] uppercase text-[#62666d]">Logon Username</div>
-                      <div className="text-[#ff69b4] font-bold">{credentials[0].username}</div>
+                      <div className="text-[#fcfdff] font-bold">{credentials[0].username}</div>
                     </div>
                     <button onClick={() => copyToClipboard(credentials[0].username, "q-user")} className="text-[#8a8f98] hover:text-[#f7f8f8] p-1">
                       {copiedId === "q-user" ? <Check className="w-3.5 h-3.5 text-[#27a644]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -513,7 +524,7 @@ export const SmtpConnectApp: React.FC = () => {
                     <div>
                       <div className="text-[9px] uppercase text-[#62666d]">Logon Password</div>
                       <div className="text-[#27a644] font-bold">
-                        {showPassMap[credentials[0].id] ? (credentials[0].password || "zmail_live_sec_2026") : "••••••••••••"}
+                        {showPassMap[credentials[0].id] ? (credentials[0].password || "hawkmta_live_sec_2026") : "••••••••••••"}
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
@@ -525,7 +536,7 @@ export const SmtpConnectApp: React.FC = () => {
                         {showPassMap[credentials[0].id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
                       <button
-                        onClick={() => copyToClipboard(credentials[0].password || "zmail_live_sec_2026", "q-pass")}
+                        onClick={() => copyToClipboard(credentials[0].password || "hawkmta_live_sec_2026", "q-pass")}
                         className="text-[#8a8f98] hover:text-[#f7f8f8] p-1"
                       >
                         {copiedId === "q-pass" ? <Check className="w-3.5 h-3.5 text-[#27a644]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -538,7 +549,7 @@ export const SmtpConnectApp: React.FC = () => {
                   <span className="text-[10px] text-[#8a8f98]">Bound to IP Pool: <code className="text-[#f7f8f8] font-mono">{credentials[0].pool_id}</code></span>
                   <button
                     onClick={() => setActiveTab("credentials")}
-                    className="text-[11px] text-[#ff69b4] hover:underline cursor-pointer"
+                    className="text-[11px] text-[#fcfdff] hover:underline cursor-pointer"
                   >
                     Manage / Add More Credentials &rarr;
                   </button>
@@ -576,7 +587,7 @@ export const SmtpConnectApp: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-[#f7f8f8] flex items-center gap-2">
-                  <Key className="w-4 h-4 text-[#ff69b4]" />
+                  <Key className="w-4 h-4 text-[#fcfdff]" />
                   <span>SMTP Submission Credentials & Authentication</span>
                 </h3>
                 <p className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -593,7 +604,7 @@ export const SmtpConnectApp: React.FC = () => {
                   setCredError("");
                   setIsCredModalOpen(true);
                 }}
-                className="px-3.5 py-1.5 rounded bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold flex items-center gap-1.5 transition-colors shadow-sm text-xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold flex items-center gap-1.5 transition-colors shadow-sm text-xs cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Generate SMTP Credential</span>
@@ -625,7 +636,7 @@ export const SmtpConnectApp: React.FC = () => {
                       <tr key={c.id} className="hover:bg-[#141516] transition-colors">
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-[#ff69b4] select-all">{c.username}</span>
+                            <span className="font-bold text-[#fcfdff] select-all">{c.username}</span>
                             <button
                               onClick={() => copyToClipboard(c.username, `user-${c.id}`)}
                               className="text-[#8a8f98] hover:text-[#f7f8f8] p-0.5"
@@ -639,7 +650,7 @@ export const SmtpConnectApp: React.FC = () => {
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-1.5">
                             <span className="text-[#27a644] font-bold select-all">
-                              {showPassMap[c.id] ? (c.password || "zmail_live_sec_2026") : "••••••••••••"}
+                              {showPassMap[c.id] ? (c.password || "hawkmta_live_sec_2026") : "••••••••••••"}
                             </span>
                             <button
                               onClick={() => setShowPassMap(prev => ({ ...prev, [c.id]: !prev[c.id] }))}
@@ -649,7 +660,7 @@ export const SmtpConnectApp: React.FC = () => {
                               {showPassMap[c.id] ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                             </button>
                             <button
-                              onClick={() => copyToClipboard(c.password || "zmail_live_sec_2026", `pass-${c.id}`)}
+                              onClick={() => copyToClipboard(c.password || "hawkmta_live_sec_2026", `pass-${c.id}`)}
                               className="text-[#8a8f98] hover:text-[#f7f8f8] p-0.5"
                               title="Copy password"
                             >
@@ -701,7 +712,7 @@ export const SmtpConnectApp: React.FC = () => {
               <div>
                 <strong>Security Notice:</strong> Passwords are authenticated using SHA-256 and STARTTLS over port 587 or 2525.
               </div>
-              <div className="font-mono text-[10px] text-[#ff69b4]">
+              <div className="font-mono text-[10px] text-[#fcfdff]">
                 ESMTP AUTH PLAIN / LOGIN Supported
               </div>
             </div>
@@ -722,24 +733,42 @@ export const SmtpConnectApp: React.FC = () => {
                 </p>
               </div>
 
-              {/* Language Picker */}
-              <div className="flex items-center gap-1 bg-[#141516] p-1 rounded-lg border border-[#23252a]">
-                {(["nodejs", "python", "php", "go", "curl", "wordpress"] as const).map((lang) => (
-                  <button
-                    key={lang}
-                    onClick={() => setCodeLang(lang)}
-                    className={`px-2.5 py-1 rounded text-[11px] font-mono transition-colors cursor-pointer ${
-                      codeLang === lang ? "bg-[#18191a] text-[#f7f8f8] font-bold" : "text-[#8a8f98] hover:text-[#f7f8f8]"
-                    }`}
+              {/* Domain & Language Pickers */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 bg-[#141516] px-2 py-1 rounded-lg border border-[#23252a]">
+                  <span className="text-[10px] text-[#8a8f98] uppercase font-mono">Sending Domain:</span>
+                  <select
+                    value={snippetDomain}
+                    onChange={(e) => setSnippetDomain(e.target.value)}
+                    className="bg-transparent text-[#f7f8f8] text-xs font-mono focus:outline-none cursor-pointer"
                   >
-                    {lang === "nodejs" && "Node.js"}
-                    {lang === "python" && "Python"}
-                    {lang === "php" && "PHP / Laravel"}
-                    {lang === "go" && "Go"}
-                    {lang === "curl" && "cURL API"}
-                    {lang === "wordpress" && "WordPress"}
-                  </button>
-                ))}
+                    {availableDomains.map((d) => (
+                      <option key={d} value={d} className="bg-[#141516] text-white">{d}</option>
+                    ))}
+                    {availableDomains.length === 0 && (
+                      <option value="your-domain.com" className="bg-[#141516] text-white">your-domain.com</option>
+                    )}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-1 bg-[#141516] p-1 rounded-lg border border-[#23252a]">
+                  {(["nodejs", "python", "php", "go", "curl", "wordpress"] as const).map((lang) => (
+                    <button
+                      key={lang}
+                      onClick={() => setCodeLang(lang)}
+                      className={`px-2.5 py-1 rounded text-[11px] font-mono transition-colors cursor-pointer ${
+                        codeLang === lang ? "bg-[#18191a] text-[#f7f8f8] font-bold" : "text-[#8a8f98] hover:text-[#f7f8f8]"
+                      }`}
+                    >
+                      {lang === "nodejs" && "Node.js"}
+                      {lang === "python" && "Python"}
+                      {lang === "php" && "PHP / Laravel"}
+                      {lang === "go" && "Go"}
+                      {lang === "curl" && "cURL API"}
+                      {lang === "wordpress" && "WordPress"}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -749,17 +778,17 @@ export const SmtpConnectApp: React.FC = () => {
                 onClick={() => {
                   let snippet = "";
                   if (codeLang === "nodejs") {
-                    snippet = `const nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@yourdomain.com',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through MailOps'\n});`;
+                    snippet = `const nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@${snippetDomain}',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through HawkMTA'\n});`;
                   } else if (codeLang === "python") {
-                    snippet = `import smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from MailOps'\nmsg['From'] = 'noreply@yourdomain.com'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`;
+                    snippet = `import smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from HawkMTA'\nmsg['From'] = 'noreply@${snippetDomain}'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`;
                   } else if (codeLang === "php") {
-                    snippet = `// In Laravel .env file:\nMAIL_MAILER=smtp\nMAIL_HOST=${effectiveHost}\nMAIL_PORT=${primaryPort}\nMAIL_ENCRYPTION=null\nMAIL_FROM_ADDRESS=noreply@yourdomain.com\n\n// Or using PHPMailer:\n$mail = new PHPMailer(true);\n$mail->isSMTP();\n$mail->Host = '${effectiveHost}';\n$mail->Port = ${primaryPort};\n$mail->SMTPAuth = false;\n$mail->addCustomHeader('X-Pool', 'default');`;
+                    snippet = `// In Laravel .env file:\nMAIL_MAILER=smtp\nMAIL_HOST=${effectiveHost}\nMAIL_PORT=${primaryPort}\nMAIL_ENCRYPTION=null\nMAIL_FROM_ADDRESS=noreply@${snippetDomain}\n\n// Or using PHPMailer:\n$mail = new PHPMailer(true);\n$mail->isSMTP();\n$mail->Host = '${effectiveHost}';\n$mail->Port = ${primaryPort};\n$mail->SMTPAuth = false;\n$mail->addCustomHeader('X-Pool', 'default');`;
                   } else if (codeLang === "go") {
-                    snippet = `package main\n\nimport (\n\t"net/smtp"\n)\n\nfunc main() {\n\tto := []string{"user@example.com"}\n\tmsg := []byte("To: user@example.com\\r\\n" +\n\t\t"From: noreply@yourdomain.com\\r\\n" +\n\t\t"Subject: Delivery via KumoMTA\\r\\n" +\n\t\t"X-Pool: default\\r\\n\\r\\n" +\n\t\t"Instant enterprise relay.\\r\\n")\n\t_ = smtp.SendMail("${effectiveHost}:${primaryPort}", nil, "noreply@yourdomain.com", to, msg)\n}`;
+                    snippet = `package main\n\nimport (\n\t"net/smtp"\n)\n\nfunc main() {\n\tto := []string{"user@example.com"}\n\tmsg := []byte("To: user@example.com\\r\\n" +\n\t\t"From: noreply@${snippetDomain}\\r\\n" +\n\t\t"Subject: Delivery via KumoMTA\\r\\n" +\n\t\t"X-Pool: default\\r\\n\\r\\n" +\n\t\t"Instant enterprise relay.\\r\\n")\n\t_ = smtp.SendMail("${effectiveHost}:${primaryPort}", nil, "noreply@${snippetDomain}", to, msg)\n}`;
                   } else if (codeLang === "curl") {
-                    snippet = `curl -X POST http://${effectiveHost}:8080/api/v1/inject \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "from": "sender@yourdomain.com",\n    "to": "recipient@example.com",\n    "subject": "REST API Test",\n    "pool": "default"\n  }'`;
+                    snippet = `curl -X POST http://${effectiveHost}:8080/api/v1/inject \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "from": "outreach@${snippetDomain}",\n    "to": "recipient@example.com",\n    "subject": "REST API Test",\n    "pool": "default"\n  }'`;
                   } else if (codeLang === "wordpress") {
-                    snippet = `// In wp-config.php or WP Mail SMTP plugin settings:\n// SMTP Host: ${effectiveHost}\n// Encryption: None / TLS\n// SMTP Port: ${primaryPort}\n// Authentication: No (ensure your server IP is whitelisted in MailOps IP Whitelist tab)`;
+                    snippet = `// In wp-config.php or WP Mail SMTP plugin settings:\n// SMTP Host: ${effectiveHost}\n// Encryption: None / TLS\n// SMTP Port: ${primaryPort}\n// Authentication: No (ensure your server IP is whitelisted in HawkMTA IP Whitelist tab)\n// From Email: noreply@${snippetDomain}`;
                   }
                   copyToClipboard(snippet, "snippet");
                 }}
@@ -771,22 +800,22 @@ export const SmtpConnectApp: React.FC = () => {
 
               <pre className="font-mono text-[11px] text-[#d0d6e0] overflow-x-auto p-1 leading-relaxed">
                 {codeLang === "nodejs" && (
-                  `// Node.js (Nodemailer)\nconst nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@yourdomain.com',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through MailOps'\n});`
+                  `// Node.js (Nodemailer)\nconst nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@${snippetDomain}',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through HawkMTA'\n});`
                 )}
                 {codeLang === "python" && (
-                  `# Python (smtplib)\nimport smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from MailOps'\nmsg['From'] = 'noreply@yourdomain.com'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`
+                  `# Python (smtplib)\nimport smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from HawkMTA'\nmsg['From'] = 'noreply@${snippetDomain}'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`
                 )}
                 {codeLang === "php" && (
-                  `// Laravel .env configuration:\nMAIL_MAILER=smtp\nMAIL_HOST=${effectiveHost}\nMAIL_PORT=${primaryPort}\nMAIL_ENCRYPTION=null\nMAIL_FROM_ADDRESS=noreply@yourdomain.com\n\n// PHPMailer (Zero Auth / Whitelist Mode):\n$mail = new PHPMailer(true);\n$mail->isSMTP();\n$mail->Host = '${effectiveHost}';\n$mail->Port = ${primaryPort};\n$mail->SMTPAuth = false;\n$mail->addCustomHeader('X-Pool', 'default');`
+                  `// Laravel .env configuration:\nMAIL_MAILER=smtp\nMAIL_HOST=${effectiveHost}\nMAIL_PORT=${primaryPort}\nMAIL_ENCRYPTION=null\nMAIL_FROM_ADDRESS=noreply@${snippetDomain}\n\n// PHPMailer (Zero Auth / Whitelist Mode):\n$mail = new PHPMailer(true);\n$mail->isSMTP();\n$mail->Host = '${effectiveHost}';\n$mail->Port = ${primaryPort};\n$mail->SMTPAuth = false;\n$mail->addCustomHeader('X-Pool', 'default');`
                 )}
                 {codeLang === "go" && (
-                  `// Go (net/smtp)\npackage main\n\nimport (\n\t"net/smtp"\n)\n\nfunc main() {\n\tto := []string{"user@example.com"}\n\tmsg := []byte("To: user@example.com\\r\\n" +\n\t\t"From: noreply@yourdomain.com\\r\\n" +\n\t\t"Subject: Delivery via KumoMTA\\r\\n" +\n\t\t"X-Pool: default\\r\\n\\r\\n" +\n\t\t"Instant enterprise relay.\\r\\n")\n\t_ = smtp.SendMail("${effectiveHost}:${primaryPort}", nil, "noreply@yourdomain.com", to, msg)\n}`
+                  `// Go (net/smtp)\npackage main\n\nimport (\n\t"net/smtp"\n)\n\nfunc main() {\n\tto := []string{"user@example.com"}\n\tmsg := []byte("To: user@example.com\\r\\n" +\n\t\t"From: noreply@${snippetDomain}\\r\\n" +\n\t\t"Subject: Delivery via KumoMTA\\r\\n" +\n\t\t"X-Pool: default\\r\\n\\r\\n" +\n\t\t"Instant enterprise relay.\\r\\n")\n\t_ = smtp.SendMail("${effectiveHost}:${primaryPort}", nil, "noreply@${snippetDomain}", to, msg)\n}`
                 )}
                 {codeLang === "curl" && (
-                  `curl -X POST http://${effectiveHost}:8080/api/v1/inject \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "from": "sender@yourdomain.com",\n    "to": "recipient@example.com",\n    "subject": "REST API Test",\n    "pool": "default"\n  }'`
+                  `curl -X POST http://${effectiveHost}:8080/api/v1/inject \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "from": "outreach@${snippetDomain}",\n    "to": "recipient@example.com",\n    "subject": "REST API Test",\n    "pool": "default"\n  }'`
                 )}
                 {codeLang === "wordpress" && (
-                  `// In WordPress (WP Mail SMTP, Post SMTP, or FluentSMTP):\n// 1. Choose "Other SMTP"\n// 2. SMTP Host: ${effectiveHost}\n// 3. Encryption: None (or STARTTLS)\n// 4. SMTP Port: ${primaryPort}\n// 5. Authentication: Off (Authorize your webserver in MailOps IP Whitelist tab)\n// 6. From Email: Must match a connected Sending Domain`
+                  `// In WordPress (WP Mail SMTP, Post SMTP, or FluentSMTP):\n// 1. Choose "Other SMTP"\n// 2. SMTP Host: ${effectiveHost}\n// 3. Encryption: None (or STARTTLS)\n// 4. SMTP Port: ${primaryPort}\n// 5. Authentication: Off (Authorize your webserver in HawkMTA IP Whitelist tab)\n// 6. From Email: noreply@${snippetDomain}`
                 )}
               </pre>
             </div>
@@ -1047,7 +1076,7 @@ export const SmtpConnectApp: React.FC = () => {
           <div className="bg-[#0f1011] border border-[#23252a] rounded-xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between p-4 border-b border-[#23252a]">
               <div className="flex items-center gap-2">
-                <Key className="w-4 h-4 text-[#ff69b4]" />
+                <Key className="w-4 h-4 text-[#fcfdff]" />
                 <span className="font-semibold text-sm text-[#f7f8f8]">Generate SMTP Submission Credential</span>
               </div>
               <button
@@ -1069,7 +1098,7 @@ export const SmtpConnectApp: React.FC = () => {
                   value={newCredUser}
                   onChange={(e) => setNewCredUser(e.target.value)}
                   placeholder="e.g. outlook_office or alex@yourdomain.com"
-                  className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4] font-mono"
+                  className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40 font-mono"
                   autoFocus
                 />
               </div>
@@ -1082,7 +1111,7 @@ export const SmtpConnectApp: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setNewCredPass("zm_" + Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 6))}
-                    className="text-[10px] text-[#ff69b4] hover:underline"
+                    className="text-[10px] text-[#fcfdff] hover:underline"
                   >
                     Regenerate Password
                   </button>
@@ -1093,7 +1122,7 @@ export const SmtpConnectApp: React.FC = () => {
                   value={newCredPass}
                   onChange={(e) => setNewCredPass(e.target.value)}
                   placeholder="Auto-generated cryptographic key"
-                  className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#27a644] font-mono focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#27a644] font-mono focus:outline-none focus:border-white/40"
                 />
               </div>
 
@@ -1105,7 +1134,7 @@ export const SmtpConnectApp: React.FC = () => {
                   <select
                     value={newCredPool}
                     onChange={(e) => setNewCredPool(e.target.value)}
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
                   >
                     <option value="default">default (Shared Pool)</option>
                     {pools.map((p) => (
@@ -1125,7 +1154,7 @@ export const SmtpConnectApp: React.FC = () => {
                     value={newCredDesc}
                     onChange={(e) => setNewCredDesc(e.target.value)}
                     placeholder="e.g. Work Laptop Outlook"
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
                   />
                 </div>
               </div>
@@ -1163,7 +1192,7 @@ export const SmtpConnectApp: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isAddingCred}
-                    className="px-4 py-1.5 rounded bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold shadow-sm transition-colors disabled:opacity-50"
+                    className="px-4 py-1.5 rounded bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold shadow-sm transition-colors disabled:opacity-50"
                   >
                     {isAddingCred ? "Saving..." : "Create Credential"}
                   </button>

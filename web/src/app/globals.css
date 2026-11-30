@@ -1,44 +1,58 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Switzer', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
 :root {
-  --canvas: #010102;
-  --surface-1: #0f1011;
-  --surface-2: #141516;
-  --surface-3: #18191a;
-  --surface-4: #191a1b;
-  --hairline: #23252a;
-  --hairline-strong: #34343a;
-  --hairline-tertiary: #3e3e44;
+  --canvas: #000000;
+  --surface-1: #0a0a0c;
+  --surface-2: #0e0e11;
+  --surface-3: #121216;
+  --surface-4: #16171c;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
+  --hairline-tertiary: rgba(255, 255, 255, 0.22);
   
-  --ink: #f7f8f8;
+  --ink: #fcfdff;
   --ink-muted: #d0d6e0;
   --ink-subtle: #8a8f98;
   --ink-tertiary: #62666d;
   
-  --primary: #5e6ad2;
-  --primary-hover: #828fff;
+  --primary: #fcfdff;
+  --primary-hover: #ffffff;
   
-  /* Signature rare accent (Girlfriend's favorite color: Hot Pink) */
-  --accent-blush: #ff69b4;
-  --accent-blush-glow: rgba(255, 105, 180, 0.25);
-  --accent-blush-subtle: rgba(255, 105, 180, 0.12);
+  /* Cold Precision Resend/Linear Monochrome */
+  --accent-blush: #fcfdff;
+  --accent-blush-glow: rgba(255, 255, 255, 0.15);
+  --accent-blush-subtle: rgba(255, 255, 255, 0.06);
   
   --semantic-success: #27a644;
   --semantic-warning: #ffc53d;
   --semantic-error: #ff2047;
-  --semantic-info: #3b9eff;
+  --semantic-info: #d0d6e0;
+}
+
+/* Force Switzer as universal font across all elements with tight Linear letter-spacing */
+html, body, button, input, select, textarea, div, span, p, h1, h2, h3, h4, h5, h6, table, tr, td, th {
+  font-family: 'Switzer', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
   background-color: var(--canvas);
   color: var(--ink);
-  font-family: 'Switzer', var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   letter-spacing: -0.015em;
   overflow: hidden;
   user-select: none;
 }
 
-/* Custom scrollbars for OS windows */
+code, pre, kbd, samp, .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+  letter-spacing: 0 !important;
+}
+
+/* Custom scrollbars for OS windows and modals */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

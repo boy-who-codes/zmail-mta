@@ -37,14 +37,78 @@ func NewServer(s *store.Store, wp *ingest.WorkerPool, st *webhook.Streamer) *Ser
 	return srv
 }
 
+func isPrivateNetworkIP(remoteAddr string) bool {
+	host, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		host = remoteAddr
+	}
+	ip := net.ParseIP(strings.TrimSpace(host))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
+}
+
+func (s *Server) isAuthorizedRequest(r *http.Request) bool {
+	path := r.URL.Path
+
+	// Public health, login, tracking pixel, and unsubscribe endpoints
+	if path == "/health" || path == "/api/v1/auth/login" || path == "/api/v1/messages/open" || path == "/unsubscribe" || path == "/api/v1/unsubscribe" {
+		return true
+	}
+
+	// Internal KumoMTA policy hooks (allowed from internal Docker/RFC1918 network only)
+	if path == "/api/v1/smtp/auth" || path == "/api/v1/dkim/key" || path == "/api/v1/domains/check-local" || path == "/api/v1/inbound/receive" {
+		if isPrivateNetworkIP(r.RemoteAddr) {
+			return true
+		}
+	}
+
+	// Validated session token (Bearer, X-Auth-Token, ?token=, or mailops_session cookie)
+	if _, err := s.authenticateRequest(r); err == nil {
+		return true
+	}
+
+	// Active programmatic API key (Authorization: Bearer mops_... or X-API-Key: mops_...)
+	authHeader := r.Header.Get("Authorization")
+	if strings.HasPrefix(strings.ToLower(authHeader), "bearer ") {
+		rawKey := strings.TrimSpace(authHeader[7:])
+		if strings.HasPrefix(rawKey, "mops_") {
+			for _, k := range s.store.GetAPIKeys("") {
+				if k.Status == "active" && k.Key == rawKey {
+					return true
+				}
+			}
+		}
+	}
+	if rawKey := strings.TrimSpace(r.Header.Get("X-API-Key")); strings.HasPrefix(rawKey, "mops_") {
+		for _, k := range s.store.GetAPIKeys("") {
+			if k.Status == "active" && k.Key == rawKey {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// CORS Middleware
+	// Security & CORS Middleware
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Frame-Options", "DENY")
+	w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Auth-Token, X-API-Key, X-Requested-With")
 
 	if r.Method == http.MethodOptions {
 		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	if strings.HasPrefix(r.URL.Path, "/api/") && !s.isAuthorizedRequest(r) {
+		w.Header().Set("Content-Type", "application/json")
+		http.Error(w, `{"error": "unauthorized: valid session or API key required"}`, http.StatusUnauthorized)
 		return
 	}
 
@@ -66,6 +130,8 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/domains/cloudflare/sync", s.handleCloudflareSync)
 	s.mux.HandleFunc("GET /api/v1/domains/cloudflare/status", s.handleCloudflareStatus)
 	s.mux.HandleFunc("POST /api/v1/domains/cloudflare/credentials", s.handleCloudflareSaveCredentials)
+	s.mux.HandleFunc("GET /api/v1/domains/cloudflare/domainconnect", s.handleCloudflareDomainConnect)
+	s.mux.HandleFunc("GET /api/v1/domains/bind-export", s.handleDomainBindExport)
 	s.mux.HandleFunc("POST /api/v1/dkim/generate", s.handleGenerateDKIM)
 	s.mux.HandleFunc("GET /api/v1/dkim/key", s.handleGetDKIMKey)
 	s.mux.HandleFunc("GET /api/v1/infra/detection", s.handleGetInfrastructureDetection)
@@ -109,6 +175,8 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("DELETE /api/v1/suppressions", s.handleDeleteSuppression)
 	s.mux.HandleFunc("GET /api/v1/suppressions/stats", s.handleGetSuppressionStats)
 	s.mux.HandleFunc("POST /api/v1/suppressions/check", s.handleCheckSuppression)
+	s.mux.HandleFunc("POST /api/v1/suppressions/import-csv", s.handleImportSuppressionsCSV)
+	s.mux.HandleFunc("GET /api/v1/suppressions/export-csv", s.handleExportSuppressionsCSV)
 	s.mux.HandleFunc("GET /api/v1/bounces", s.handleGetBounces)
 	s.mux.HandleFunc("POST /api/v1/bounces", s.handleRecordBounce)
 
@@ -175,6 +243,22 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/sequences/record-reply", s.handleRecordSequenceReply)
 	s.mux.HandleFunc("POST /api/v1/sequences/tick", s.handleTickSequenceCadence)
 
+	// Visual n8n Workflow Graph & Execution Engine Endpoints
+	s.mux.HandleFunc("GET /api/v1/workflows", s.handleGetWorkflows)
+	s.mux.HandleFunc("POST /api/v1/workflows", s.handleSaveWorkflow)
+	s.mux.HandleFunc("DELETE /api/v1/workflows", s.handleDeleteWorkflow)
+	s.mux.HandleFunc("POST /api/v1/workflows/execute", s.handleExecuteWorkflow)
+	s.mux.HandleFunc("POST /api/v1/workflows/trigger-event", s.handleTriggerWorkflowEvent)
+
+	// Live Infrastructure Services & Telemetry
+	s.mux.HandleFunc("GET /api/v1/infra/services", s.handleGetInfrastructureServices)
+
+	// Interactive Diagnostic Console & Terminal Shell
+	s.mux.HandleFunc("POST /api/v1/terminal/exec", s.handleTerminalExec)
+
+	// System Blueprints & Live Documentation
+	s.mux.HandleFunc("GET /api/v1/docs", s.handleGetDocs)
+
 	// 1-Click Cloudflare DNS Provisioning Endpoint
 	s.mux.HandleFunc("POST /api/v1/dns/cloudflare/sync", s.handleCloudflareSync)
 
@@ -191,14 +275,23 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/contacts", s.handleAddContact)
 	s.mux.HandleFunc("PUT /api/v1/contacts", s.handleUpdateContact)
 	s.mux.HandleFunc("DELETE /api/v1/contacts", s.handleDeleteContact)
+	s.mux.HandleFunc("POST /api/v1/contacts/import-csv", s.handleImportContactsCSV)
+	s.mux.HandleFunc("GET /api/v1/contacts/export-csv", s.handleExportContactsCSV)
 
 	// Real-Time Lead Hygiene & Syntax/MX Verifier Endpoints
 	s.mux.HandleFunc("POST /api/v1/verifier/single", s.handleVerifySingleEmail)
 	s.mux.HandleFunc("POST /api/v1/verifier/bulk", s.handleVerifyBulkEmails)
 	s.mux.HandleFunc("POST /api/v1/verifier/import-clean", s.handleImportCleanLeads)
 
-	// Pre-Flight Seed Placement Simulator Endpoint
+	// Pre-Flight Seed Placement Simulator & Live Test Mesh
 	s.mux.HandleFunc("POST /api/v1/seed/preflight", s.handleSeedPreflightTest)
+	s.mux.HandleFunc("GET /api/v1/seed/mesh", s.handleGetSeedFleet)
+	s.mux.HandleFunc("POST /api/v1/seed/live-dispatch", s.handleDispatchLiveSeedTest)
+
+	// SSL / TLS & ACME Certificate Manager Endpoints
+	s.mux.HandleFunc("GET /api/v1/ssl/certificates", s.handleGetSSLCertificates)
+	s.mux.HandleFunc("POST /api/v1/ssl/provision", s.handleProvisionSSLCertificate)
+	s.mux.HandleFunc("POST /api/v1/ssl/renew", s.handleRenewSSLCertificate)
 
 	// Inbound MX & RFC 5965 ARF Processor Endpoints (Phase 5)
 	s.mux.HandleFunc("GET /api/v1/inbound/messages", s.handleGetInboundMessages)
@@ -1637,10 +1730,10 @@ func (s *Server) handleGetSubaccountDetail(w http.ResponseWriter, r *http.Reques
 }
 
 func (s *Server) handleAddSubaccount(w http.ResponseWriter, r *http.Request) {
-	// Restrict tenant creation exclusively to Master Admin (zekea.me)
+	// Restrict tenant creation exclusively to Master Admin
 	user, err := s.authenticateRequest(r)
 	if err != nil || user.Role != "master_admin" {
-		http.Error(w, `{"error": "Forbidden: Only Master Administrator (zekea.me) has authority to create tenant accounts"}`, http.StatusForbidden)
+		http.Error(w, `{"error": "Forbidden: Only Master Administrator has authority to create tenant accounts"}`, http.StatusForbidden)
 		return
 	}
 
@@ -1660,7 +1753,7 @@ func (s *Server) handleAddSubaccount(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleUpdateSubaccount(w http.ResponseWriter, r *http.Request) {
 	user, err := s.authenticateRequest(r)
 	if err != nil || user.Role != "master_admin" {
-		http.Error(w, `{"error": "Forbidden: Only Master Administrator (zekea.me) can modify tenant configurations"}`, http.StatusForbidden)
+		http.Error(w, `{"error": "Forbidden: Only Master Administrator can modify tenant configurations"}`, http.StatusForbidden)
 		return
 	}
 
@@ -1678,10 +1771,10 @@ func (s *Server) handleUpdateSubaccount(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *Server) handleDeleteSubaccount(w http.ResponseWriter, r *http.Request) {
-	// Restrict tenant deletion exclusively to Master Admin (zekea.me)
+	// Restrict tenant deletion exclusively to Master Admin
 	user, err := s.authenticateRequest(r)
 	if err != nil || user.Role != "master_admin" {
-		http.Error(w, `{"error": "Forbidden: Only Master Administrator (zekea.me) can delete tenant accounts"}`, http.StatusForbidden)
+		http.Error(w, `{"error": "Forbidden: Only Master Administrator can delete tenant accounts"}`, http.StatusForbidden)
 		return
 	}
 

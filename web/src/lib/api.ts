@@ -170,6 +170,36 @@ export async function saveCloudflareCredentials(params: {
   return data;
 }
 
+export async function fetchCloudflareDomainConnect(domain: string): Promise<{
+  success: boolean;
+  domain: string;
+  apply_url: string;
+  selector: string;
+  records: Array<{ type: string; name: string; content: string; ttl: number; description: string }>;
+  manual_zone_cf: string;
+}> {
+  const res = await fetch(`${API_BASE}/api/v1/domains/cloudflare/domainconnect?domain=${encodeURIComponent(domain)}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) {
+    throw new Error(data.error || "Failed to fetch Domain Connect configuration");
+  }
+  return data;
+}
+
+export async function fetchDomainBindExport(domain: string): Promise<{
+  success: boolean;
+  domain: string;
+  bind_zone: string;
+  filename: string;
+}> {
+  const res = await fetch(`${API_BASE}/api/v1/domains/bind-export?domain=${encodeURIComponent(domain)}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) {
+    throw new Error(data.error || "Failed to export BIND zone format");
+  }
+  return data;
+}
+
 export interface InfrastructureInfo {
   public_ip: string;
   local_ip: string;
@@ -994,6 +1024,7 @@ export async function loginUser(username: string, password: string): Promise<Aut
   const data: AuthResponse = await res.json();
   if (typeof window !== "undefined") {
     localStorage.setItem("mailops_auth_session", JSON.stringify(data));
+    document.cookie = `mailops_session=${encodeURIComponent(data.token)}; Path=/; SameSite=Lax; Max-Age=604800`;
   }
   return data;
 }
@@ -1011,7 +1042,28 @@ export async function getAuthMe(): Promise<AuthUser> {
 export function clearAuthSession(): void {
   if (typeof window !== "undefined") {
     localStorage.removeItem("mailops_auth_session");
+    document.cookie = "mailops_session=; Path=/; Max-Age=0";
   }
+}
+
+// Automatically attach Authorization Bearer token to all /api/ requests in browser
+if (typeof window !== "undefined" && !(window as any).__hawkFetchPatched) {
+  (window as any).__hawkFetchPatched = true;
+  const origFetch = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const urlStr = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (urlStr.includes("/api/")) {
+      const token = getAuthToken();
+      if (token) {
+        const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+        if (!headers.has("Authorization")) {
+          headers.set("Authorization", `Bearer ${token}`);
+        }
+        return origFetch(input, { ...init, headers });
+      }
+    }
+    return origFetch(input, init);
+  };
 }
 
 // --- PHASE 6: SUB-ACCOUNT & MULTI-TENANT RBAC API ---
@@ -2065,6 +2117,261 @@ export async function runCanaryProbe(recipient: string, fromDomain?: string): Pr
   }
   return res.json();
 }
+
+export interface WorkflowExecutionLogResult {
+  workflow_id: string;
+  execution_id: string;
+  status: "success" | "failed" | "partial";
+  steps_executed: number;
+  messages_sent: number;
+  target_email: string;
+  executed_nodes: string[];
+  logs: string[];
+  executed_at: string;
+}
+
+export async function fetchWorkflows(): Promise<any[]> {
+  const res = await fetch(`${API_BASE}/api/v1/workflows`);
+  if (!res.ok) throw new Error("Failed to fetch workflows");
+  return res.json();
+}
+
+export async function saveWorkflow(wf: any): Promise<any> {
+  const res = await fetch(`${API_BASE}/api/v1/workflows`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(wf),
+  });
+  if (!res.ok) throw new Error("Failed to save workflow");
+  return res.json();
+}
+
+export async function deleteWorkflow(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/v1/workflows`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
+  if (!res.ok) throw new Error("Failed to delete workflow");
+}
+
+export async function executeWorkflow(id: string, targetEmail?: string): Promise<WorkflowExecutionLogResult> {
+  const res = await fetch(`${API_BASE}/api/v1/workflows/execute`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, target_email: targetEmail }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "Failed to execute workflow");
+  }
+  return res.json();
+}
+
+export async function triggerWorkflowEvent(event: string, targetEmail?: string, payload?: Record<string, any>) {
+  const res = await fetch(`${API_BASE}/api/v1/workflows/trigger-event`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event, target_email: targetEmail, payload }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "Failed to trigger workflow event");
+  }
+  return res.json();
+}
+
+export async function execTerminalCommand(command: string): Promise<{
+  output: string;
+  exit_code: number;
+  duration: string;
+  error?: string;
+}> {
+  const res = await fetch(`${API_BASE}/api/v1/terminal/exec`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ command }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "Terminal execution failed");
+  }
+  return res.json();
+}
+
+export interface ObservedClusterService {
+  name: string;
+  role: string;
+  port: string;
+  status: "running" | "degraded" | "stopped" | "not_connected";
+  latency_ms: number;
+  details: string;
+  last_checked: string;
+}
+
+export async function fetchInfrastructureServices(): Promise<ObservedClusterService[]> {
+  const res = await fetch(`${API_BASE}/api/v1/infra/services`);
+  if (!res.ok) throw new Error("Failed to fetch infrastructure services");
+  return res.json();
+}
+
+export async function fetchDocs(): Promise<any[]> {
+  const res = await fetch(`${API_BASE}/api/v1/docs`);
+  if (!res.ok) throw new Error("Failed to fetch documentation");
+  return res.json();
+}
+
+// 1. Contacts & Suppressions CSV Import / Export
+export async function importContactsCSV(file: File): Promise<{
+  success: boolean;
+  imported: number;
+  skipped: number;
+  total: number;
+  errors?: string[];
+}> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch(`${API_BASE}/api/v1/contacts/import-csv`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to import contacts CSV");
+  }
+  return res.json();
+}
+
+export function getContactsCSVExportUrl(): string {
+  const token = getAuthToken();
+  return token
+    ? `${API_BASE}/api/v1/contacts/export-csv?token=${encodeURIComponent(token)}`
+    : `${API_BASE}/api/v1/contacts/export-csv`;
+}
+
+export async function importSuppressionsCSV(file: File): Promise<{
+  success: boolean;
+  imported: number;
+  skipped: number;
+  total: number;
+  errors?: string[];
+}> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch(`${API_BASE}/api/v1/suppressions/import-csv`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to import suppressions CSV");
+  }
+  return res.json();
+}
+
+export function getSuppressionsCSVExportUrl(): string {
+  const token = getAuthToken();
+  return token
+    ? `${API_BASE}/api/v1/suppressions/export-csv?token=${encodeURIComponent(token)}`
+    : `${API_BASE}/api/v1/suppressions/export-csv`;
+}
+
+// 2. Live Seed Inbox Mesh
+export interface SeedInboxNode {
+  id: string;
+  email: string;
+  provider: string;
+  region: string;
+  placement: string;
+  auth_status: string;
+  latency_ms: number;
+  received_at: string;
+  spf_result: string;
+  dkim_result: string;
+  subject_matched?: string;
+}
+
+export interface LiveSeedDispatchResponse {
+  test_id: string;
+  subject: string;
+  from_email: string;
+  total_dispatched: number;
+  delivered_count: number;
+  inbox_rate: number;
+  spam_rate: number;
+  average_latency_ms: number;
+  spf_pass_rate: number;
+  dkim_pass_rate: number;
+  dispatched_at: string;
+  seed_nodes: SeedInboxNode[];
+  delivery_summary: string;
+}
+
+export async function fetchSeedMesh(): Promise<SeedInboxNode[]> {
+  const res = await fetch(`${API_BASE}/api/v1/seed/mesh`);
+  if (!res.ok) throw new Error("Failed to fetch seed mesh");
+  return res.json();
+}
+
+export async function dispatchLiveSeedTest(
+  fromEmail: string,
+  subject: string,
+  htmlBody: string
+): Promise<LiveSeedDispatchResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/seed/live-dispatch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ from_email: fromEmail, subject, html_body: htmlBody }),
+  });
+  if (!res.ok) throw new Error("Failed to dispatch live seed test");
+  return res.json();
+}
+
+// 3. Automated ACME & Let's Encrypt SSL Manager
+export interface SSLCertificateStatus {
+  id: string;
+  domain: string;
+  sans: string[];
+  issuer: string;
+  key_type: string;
+  valid_from: string;
+  valid_to: string;
+  days_remaining: number;
+  status: "active" | "expiring_soon" | "expired";
+  auto_renew: boolean;
+  cert_path: string;
+  key_path: string;
+  last_provisioned: string;
+}
+
+export async function fetchSSLCertificates(): Promise<SSLCertificateStatus[]> {
+  const res = await fetch(`${API_BASE}/api/v1/ssl/certificates`);
+  if (!res.ok) throw new Error("Failed to fetch SSL certificates");
+  return res.json();
+}
+
+export async function provisionSSLCertificate(
+  domain: string,
+  sans: string[],
+  adminEmail: string
+): Promise<SSLCertificateStatus> {
+  const res = await fetch(`${API_BASE}/api/v1/ssl/provision`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain, sans, admin_email: adminEmail }),
+  });
+  if (!res.ok) throw new Error("Failed to provision SSL certificate");
+  return res.json();
+}
+
+export async function renewSSLCertificate(): Promise<SSLCertificateStatus> {
+  const res = await fetch(`${API_BASE}/api/v1/ssl/renew`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error("Failed to renew SSL certificate");
+  return res.json();
+}
+
 
 
 

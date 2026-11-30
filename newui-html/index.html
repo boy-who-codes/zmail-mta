@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HawkMTA Enterprise Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #08090b;
+      color: #f0f2f5;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(18, 20, 26, 0.85) 0%, rgba(13, 14, 18, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+    }
+    .glass-card-hover {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(255, 105, 180, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .gradient-badge-pink {
+      background: linear-gradient(135deg, #ff69b4 0%, #a855f7 100%);
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden flex flex-col select-none bg-[#07080a] text-slate-100">
+
+  <!-- ==================== TOP COMMAND HEADER ==================== -->
+  <header class="h-14 border-b border-[#1c1e24] bg-[#0c0d11]/95 backdrop-blur-md px-5 flex items-center justify-between shrink-0 z-40">
+    <div class="flex items-center gap-5">
+      <!-- HawkMTA Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('overview')">
+        <div class="w-8 h-8 rounded-lg gradient-badge-pink flex items-center justify-center shadow-lg shadow-[#ff69b4]/25">
+          <i data-lucide="send" class="w-4 h-4 text-white"></i>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-extrabold tracking-tight text-white">HAWK<span class="text-[#ff69b4]">MTA</span></span>
+          <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-[#ff69b4]/10 text-[#ff69b4] border border-[#ff69b4]/30 font-bold uppercase tracking-wider">Enterprise Sovereign</span>
+        </div>
+      </div>
+
+      <div class="h-4 w-[1px] bg-[#22252e]"></div>
+
+      <!-- Real-Time Telemetry Tickers -->
+      <div class="flex items-center gap-2 text-xs font-mono">
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-[#13151b] border border-[#20232c]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400">Engine:</span>
+          <span class="text-emerald-400 font-bold">KumoMTA (:2525)</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-[#13151b] border border-[#20232c]">
+          <span class="text-slate-400">Live Egress:</span>
+          <span class="text-[#ff69b4] font-bold" id="liveThroughputVal">2,840 msgs/s</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-[#13151b] border border-[#20232c] hidden lg:flex">
+          <span class="text-slate-400">Port 25 Probe:</span>
+          <span class="text-emerald-400 font-bold">UNBLOCKED (38ms)</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-[#13151b] border border-[#20232c] hidden xl:flex">
+          <span class="text-slate-400">2026 Mandate:</span>
+          <span class="text-emerald-400 font-bold">100% COMPLIANT (&lt;0.02% Spam)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="flex items-center gap-3">
+      <!-- Search Trigger -->
+      <button onclick="toggleCommandPalette()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#14161d] hover:bg-[#1a1d26] border border-[#232733] text-xs text-slate-400 font-mono transition-colors cursor-pointer">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500"></i>
+        <span>Quick jump...</span>
+        <kbd class="px-1.5 py-0.2 rounded bg-[#20232c] text-[10px] text-slate-300 border border-[#2c303c]">⌘K</kbd>
+      </button>
+
+      <!-- Deliverability Doctor Trigger -->
+      <button onclick="openDoctorModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition-all cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Doctor: Ready</span>
+      </button>
+
+      <!-- User Menu -->
+      <div class="flex items-center gap-2 pl-2 border-l border-[#22252e]">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5e6ad2] to-[#ff69b4] p-[1.5px] cursor-pointer">
+          <div class="w-full h-full rounded-full bg-[#0d0e12] flex items-center justify-center text-xs font-bold text-white">
+            HA
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== WORKSPACE: SIDEBAR + CONTENT ==================== -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT PERSISTENT COMMAND SIDEBAR -->
+    <aside class="w-60 border-r border-[#1c1e24] bg-[#0a0b0e] flex flex-col justify-between py-4 px-3 shrink-0">
+      <div class="space-y-5">
+        <div>
+          <div class="px-3 text-[10px] uppercase font-mono tracking-wider text-slate-500 font-bold mb-1.5">CORE INFRASTRUCTURE</div>
+          <nav class="space-y-0.5" id="navGroupCore">
+            <button onclick="switchView('overview')" id="nav-overview" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-[#ff69b4]/10 text-[#ff69b4] font-semibold text-xs border border-[#ff69b4]/30 shadow-sm transition-all text-left">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span>Command Center</span>
+              <span class="ml-auto text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#ff69b4]/20 text-[#ff69b4]">LIVE</span>
+            </button>
+            <button onclick="switchView('domains')" id="nav-domains" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left">
+              <i data-lucide="globe" class="w-4 h-4"></i>
+              <span>Domains &amp; Cloudflare</span>
+              <span class="ml-auto text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">4 Active</span>
+            </button>
+            <button onclick="switchView('queues')" id="nav-queues" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Live ESMTP Queues</span>
+              <span class="ml-auto text-[9px] font-mono text-slate-400">0 delayed</span>
+            </button>
+            <button onclick="switchView('pools')" id="nav-pools" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left">
+              <i data-lucide="server" class="w-4 h-4"></i>
+              <span>Dedicated IP Pools</span>
+              <span class="ml-auto text-[9px] font-mono text-slate-400">8 IPs</span>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-3 text-[10px] uppercase font-mono tracking-wider text-slate-500 font-bold mb-1.5">OUTREACH &amp; MAILBOXES</div>
+          <nav class="space-y-0.5" id="navGroupOutreach">
+            <button onclick="switchView('mailboxes')" id="nav-mailboxes" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left">
+              <i data-lucide="inbox" class="w-4 h-4"></i>
+              <span>Mailboxes (Dovecot)</span>
+              <span class="ml-auto text-[9px] font-mono text-[#ff69b4] font-bold">148 Inboxes</span>
+            </button>
+            <button onclick="switchView('campaigns')" id="nav-campaigns" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Campaign Sequences</span>
+              <span class="ml-auto text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400">3 Sending</span>
+            </button>
+            <button onclick="switchView('suppressions')" id="nav-suppressions" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span>Suppression &amp; ARF</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Bottom Host Telemetry Card -->
+      <div class="p-3 rounded-xl bg-[#111318] border border-[#20232c] space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-400">Primary IP:</span>
+          <span class="font-mono text-white font-bold">47.15.119.43</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-400">FCrDNS:</span>
+          <span class="font-mono text-emerald-400 font-semibold">mail.domain.com</span>
+        </div>
+        <div class="w-full bg-[#1c1f28] h-1.5 rounded-full overflow-hidden">
+          <div class="bg-gradient-to-r from-emerald-400 to-[#ff69b4] h-full w-[94%]"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+          <span>Daily Quota</span>
+          <span class="text-white">3.8M / 5.0M</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW AREA -->
+    <main class="flex-1 overflow-y-auto p-7 space-y-6 scrollbar-none" id="mainContainer">
+
+      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+      <div id="view-overview" class="space-y-6">
+        <!-- 4 Hero KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1 -->
+          <div class="glass-panel p-5 rounded-2xl glass-card-hover">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-mono mb-2">
+              <span>OUTBOUND VOLUME (24H)</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">+18.4%</span>
+            </div>
+            <div class="text-3xl font-extrabold text-white tracking-tight">3,842,190</div>
+            <div class="mt-3 flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400">Acceptance Rate</span>
+              <span class="text-emerald-400 font-bold">99.78%</span>
+            </div>
+            <div class="w-full bg-[#1c1f28] h-1 rounded-full mt-2 overflow-hidden">
+              <div class="bg-emerald-400 h-full w-[99.8%]"></div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="glass-panel p-5 rounded-2xl glass-card-hover">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-mono mb-2">
+              <span>INBOX PLACEMENT SCORE</span>
+              <span class="px-2 py-0.5 rounded bg-[#ff69b4]/10 text-[#ff69b4] border border-[#ff69b4]/30 text-[10px] font-bold">PRIMARY</span>
+            </div>
+            <div class="text-3xl font-extrabold text-white tracking-tight">99.4<span class="text-xl text-[#ff69b4]">%</span></div>
+            <div class="mt-3 flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400">Spam Complaints</span>
+              <span class="text-emerald-400 font-bold">0.018% (&lt;0.3% Limit)</span>
+            </div>
+            <div class="w-full bg-[#1c1f28] h-1 rounded-full mt-2 overflow-hidden">
+              <div class="bg-[#ff69b4] h-full w-[99.4%]"></div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="glass-panel p-5 rounded-2xl glass-card-hover">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-mono mb-2">
+              <span>IP REPUTATION &amp; RBLs</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">CLEAN</span>
+            </div>
+            <div class="text-3xl font-extrabold text-white tracking-tight">34 / 34 <span class="text-base text-slate-400 font-normal">Clean</span></div>
+            <div class="mt-3 flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400">FCrDNS Forward Match</span>
+              <span class="text-emerald-400 font-bold">A == PTR (Valid)</span>
+            </div>
+            <div class="w-full bg-[#1c1f28] h-1 rounded-full mt-2 overflow-hidden">
+              <div class="bg-emerald-400 h-full w-[100%]"></div>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="glass-panel p-5 rounded-2xl glass-card-hover">
+            <div class="flex items-center justify-between text-xs text-slate-400 font-mono mb-2">
+              <span>SOVEREIGN INBOXES</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 text-[10px] font-bold">DOVECOT</span>
+            </div>
+            <div class="text-3xl font-extrabold text-white tracking-tight">148 <span class="text-base text-slate-400 font-normal">Inboxes</span></div>
+            <div class="mt-3 flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-400">AI Warmup Network</span>
+              <span class="text-[#5e6ad2] font-bold">142 Actively Warming</span>
+            </div>
+            <div class="w-full bg-[#1c1f28] h-1 rounded-full mt-2 overflow-hidden">
+              <div class="bg-[#5e6ad2] h-full w-[96%]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Wave Graph -->
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>Real-Time Outbound Handshake &amp; ISP Queue Latency</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1f222d] text-slate-300 border border-[#2b303e]">KumoMTA Multi-Engine</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Automated rate-shaping, connection concurrency, and MX backoff against Google, Microsoft, and Yahoo</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-mono">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ff69b4]"></span><span class="text-slate-300">Google MX (1,420/s)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#3b9eff]"></span><span class="text-slate-300">Microsoft 365 (890/s)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7]"></span><span class="text-slate-300">Yahoo/AOL (530/s)</span></div>
+            </div>
+          </div>
+
+          <div class="h-44 w-full bg-[#0a0c10] rounded-xl border border-[#1d202a] relative overflow-hidden flex items-end px-4 pt-4">
+            <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 1000 150">
+              <defs>
+                <linearGradient id="gPink" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ff69b4" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#ff69b4" stop-opacity="0.0"/>
+                </linearGradient>
+                <linearGradient id="gBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3b9eff" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#3b9eff" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0 110 Q 150 70 300 95 T 600 60 T 900 85 T 1000 65 L 1000 150 L 0 150 Z" fill="url(#gBlue)"/>
+              <path d="M 0 110 Q 150 70 300 95 T 600 60 T 900 85 T 1000 65" fill="none" stroke="#3b9eff" stroke-width="2.5"/>
+              <path d="M 0 90 Q 120 40 250 55 T 500 30 T 750 45 T 1000 20 L 1000 150 L 0 150 Z" fill="url(#gPink)"/>
+              <path d="M 0 90 Q 120 40 250 55 T 500 30 T 750 45 T 1000 20" fill="none" stroke="#ff69b4" stroke-width="3"/>
+            </svg>
+            <div class="absolute top-3 left-4 flex items-center gap-3 text-[11px] font-mono text-slate-400">
+              <span>Peak: 3,420 msgs/sec</span>
+              <span>•</span>
+              <span class="text-emerald-400">Avg TLS Handshake: 42ms</span>
+              <span>•</span>
+              <span>0 Deferrals / 0 Throttles</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Split Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Domains list -->
+          <div class="lg:col-span-7 glass-panel p-5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-[#20232c]">
+              <div>
+                <h3 class="text-sm font-bold text-white">Sending Domains &amp; Cloudflare 1-Click</h3>
+                <p class="text-xs text-slate-400">RFC 6376 DKIM, RFC 7208 SPF, and RFC 7489 DMARC</p>
+              </div>
+              <button onclick="switchView('domains')" class="text-xs text-[#ff69b4] hover:underline font-semibold flex items-center gap-1">
+                <span>View all 4</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="p-3 rounded-xl bg-[#0c0d12] border border-[#1f222b] flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm text-white font-mono">domain.com</span>
+                    <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">PRIMARY</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[10px] font-mono mt-1">
+                    <span class="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SPF: VALID</span>
+                    <span class="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">DKIM 2048: VALID</span>
+                    <span class="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">DMARC: REJECT</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f38020]/15 text-[#f38020] border border-[#f38020]/30 font-semibold">
+                    Domain Connect ✓
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[#0c0d12] border border-[#1f222b] flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm text-white font-mono">hawkmta.io</span>
+                    <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">OUTREACH</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[10px] font-mono mt-1">
+                    <span class="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SPF: VALID</span>
+                    <span class="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">DKIM 2048: VALID</span>
+                    <span class="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">DMARC: REJECT</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f38020]/15 text-[#f38020] border border-[#f38020]/30 font-semibold">
+                    Domain Connect ✓
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Event Stream -->
+          <div class="lg:col-span-5 glass-panel p-5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-[#20232c]">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Live Egress &amp; Compliance Audit</span>
+              </h3>
+              <span class="text-[10px] font-mono text-slate-500">Stream :8080</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[#07080a] border border-[#1b1e26] font-mono text-xs space-y-2 h-[170px] overflow-hidden">
+              <div class="flex items-start gap-2 text-[10px] text-emerald-400">
+                <span class="text-slate-500">23:24:18</span>
+                <span>KUMO-MTA: 250 2.0.0 OK queued as 48ef981c -&gt; gmail-smtp-in.l.google.com</span>
+              </div>
+              <div class="flex items-start gap-2 text-[10px] text-[#ff69b4]">
+                <span class="text-slate-500">23:24:15</span>
+                <span>RFC 8058: One-Click Unsubscribe headers injected into Campaign #4 (Compliant)</span>
+              </div>
+              <div class="flex items-start gap-2 text-[10px] text-amber-300">
+                <span class="text-slate-500">23:24:12</span>
+                <span>TSA-DAEMON: Dynamic shape applied to Yahoo MX -&gt; Concurrency locked to 10</span>
+              </div>
+              <div class="flex items-start gap-2 text-[10px] text-rose-400">
+                <span class="text-slate-500">23:24:08</span>
+                <span>SUPPRESSION: Blocked dead@inbox.com before transmission (550 bounce averted)</span>
+              </div>
+              <div class="flex items-start gap-2 text-[10px] text-indigo-400">
+                <span class="text-slate-500">23:24:02</span>
+                <span>DOVECOT: Inbound reply received from lead -&gt; Sequence Step 2 Auto-Halted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 2: DOMAINS & CLOUDFLARE ==================== -->
+      <div id="view-domains" class="space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span>Domain Authentication &amp; 1-Click Cloudflare Engine</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">Domain Connect Active</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Automated zero-key DNS synchronization with Cloudflare, 2048-bit RSA DKIM generation, and SPF/DMARC alignment.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openDomainModal()" class="px-4 py-2 rounded-lg bg-[#ff69b4] text-black font-bold text-xs flex items-center gap-2 shadow-md shadow-[#ff69b4]/20 hover:bg-[#ff52a5] transition-colors cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Sending Domain</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Domain Card 1 -->
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[#20232c]">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#3b9eff]/20 to-[#ff69b4]/20 border border-[#ff69b4]/30 flex items-center justify-center text-white font-mono font-bold">
+                Z
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-bold text-white font-mono">domain.com</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 font-bold">PRIMARY SENDER</span>
+                </div>
+                <p class="text-xs text-slate-400">Assigned IP Pool: Default Pool (47.15.119.43) • Selector: k202611</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="triggerDomainConnect('domain.com')" class="px-3.5 py-1.5 rounded-lg bg-[#f38020] hover:bg-[#fa8b2c] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer">
+                <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                <span>1-Click Cloudflare Sync</span>
+              </button>
+              <button onclick="downloadBindExport('domain.com')" class="px-3.5 py-1.5 rounded-lg bg-[#181920] hover:bg-[#222530] border border-[#2b2e3c] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#ff69b4]"></i>
+                <span>BIND Zone (.txt)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- DNS Records Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead>
+                <tr class="border-b border-[#1f222d] text-slate-500 text-[10px] uppercase">
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3">Host Name</th>
+                  <th class="py-2.5 px-3">Required Value</th>
+                  <th class="py-2.5 px-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#15171f]">
+                <tr>
+                  <td class="py-3 px-3"><span class="px-1.5 py-0.5 rounded bg-[#20232c] text-white font-bold text-[10px]">TXT</span></td>
+                  <td class="py-3 px-3 text-slate-300 font-semibold">@</td>
+                  <td class="py-3 px-3 text-slate-400 truncate max-w-md">v=spf1 ip4:47.15.119.43 ~all</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3"><span class="px-1.5 py-0.5 rounded bg-[#20232c] text-white font-bold text-[10px]">TXT</span></td>
+                  <td class="py-3 px-3 text-slate-300 font-semibold">k202611._domainkey</td>
+                  <td class="py-3 px-3 text-slate-400 truncate max-w-md">v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApe+W...</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3"><span class="px-1.5 py-0.5 rounded bg-[#20232c] text-white font-bold text-[10px]">TXT</span></td>
+                  <td class="py-3 px-3 text-slate-300 font-semibold">_dmarc</td>
+                  <td class="py-3 px-3 text-slate-400 truncate max-w-md">v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@domain.com; aspf=r;</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3"><span class="px-1.5 py-0.5 rounded bg-[#20232c] text-white font-bold text-[10px]">A</span></td>
+                  <td class="py-3 px-3 text-slate-300 font-semibold">mail</td>
+                  <td class="py-3 px-3 text-slate-400">47.15.119.43</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">VERIFIED</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3"><span class="px-1.5 py-0.5 rounded bg-[#20232c] text-white font-bold text-[10px]">MX</span></td>
+                  <td class="py-3 px-3 text-slate-300 font-semibold">@</td>
+                  <td class="py-3 px-3 text-slate-400">10 mail.domain.com.</td>
+                  <td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">VERIFIED</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 3: QUEUES & SHAPING ==================== -->
+      <div id="view-queues" class="space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span>Live ESMTP Queues &amp; TSA Shaping</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#5e6ad2]/10 text-[#5e6ad2] border border-[#5e6ad2]/30 font-semibold">KumoMTA Engine</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Real-time inspection of in-flight message queues, automated domain suspensions, and TSA shaping policies.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="px-3.5 py-1.5 rounded-lg bg-[#181920] hover:bg-[#222530] border border-[#2b2e3c] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Refresh Queues</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-5">
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs text-slate-500 font-mono">READY QUEUE</span>
+            <div class="text-2xl font-bold text-white mt-1">0 <span class="text-xs text-slate-400 font-normal">msgs</span></div>
+            <p class="text-[11px] text-emerald-400 mt-1">Wire-speed immediate dispatch</p>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs text-slate-500 font-mono">SCHEDULED QUEUE</span>
+            <div class="text-2xl font-bold text-white mt-1">42 <span class="text-xs text-slate-400 font-normal">msgs</span></div>
+            <p class="text-[11px] text-amber-400 mt-1">Warmup rate-capped backoff</p>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs text-slate-500 font-mono">SUSPENDED DOMAINS</span>
+            <div class="text-2xl font-bold text-white mt-1">0 <span class="text-xs text-slate-400 font-normal">domains</span></div>
+            <p class="text-[11px] text-emerald-400 mt-1">Zero ISP blocks or 421 backoffs</p>
+          </div>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl space-y-3">
+          <h3 class="text-sm font-bold text-white">Active TSA Shaping Rules (shaping.toml)</h3>
+          <div class="p-4 rounded-xl bg-[#090a0d] border border-[#1c1f26] font-mono text-xs text-slate-300">
+            <pre>[&quot;gmail.com&quot;]
+max_connection_rate = &quot;100/minute&quot;
+max_deliveries_per_connection = 20
+concurrency = 15
+
+[&quot;yahoo.com&quot;]
+max_connection_rate = &quot;40/minute&quot;
+max_deliveries_per_connection = 10
+concurrency = 8</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 4: MAILBOXES & DOVECOT ==================== -->
+      <div id="view-mailboxes" class="space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span>Sovereign Inboxes &amp; Dovecot IMAP</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ff69b4]/10 text-[#ff69b4] border border-[#ff69b4]/30 font-semibold">Roundcube SSO Enabled</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Two-way email mailboxes stored in local Maildir. Authenticate via standard IMAP (:143/993) or launch Roundcube.</p>
+          </div>
+          <button onclick="openMailboxModal()" class="px-4 py-2 rounded-lg bg-[#ff69b4] text-black font-bold text-xs flex items-center gap-2 shadow-md shadow-[#ff69b4]/20 hover:bg-[#ff52a5] transition-colors cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Create New Mailbox</span>
+          </button>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead>
+                <tr class="border-b border-[#1f222d] text-slate-500 text-[10px] uppercase">
+                  <th class="py-2.5 px-3">Email Address</th>
+                  <th class="py-2.5 px-3">Display Name</th>
+                  <th class="py-2.5 px-3">IMAP / Webmail Password</th>
+                  <th class="py-2.5 px-3">Storage</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#15171f]">
+                <tr>
+                  <td class="py-3 px-3 text-white font-bold">alex@domain.com</td>
+                  <td class="py-3 px-3 text-slate-300">Alex Morgan (VP Growth)</td>
+                  <td class="py-3 px-3 text-[#ff69b4] font-semibold">Hawk_9a8fbc72!</td>
+                  <td class="py-3 px-3 text-slate-400">14.2 MB / 10 GB</td>
+                  <td class="py-3 px-3 text-right">
+                    <button onclick="launchRoundcube()" class="px-3 py-1 bg-[#181920] hover:bg-[#232634] text-[#ff69b4] rounded border border-[#2b2e3c] font-semibold cursor-pointer">
+                      Launch Webmail ↗
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 text-white font-bold">sarah@hawkmta.io</td>
+                  <td class="py-3 px-3 text-slate-300">Sarah Connor</td>
+                  <td class="py-3 px-3 text-[#ff69b4] font-semibold">Hawk_4f118cd9#</td>
+                  <td class="py-3 px-3 text-slate-400">2.8 MB / 10 GB</td>
+                  <td class="py-3 px-3 text-right">
+                    <button onclick="launchRoundcube()" class="px-3 py-1 bg-[#181920] hover:bg-[#232634] text-[#ff69b4] rounded border border-[#2b2e3c] font-semibold cursor-pointer">
+                      Launch Webmail ↗
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 5: CAMPAIGNS ==================== -->
+      <div id="view-campaigns" class="space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span>Campaign Sequences &amp; 2026 Deliverability Rails</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">RFC 8058 Active</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Automated multi-step cadences, automated reply detection auto-stop, and mailbox rotation pools.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-5">
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs text-slate-500 font-mono">TOTAL LEADS ENROLLED</span>
+            <div class="text-2xl font-bold text-white mt-1">12,480</div>
+            <p class="text-[11px] text-emerald-400 mt-1">0 suppressed / 0 hard bounces</p>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs text-slate-500 font-mono">POSITIVE REPLY RATE</span>
+            <div class="text-2xl font-bold text-[#ff69b4] mt-1">14.8%</div>
+            <p class="text-[11px] text-slate-400 mt-1">Sequences auto-halted on reply</p>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs text-slate-500 font-mono">1-CLICK UNSUBSCRIBE</span>
+            <div class="text-2xl font-bold text-emerald-400 mt-1">100% INJECTED</div>
+            <p class="text-[11px] text-slate-400 mt-1">Google/Yahoo requirement met</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== DELIVERABILITY DOCTOR MODAL ==================== -->
+  <div id="doctorModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-[#0f1013] border border-[#23252e] w-full max-w-4xl max-h-[88vh] rounded-2xl flex flex-col shadow-2xl overflow-hidden font-sans">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#20232c] bg-[#14151a] shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="radio" class="w-4 h-4 animate-pulse"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Outbound Deliverability Doctor</h3>
+            <p class="text-[11px] text-slate-400">Live TCP Port 25 egress probe against Google, Yahoo, and Apple MX</p>
+          </div>
+        </div>
+        <button onclick="closeDoctorModal()" class="p-1 rounded hover:bg-[#20232c] text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            <div>
+              <div class="text-xs font-bold text-emerald-400 font-mono">ALL SYSTEMS READY — EGRESS UNBLOCKED</div>
+              <p class="text-xs text-white mt-0.5">Direct Port 25 handshakes verified. Google MX (34ms), Yahoo MX (48ms), Apple iCloud (42ms).</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold text-emerald-400">DELIVERY READY</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[#121318] border border-[#20232c] space-y-2">
+            <span class="text-xs text-slate-400 font-medium">Port 25 Egress Status</span>
+            <div class="text-sm font-bold text-emerald-400 font-mono">OPEN (38ms latency)</div>
+            <p class="text-[11px] text-slate-500">Unfiltered ISP socket egress</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#121318] border border-[#20232c] space-y-2">
+            <span class="text-xs text-slate-400 font-medium">Forward-Confirmed Reverse DNS (FCrDNS)</span>
+            <div class="text-sm font-bold text-emerald-400 font-mono">CONFIRMED (A == PTR)</div>
+            <p class="text-[11px] text-slate-500">47.15.119.43 &lt;-&gt; mail.domain.com</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 border-t border-[#20232c] bg-[#14151a] flex items-center justify-between text-xs text-slate-400 shrink-0 font-mono">
+        <span>Overall Diagnostic: <strong class="text-emerald-400">HEALTHY</strong></span>
+        <button onclick="closeDoctorModal()" class="px-4 py-1.5 rounded-lg bg-[#20232c] hover:bg-[#2a2e38] text-white cursor-pointer font-sans">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Interaction Logic -->
+  <script>
+    lucide.createIcons();
+
+    function switchView(viewName) {
+      const views = ['overview', 'domains', 'queues', 'mailboxes', 'campaigns', 'suppressions'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.add('hidden');
+        const nav = document.getElementById('nav-' + v);
+        if (nav) {
+          nav.className = "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#14161d] font-medium text-xs transition-colors text-left";
+        }
+      });
+
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      const activeNav = document.getElementById('nav-' + viewName);
+      if (activeNav) {
+        activeNav.className = "w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-[#ff69b4]/10 text-[#ff69b4] font-semibold text-xs border border-[#ff69b4]/30 shadow-sm transition-all text-left";
+      }
+      lucide.createIcons();
+    }
+
+    function openDoctorModal() {
+      document.getElementById('doctorModal').classList.remove('hidden');
+    }
+    function closeDoctorModal() {
+      document.getElementById('doctorModal').classList.add('hidden');
+    }
+
+    function triggerDomainConnect(domain) {
+      const url = `https://dash.cloudflare.com/domainconnect/v2/domainTemplates/providers/hawkmta.com/services/email-auth/apply?domain=${domain}&dkim1=k202611&returnpath=mail`;
+      window.open(url, '_blank');
+    }
+
+    function downloadBindExport(domain) {
+      window.open(`http://localhost:8080/api/v1/domains/bind-export?domain=${domain}&format=download`, '_blank');
+    }
+
+    function launchRoundcube() {
+      window.open(`http://localhost:8085/`, '_blank');
+    }
+
+    // Live counter oscillation
+    setInterval(() => {
+      const val = 2800 + Math.floor(Math.random() * 90);
+      const el = document.getElementById('liveThroughputVal');
+      if (el) el.innerText = `${val.toLocaleString()} msgs/s`;
+    }, 2500);
+  </script>
+</body>
+</html>

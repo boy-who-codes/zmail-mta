@@ -2,18 +2,13 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import {
-  Lock,
   ArrowRight,
-  Shield,
   Eye,
   EyeOff,
   AlertCircle,
-  Wifi,
-  Volume2,
-  BatteryCharging,
-  Power,
-  KeyRound,
-  Mail,
+  ShieldCheck,
+  Server,
+  Lock,
 } from "lucide-react";
 import { useWindowManager } from "../../context/WindowManagerContext";
 import { loginUser } from "../../lib/api";
@@ -21,31 +16,23 @@ import { loginUser } from "../../lib/api";
 export const GnomeLoginPanel: React.FC = () => {
   const { unlockScreen } = useWindowManager();
 
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [isShaking, setIsShaking] = useState(false);
   const [currentTime, setCurrentTime] = useState<string>("");
-  const [currentDate, setCurrentDate] = useState<string>("");
 
   const usernameInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
 
-  // Live GNOME GDM Clock & Date updater
+  // Minimalist Clock
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
       setCurrentTime(
-        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      );
-      setCurrentDate(
-        now.toLocaleDateString([], {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-        })
+        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
       );
     };
     updateClock();
@@ -53,9 +40,13 @@ export const GnomeLoginPanel: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Autofocus email input on mount
+  // Autofocus password input if username is preset, else username
   useEffect(() => {
-    usernameInputRef.current?.focus();
+    if (username) {
+      passwordInputRef.current?.focus();
+    } else {
+      usernameInputRef.current?.focus();
+    }
   }, []);
 
   const triggerShake = (msg: string) => {
@@ -86,163 +77,168 @@ export const GnomeLoginPanel: React.FC = () => {
 
     try {
       const res = await loginUser(cleanUser, password);
-      // Unlock screen smoothly
       unlockScreen(res);
     } catch (err: any) {
-      triggerShake(err.message || "Authentication failure: Invalid credentials");
+      triggerShake(err.message || "Invalid credentials. Please verify your login details.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[999999] flex flex-col justify-between overflow-hidden select-none bg-[#090a0f]/90 backdrop-blur-3xl text-[#e6e8eb]">
-      {/* GNOME GDM Top System Bar */}
-      <div className="flex items-center justify-between px-6 py-2.5 bg-black/40 border-b border-white/5 text-xs text-[#8a8f98]">
-        {/* Left branding */}
-        <div className="flex items-center gap-2 text-[#d0d6e0] font-medium tracking-wide">
-          <div className="w-2 h-2 rounded-full bg-[#ff69b4] animate-pulse" />
-          <span>MailOS</span>
-        </div>
-
-        {/* Center Clock */}
-        <div className="font-medium text-[#f0f2f5] tracking-wide flex items-center gap-2">
-          <span>{currentDate}</span>
-          <span className="opacity-40">·</span>
-          <span className="font-mono font-semibold">{currentTime}</span>
-        </div>
-
-        {/* Right System Indicators */}
-        <div className="flex items-center gap-3 text-[#a0a5af]">
-          <Wifi className="w-3.5 h-3.5 hover:text-white transition-colors" />
-          <Volume2 className="w-3.5 h-3.5 hover:text-white transition-colors" />
-          <div className="flex items-center gap-1">
-            <BatteryCharging className="w-3.5 h-3.5 text-[#27a644]" />
-            <span className="text-[10px] font-mono">100%</span>
+    <div className="fixed inset-0 z-[999999] flex flex-col justify-between overflow-hidden select-none bg-[#000000] text-[#fcfdff] font-sans antialiased">
+      {/* 1. Sleek Minimalist Top Bar (No Toy Mac Indicators) */}
+      <header className="flex items-center justify-between px-8 py-4 border-b border-white/[0.06] text-xs">
+        {/* Brand Wordmark */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center tracking-tight font-semibold text-sm text-[#fcfdff]">
+            <span className="text-white font-bold">HAWK</span>
+            <span className="text-white/60 font-light ml-0.5">MTA</span>
           </div>
-          <Power className="w-3.5 h-3.5 hover:text-[#ff2047] transition-colors" />
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono uppercase bg-white/[0.06] text-white/50 border border-white/[0.06]">
+            Control Plane
+          </span>
         </div>
-      </div>
 
-      {/* GNOME Center Login Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        {/* System Time & Telemetry Status */}
+        <div className="flex items-center gap-4 text-white/50 text-[11px] font-mono">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-white/70">Cluster Ready</span>
+          </div>
+          <span className="text-white/20">|</span>
+          <span>{currentTime || "00:00:00"}</span>
+        </div>
+      </header>
+
+      {/* 2. Center Resend / Linear Precision Card (No Gaudy Icon Logo) */}
+      <main className="flex-1 flex flex-col items-center justify-center p-6 relative">
+        {/* Background Ambient Radial Glow (Subtle Pure Monochrome) */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-3xl pointer-events-none" />
+
         <div
-          className={`w-full max-w-sm flex flex-col items-center transition-transform ${
+          className={`w-full max-w-[380px] bg-[#0a0a0c] border border-white/[0.08] rounded-2xl p-8 shadow-2xl shadow-black relative z-10 transition-transform ${
             isShaking ? "animate-shake" : ""
           }`}
         >
-          {/* Neutral User / System Avatar Circle */}
-          <div className="relative mb-4">
-            <div className="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-[#ff69b4] via-[#5e6ad2] to-[#3b9eff] shadow-2xl flex items-center justify-center">
-              <div className="w-full h-full rounded-full bg-[#14151c] flex items-center justify-center overflow-hidden border-2 border-black/50">
-                <Shield className="w-10 h-10 text-[#d0d6e0]" />
-              </div>
-            </div>
-            <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#181922] border-2 border-[#2b2d38] flex items-center justify-center shadow-lg">
-              <Lock className="w-3.5 h-3.5 text-[#ff69b4]" />
-            </div>
+          {/* Card Header */}
+          <div className="mb-6">
+            <h1 className="text-lg font-semibold text-[#fcfdff] tracking-tight">
+              Sign in to HawkMTA
+            </h1>
+            <p className="text-xs text-white/50 mt-1 leading-relaxed">
+              Enter your operator credentials to access the delivery infrastructure control plane.
+            </p>
           </div>
 
-          {/* Neutral Title */}
-          <h2 className="text-xl font-semibold text-[#f7f8f8] tracking-tight">
-            Authentication Required
-          </h2>
-          <div className="text-xs text-[#8a8f98] mt-1 text-center">
-            Enter your credentials to unlock your MailOS session
-          </div>
-
-          {/* Unified Login Form: Email & Password */}
-          <form onSubmit={handleLogin} className="w-full mt-6 space-y-3">
-            {/* Email / Username Input */}
+          {/* Login Form */}
+          <form onSubmit={handleLogin} className="space-y-4">
+            {/* Username / Email */}
             <div>
-              <label className="block text-[11px] font-medium text-[#8a8f98] mb-1">
+              <label className="block text-[11px] font-medium text-white/70 mb-1.5">
                 Email or Username
               </label>
-              <div className="relative flex items-center rounded-xl bg-[#181922] border border-[#2e313e] focus-within:border-[#ff69b4] focus-within:ring-2 focus-within:ring-[#ff69b4]/20 transition-all">
-                <div className="pl-3.5 text-[#62666d]">
-                  <Mail className="w-4 h-4" />
-                </div>
+              <div className="relative flex items-center rounded-lg bg-[#0e0e11] border border-white/[0.08] focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08] transition-all">
                 <input
                   ref={usernameInputRef}
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="name@domain.com or username"
+                  placeholder="admin"
                   required
-                  className="w-full py-2.5 px-3 bg-transparent text-sm text-[#f7f8f8] placeholder-[#555a64] focus:outline-none"
+                  autoComplete="username"
+                  className="w-full py-2.5 px-3 bg-transparent text-xs text-[#fcfdff] placeholder-white/25 focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Password Input Pill with Submit Arrow */}
+            {/* Password */}
             <div>
-              <label className="block text-[11px] font-medium text-[#8a8f98] mb-1">
-                Password
-              </label>
-              <div className="relative flex items-center rounded-xl bg-[#181922] border border-[#2e313e] focus-within:border-[#ff69b4] focus-within:ring-2 focus-within:ring-[#ff69b4]/20 transition-all">
-                <div className="pl-3.5 text-[#62666d]">
-                  <Lock className="w-4 h-4" />
-                </div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-medium text-white/70">
+                  Password
+                </label>
+              </div>
+              <div className="relative flex items-center rounded-lg bg-[#0e0e11] border border-white/[0.08] focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/[0.08] transition-all">
                 <input
                   ref={passwordInputRef}
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
+                  placeholder="••••••••••••"
                   required
-                  className="w-full py-2.5 px-3 bg-transparent text-sm text-[#f7f8f8] placeholder-[#555a64] focus:outline-none"
+                  autoComplete="current-password"
+                  className="w-full py-2.5 px-3 bg-transparent text-xs text-[#fcfdff] placeholder-white/25 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="p-2 text-[#62666d] hover:text-[#d0d6e0] transition-colors"
+                  className="p-2 text-white/40 hover:text-white transition-colors"
                   tabIndex={-1}
                   title={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
+                    <EyeOff className="w-3.5 h-3.5" />
                   ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="mr-1.5 p-2 rounded-lg bg-[#ff69b4] hover:bg-[#ff50a6] text-black font-semibold transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
-                  title="Sign In and Unlock"
-                >
-                  {isLoading ? (
-                    <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <ArrowRight className="w-4 h-4" />
+                    <Eye className="w-3.5 h-3.5" />
                   )}
                 </button>
               </div>
             </div>
 
-            {/* Error Message */}
+            {/* Error Banner */}
             {errorMsg && (
-              <div className="p-2.5 rounded-lg bg-[#ff2047]/15 border border-[#ff2047]/30 text-[#ff2047] text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMsg}</span>
+              <div className="p-3 rounded-lg bg-red-500/[0.08] border border-red-500/20 text-red-400 text-xs flex items-start gap-2 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="leading-tight">{errorMsg}</span>
               </div>
             )}
+
+            {/* Primary Action Button (Resend Signature Contrast Button) */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full mt-2 py-2.5 px-4 rounded-lg bg-[#fcfdff] hover:bg-white text-black font-semibold text-xs tracking-tight transition-all shadow-sm active:scale-[0.99] disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+            >
+              {isLoading ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                  <span>Authenticating...</span>
+                </>
+              ) : (
+                <>
+                  <span>Continue</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </button>
           </form>
-        </div>
-      </div>
 
-      {/* GNOME Bottom System Footer */}
-      <div className="flex items-center justify-between px-6 py-3 bg-black/40 border-t border-white/5 text-[11px] text-[#62666d]">
+          {/* Understated Security Callout */}
+          <div className="mt-6 pt-5 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/40">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-white/60" />
+              <span>TLS / HMAC-SHA256</span>
+            </span>
+            <span className="font-mono text-[10px] text-white/30">
+              Auth v2.4
+            </span>
+          </div>
+        </div>
+      </main>
+
+      {/* 3. Sleek Hairline Footer */}
+      <footer className="flex items-center justify-between px-8 py-4 border-t border-white/[0.06] text-[11px] text-white/40">
         <div className="flex items-center gap-2">
-          <KeyRound className="w-3.5 h-3.5 text-[#ff69b4]" />
-          <span>MailOS Cryptographic Identity & Access Control</span>
+          <Server className="w-3 h-3 text-white/30" />
+          <span>HawkMTA Deliverability Engine</span>
         </div>
-        <div className="text-right font-mono text-[10px] text-[#8a8f98]">
-          GDM Security Shield Active
+        <div className="text-right font-mono text-[10px] text-white/30">
+          Isolated Environment • Port 3000
         </div>
-      </div>
+      </footer>
 
-      {/* CSS Animation for GNOME Shake */}
+      {/* Shake Keyframe Animation */}
       <style jsx>{`
         @keyframes shake {
           0%,
@@ -252,16 +248,16 @@ export const GnomeLoginPanel: React.FC = () => {
           15%,
           45%,
           75% {
-            transform: translateX(-10px);
+            transform: translateX(-8px);
           }
           30%,
           60%,
           90% {
-            transform: translateX(10px);
+            transform: translateX(8px);
           }
         }
         .animate-shake {
-          animation: shake 0.45s ease-in-out;
+          animation: shake 0.4s ease-in-out;
         }
       `}</style>
     </div>

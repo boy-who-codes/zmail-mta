@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HawkMTA — Sovereign Email Infrastructure &amp; Deliverability OS</title>
+  <meta name="description" content="Own your email delivery stack. High-velocity Rust MTA core, automated traffic shaping, 20-app Operations OS, and full source sovereignty for a one-time $4,999 license." />
+
+  <!-- Typography: Inter (Linear Display/Text substitute) & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    :root {
+      /* Linear Design Tokens */
+      --primary: #5e6ad2;
+      --primary-hover: #828fff;
+      --primary-focus: #5e69d1;
+      --on-primary: #ffffff;
+
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --ink-tertiary: #62666d;
+
+      --canvas: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --surface-4: #191a1b;
+
+      --hairline: #23252a;
+      --hairline-strong: #34343a;
+      --hairline-tertiary: #3e3e44;
+
+      --inverse-canvas: #ffffff;
+      --inverse-ink: #000000;
+
+      --brand-secure: #7a7fad;
+      --semantic-success: #27a644;
+
+      --font-sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+      --r-xs: 4px;
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 12px;
+      --r-xl: 16px;
+      --r-xxl: 24px;
+      --r-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: -0.05px;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Typography Scale */
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.4px;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .display-xl {
+      font-size: 80px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -3.0px;
+      color: var(--ink);
+    }
+
+    .display-lg {
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 1.10;
+      letter-spacing: -1.8px;
+      color: var(--ink);
+    }
+
+    .display-md {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -1.0px;
+      color: var(--ink);
+    }
+
+    .headline {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.20;
+      letter-spacing: -0.6px;
+      color: var(--ink);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+    }
+
+    .subhead {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.40;
+      letter-spacing: -0.2px;
+      color: var(--ink-muted);
+    }
+
+    .body-lg {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.50;
+      letter-spacing: -0.1px;
+      color: var(--ink-muted);
+    }
+
+    .body-sm {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.50;
+      letter-spacing: 0;
+      color: var(--ink-subtle);
+    }
+
+    .caption {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.40;
+      letter-spacing: 0;
+      color: var(--ink-subtle);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.50;
+      letter-spacing: 0;
+    }
+
+    /* Buttons (Linear Spec: 8px radius, 8px 14px padding) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.20;
+      letter-spacing: 0;
+      padding: 10px 16px;
+      min-height: 40px;
+      border-radius: var(--r-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid rgba(94, 105, 209, 0.5);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-primary:active {
+      background-color: var(--primary-focus);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-1);
+      color: var(--ink);
+      border-color: var(--hairline);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-2);
+      border-color: var(--hairline-strong);
+    }
+
+    .btn-inverse {
+      background-color: var(--inverse-canvas);
+      color: var(--inverse-ink);
+    }
+    .btn-inverse:hover {
+      background-color: #e6e7e8;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--surface-2);
+      color: var(--ink-muted);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--r-full);
+      background-color: var(--semantic-success);
+      flex-shrink: 0;
+    }
+
+    /* Top Nav (56px sticky bar) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 56px;
+      background-color: rgba(1, 1, 2, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .top-nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--r-sm);
+      background-color: var(--primary);
+      display: grid;
+      place-items: center;
+      color: var(--on-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--ink-subtle);
+    }
+
+    .nav-links a {
+      transition: color 140ms ease;
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-actions .btn {
+      padding: 8px 14px;
+      min-height: 36px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-md);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      background-color: var(--surface-1);
+      border-bottom: 1px solid var(--hairline);
+      padding: 16px 24px 24px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    /* Section Rhythm (96px spacing) */
+    section {
+      padding: 96px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero {
+      padding: 80px 0 96px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero-head {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-sub {
+      max-width: 680px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .hero-micro {
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Surface Cards & Top-Edge Pixel Highlight */
+    .surface-panel {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.08);
+      border-radius: var(--r-xl);
+      padding: 24px;
+    }
+
+    .feature-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.07);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .feature-card:hover {
+      background-color: var(--surface-2);
+      border-color: var(--hairline-strong);
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-md);
+      background-color: var(--surface-3);
+      border: 1px solid var(--hairline);
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Product UI Screenshot Frame (Hero Protagonist) */
+    .product-frame {
+      margin-top: 48px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.09);
+      border-radius: var(--r-xl);
+      padding: 24px;
+    }
+
+    .ui-window {
+      background-color: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+
+    .ui-topbar {
+      height: 40px;
+      background-color: var(--surface-2);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .ui-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ui-pill-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(39, 166, 68, 0.12);
+      color: var(--semantic-success);
+      border: 1px solid rgba(39, 166, 68, 0.28);
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .ui-body {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 360px;
+    }
+
+    .ui-sidebar {
+      background-color: var(--surface-1);
+      border-right: 1px solid var(--hairline);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ui-nav-item {
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      color: var(--ink-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      transition: all 120ms ease;
+    }
+
+    .ui-nav-item:hover {
+      color: var(--ink);
+      background-color: var(--surface-2);
+    }
+
+    .ui-nav-item.active {
+      color: var(--ink);
+      background-color: var(--surface-3);
+      border-color: var(--hairline);
+    }
+
+    .ui-main {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ui-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .ui-metric-tile {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+    }
+
+    .ui-metric-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .ui-code-box {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      overflow-x: auto;
+    }
+
+    .ui-code-line {
+      display: flex;
+      gap: 12px;
+    }
+
+    .ui-code-ts {
+      color: var(--ink-tertiary);
+      user-select: none;
+    }
+
+    .ui-code-ok {
+      color: var(--semantic-success);
+    }
+
+    .ui-code-accent {
+      color: var(--primary-hover);
+    }
+
+    /* Architecture Stack (About Section) */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .stack-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stack-step {
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .stack-step.s1 { background-color: var(--surface-1); }
+    .stack-step.s2 { background-color: var(--surface-2); }
+    .stack-step.s3 { background-color: var(--surface-3); }
+    .stack-step.s4 { background-color: var(--surface-4); border-color: var(--hairline-strong); }
+
+    /* Comparison Table (Why Us) */
+    .compare-table-wrap {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-xl);
+      overflow-x: auto;
+      margin-top: 32px;
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    table.compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.compare-table th {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--ink-subtle);
+      background-color: var(--surface-2);
+    }
+
+    table.compare-table td.col-hawk {
+      background-color: rgba(94, 106, 210, 0.05);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    table.compare-table th.col-hawk {
+      color: var(--ink);
+      background-color: var(--surface-3);
+    }
+
+    /* ROI Interactive Tabs */
+    .roi-panel {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.07);
+      border-radius: var(--r-xl);
+      padding: 32px;
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pricing-tabs {
+      display: inline-flex;
+      background-color: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .pricing-tab {
+      background-color: var(--canvas);
+      color: var(--ink-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      min-height: 36px;
+      border-radius: var(--r-pill);
+      border: none;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .pricing-tab.selected {
+      background-color: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .roi-figures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .roi-box {
+      background-color: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 20px;
+    }
+
+    .roi-box.highlight {
+      background-color: var(--surface-3);
+      border-color: var(--hairline-strong);
+    }
+
+    /* Pricing Section ($4,999) */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .pricing-card-featured {
+      background-color: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+      border-top-color: rgba(255, 255, 255, 0.12);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .pricing-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .price-figure {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -1.6px;
+      line-height: 1.05;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .check-icon {
+      color: var(--semantic-success);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Form Inputs */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .text-input {
+      background-color: var(--surface-1);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+      min-height: 44px;
+      font-size: 14px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--ink-tertiary);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary-focus);
+      box-shadow: 0 0 0 2px rgba(94, 105, 209, 0.35);
+    }
+
+    /* FAQ */
+    .faq-list {
+      margin-top: 48px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--hairline);
+      padding: 20px 0;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 500;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    .faq-answer {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--ink-subtle);
+      line-height: 1.6;
+      max-width: 780px;
+      display: none;
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    /* CTA Banner */
+    .cta-banner {
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.08);
+      border-radius: var(--r-lg);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--canvas);
+      padding: 64px 0;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .footer-col h4 {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    .footer-col a:hover {
+      color: var(--ink);
+    }
+
+    .footer-bottom {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Horizontal Scroll Showcase (GSAP Pin + Scrub) */
+    .h-showcase {
+      overflow: hidden;
+      padding: 96px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .h-showcase-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+
+    .h-progress-wrap {
+      width: 180px;
+      height: 3px;
+      background-color: var(--surface-3);
+      border-radius: var(--r-pill);
+      overflow: hidden;
+    }
+
+    .h-progress-bar {
+      width: 100%;
+      height: 100%;
+      background-color: var(--primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .h-scroll-viewport {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .h-scroll-track {
+      display: flex;
+      gap: 20px;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .h-card {
+      width: 400px;
+      flex-shrink: 0;
+      background-color: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-top-color: rgba(255, 255, 255, 0.08);
+      border-radius: var(--r-xl);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .h-card:hover {
+      background-color: var(--surface-2);
+      border-color: var(--hairline-strong);
+    }
+
+    .h-card-meta {
+      background-color: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive Breakpoints per DESIGN-linear.app.md */
+    @media (max-width: 1024px) {
+      .display-xl { font-size: 56px; letter-spacing: -1.8px; }
+      .display-lg { font-size: 40px; letter-spacing: -1.0px; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .stack-grid, .roi-panel, .pricing-grid { grid-template-columns: 1fr; }
+      .ui-body { grid-template-columns: 1fr; }
+      .ui-sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .ui-metrics-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 20px; }
+      section { padding: 64px 0; }
+      .nav-links, .nav-actions { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-3, .grid-2, .check-list, .footer-grid { grid-template-columns: 1fr; }
+      .cta-banner { padding: 32px 24px; }
+      .roi-figures { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .display-xl { font-size: 40px; letter-spacing: -1.2px; }
+      .display-lg { font-size: 32px; letter-spacing: -0.8px; }
+      .hero { padding: 56px 0 64px; }
+      .product-frame { padding: 12px; }
+      .ui-metrics-row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a href="#" class="brand" aria-label="HawkMTA Home">
+        <span>HAWK<span style="color: var(--ink-subtle); font-weight: 400;">MTA</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#problem">The Problem</a>
+        <a href="#why-us">Why Us</a>
+        <a href="#what-you-get">What You Get</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#pricing" class="btn btn-secondary">Pricing ($4,999)</a>
+        <a href="#waitlist" class="btn btn-primary">Join Waitlist</a>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#about" class="body-sm" style="color: var(--ink);">About</a>
+    <a href="#problem" class="body-sm" style="color: var(--ink);">The Problem</a>
+    <a href="#why-us" class="body-sm" style="color: var(--ink);">Why Us</a>
+    <a href="#what-you-get" class="body-sm" style="color: var(--ink);">What You Get</a>
+    <a href="#pricing" class="body-sm" style="color: var(--ink);">Pricing ($4,999)</a>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <a href="#pricing" class="btn btn-secondary" style="flex:1;">Pricing</a>
+      <a href="#waitlist" class="btn btn-primary" style="flex:1;">Join Waitlist</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. HERO: PURPOSE & PRODUCT PROTAGONIST -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <span class="status-badge hero-anim">
+            <span class="status-dot"></span>
+            <span>HawkMTA v2.4 · Pre-Launch Waitlist Open</span>
+          </span>
+
+          <h1 class="display-xl hero-anim">
+            Own your email stack.<br />Stop paying per-email rent.
+          </h1>
+
+          <p class="body-lg hero-sub hero-anim">
+            HawkMTA is a self-hosted, enterprise Mail Transfer Agent, automated Lua traffic-shaping engine, and 20-app Operations OS. Join the pre-launch cohort to deploy on your own metal at raw infrastructure cost.
+          </p>
+
+          <div class="hero-cta-row hero-anim">
+            <a href="#waitlist" class="btn btn-primary">Join Pre-Launch Waitlist</a>
+            <a href="#horizontal-showcase" class="btn btn-secondary">Explore the 20-App Stack</a>
+          </div>
+
+          <div class="hero-micro hero-anim">
+            <span>One-time $4,999 license</span>
+            <span>·</span>
+            <span>Zero per-email markup</span>
+            <span>·</span>
+            <span>8-container Docker cluster</span>
+            <span>·</span>
+            <span>Full Rust + Go + Next.js control plane</span>
+          </div>
+        </div>
+
+        <!-- Product UI Protagonist Frame -->
+        <div class="product-frame hero-frame-anim">
+          <div class="ui-window">
+            <div class="ui-topbar">
+              <div class="ui-topbar-left">
+                <span class="mono" style="color: var(--ink); font-weight: 500;">HAWKMTA OS</span>
+                <span>/</span>
+                <span class="mono" id="uiActiveViewLabel">Cluster Telemetry &amp; KumoMTA Core</span>
+              </div>
+              <div class="ui-pill-ok">
+                <span class="status-dot"></span>
+                <span>8/8 Containers Healthy · TLS 1.3</span>
+              </div>
+            </div>
+
+            <div class="ui-body">
+              <div class="ui-sidebar" role="tablist" aria-label="Console preview tabs">
+                <button class="ui-nav-item active" data-tab="mta">
+                  <span>MTA Core &amp; Queues</span>
+                  <span class="mono" style="font-size:11px; color:var(--semantic-success);">LIVE</span>
+                </button>
+                <button class="ui-nav-item" data-tab="dns">
+                  <span>DNS, DKIM &amp; SSL</span>
+                  <span class="mono" style="font-size:11px;">10/10</span>
+                </button>
+                <button class="ui-nav-item" data-tab="workflows">
+                  <span>Workflows &amp; Warmup</span>
+                  <span class="mono" style="font-size:11px;">60s</span>
+                </button>
+                <button class="ui-nav-item" data-tab="hygiene">
+                  <span>Lead Hygiene &amp; Mesh</span>
+                  <span class="mono" style="font-size:11px;">MX</span>
+                </button>
+              </div>
+
+              <div class="ui-main">
+                <div class="ui-metrics-row">
+                  <div class="ui-metric-tile">
+                    <div class="caption">Egress Throughput</div>
+                    <div class="ui-metric-val" id="metricThroughput">10M+ / day</div>
+                  </div>
+                  <div class="ui-metric-tile">
+                    <div class="caption">Inbox Placement</div>
+                    <div class="ui-metric-val" style="color: var(--semantic-success);" id="metricPlacement">99.4%</div>
+                  </div>
+                  <div class="ui-metric-tile">
+                    <div class="caption">Marginal Cost / 1M</div>
+                    <div class="ui-metric-val" id="metricCost">$0.00</div>
+                  </div>
+                  <div class="ui-metric-tile">
+                    <div class="caption">Auth Alignment</div>
+                    <div class="ui-metric-val" id="metricAuth">SPF/DKIM/PTR</div>
+                  </div>
+                </div>
+
+                <div class="ui-code-box" id="uiConsoleOutput" aria-live="polite">
+                  <div class="ui-code-line"><span class="ui-code-ts">[10:48:02]</span><span><span class="ui-code-accent">kumomta::esmpt</span> listener bound on :2525 (STARTTLS RSA-2048 active)</span></div>
+                  <div class="ui-code-line"><span class="ui-code-ts">[10:48:03]</span><span><span class="ui-code-ok">tsa::shaping</span> loaded rules for gmail.com, outlook.com, yahoo.com (0 suspensions)</span></div>
+                  <div class="ui-code-line"><span class="ui-code-ts">[10:48:04]</span><span><span class="ui-code-accent">redis::stream</span> ingestion pool active (8 workers · 0ms backlog)</span></div>
+                  <div class="ui-code-line"><span class="ui-code-ts">[10:48:05]</span><span><span class="ui-code-ok">daemon::cron</span> 60s workflow &amp; AI ESMTP warmup ticker running</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT HAWKMTA -->
+    <section id="about">
+      <div class="container">
+        <div class="stack-grid">
+          <div class="section-header gs-reveal" style="margin-bottom: 0;">
+            <span class="eyebrow">01 · About HawkMTA</span>
+            <h2 class="display-md">A complete carrier-grade email operating system you actually own.</h2>
+            <p class="body-lg">
+              Most teams stitch together five brittle SaaS tools—an ESP, a warmup tool, a list verifier, a sequencer, and a webmail client—paying thousands every month while owning none of the underlying reputation.
+            </p>
+            <p class="body-sm">
+              HawkMTA unifies the raw delivery speed of a Rust MTA core (KumoMTA) with a Go control plane, automated traffic shaping (TSA), Dovecot IMAP, Roundcube Webmail, and a 20-app Desktop OS—all running inside your own infrastructure.
+            </p>
+            <div style="margin-top: 8px;">
+              <a href="#why-us" class="btn btn-secondary">See how we compare →</a>
+            </div>
+          </div>
+
+          <div class="stack-ladder gs-stagger-group">
+            <div class="stack-step s4 gs-stagger-item">
+              <div>
+                <div class="card-title" style="font-size: 16px;">Layer 4 · Desktop Operations OS (Next.js)</div>
+                <div class="body-sm">20 unified apps: Campaigns, DAG Workflows, Analytics, MailSandbox, Contacts, Billing-free Subaccounts.</div>
+              </div>
+              <span class="status-badge mono">Port 3000</span>
+            </div>
+            <div class="stack-step s3 gs-stagger-item">
+              <div>
+                <div class="card-title" style="font-size: 16px;">Layer 3 · Authoritative Control Plane (Go + Redis)</div>
+                <div class="body-sm">60s autonomous workflow &amp; warmup daemons, RBAC, HMAC webhooks, CSV batch engine, live socket probes.</div>
+              </div>
+              <span class="status-badge mono">Port 8080</span>
+            </div>
+            <div class="stack-step s2 gs-stagger-item">
+              <div>
+                <div class="card-title" style="font-size: 16px;">Layer 2 · Traffic Shaping &amp; IMAP/Webmail (TSA + Dovecot)</div>
+                <div class="body-sm">Dynamic ISP rate-limiting, ARF feedback loop suppression, and multi-mailbox Roundcube inbox access.</div>
+              </div>
+              <span class="status-badge mono">IMAP / HTTP</span>
+            </div>
+            <div class="stack-step s1 gs-stagger-item">
+              <div>
+                <div class="card-title" style="font-size: 16px;">Layer 1 · Native Delivery Core (KumoMTA + Lua)</div>
+                <div class="body-sm">High-velocity ESMTP egress, per-pool IP binding, 2048-bit RSA DKIM signing, and RocksDB spooling.</div>
+              </div>
+              <span class="status-badge mono">SMTP :2525</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THE PROBLEM -->
+    <section id="problem">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <span class="eyebrow">02 · The Problem</span>
+          <h2 class="display-lg">Renting email infrastructure punishes growth.</h2>
+          <p class="body-lg">
+            Every SaaS ESP and outbound sequencer charges you more the moment you succeed—while keeping you blind to what happens at the SMTP layer.
+          </p>
+        </div>
+
+        <div class="grid-3 gs-stagger-group">
+          <div class="feature-card gs-stagger-item">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Compounding SaaS Taxes</h3>
+            <p class="body-sm">
+              Paying per-seat, per-contact, per-warmup-inbox, and per-1,000 emails quietly bleeds $1,500–$8,000+ every month with zero equity built.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Noisy-Neighbor Blacklists</h3>
+            <p class="body-sm">
+              On shared ESP pools, another customer's bad campaign gets your IPs throttled at Gmail and Outlook—and your account suspended without warning.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Zero Control &amp; Lock-In</h3>
+            <p class="body-sm">
+              You can't inspect raw SMTP 4xx/5xx responses, tune per-MX concurrency, customize Lua routing, or keep sensitive customer data inside your own VPC.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. WHAT WE ARE SOLVING & WHY WE ARE DIFFERENT -->
+    <section id="why-us">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <span class="eyebrow">03 · What We Solve &amp; Why Us</span>
+          <h2 class="display-lg">Built for operators who demand control, speed, and zero lock-in.</h2>
+          <p class="body-lg">
+            We replace 5 disconnected subscriptions with one sovereign platform—combining raw MTA engineering with a fast, keyboard-driven UI.
+          </p>
+        </div>
+
+        <div class="grid-3 gs-stagger-group">
+          <div class="feature-card gs-stagger-item">
+            <h3 class="card-title">100% Sovereign Ownership</h3>
+            <p class="body-sm">
+              Your IPs, your DKIM keys, your Dovecot mailboxes, your suppression lists, and your customer database stay on your own AWS/bare-metal servers.
+            </p>
+          </div>
+          <div class="feature-card gs-stagger-item">
+            <h3 class="card-title">Automated Deliverability Guardrails</h3>
+            <p class="body-sm">
+              Live DNS/SPF/DKIM/DMARC verification, Cloudflare 1-Click Sync, Spamhaus/Barracuda RBL Watchdog, FCrDNS/PTR checks, and pre-send suppression circuit breakers.
+            </p>
+          </div>
+          <div class="feature-card gs-stagger-item">
+            <h3 class="card-title">Autonomous Growth Engines</h3>
+            <p class="body-sm">
+              Visual DAG workflows with 50-step Undo/Redo, 60-second background sequence cadences, and live in-cluster ESMTP warmup—all included natively.
+            </p>
+          </div>
+        </div>
+
+        <div class="compare-table-wrap gs-reveal">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>SaaS ESPs (SendGrid / Mailgun)</th>
+                <th>Outreach / Warmup Tools</th>
+                <th class="col-hawk">HawkMTA ($4,999 One-Time)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cost at 10M emails / month</td>
+                <td style="color: var(--ink-subtle);">$3,500 – $7,000 / mo forever</td>
+                <td style="color: var(--ink-subtle);">$1,200+ / mo + seat taxes</td>
+                <td class="col-hawk">$0 software fee (only raw VPS/IP)</td>
+              </tr>
+              <tr>
+                <td>IP &amp; Reputation Ownership</td>
+                <td style="color: var(--ink-subtle);">Shared pools or pricey add-ons</td>
+                <td style="color: var(--ink-subtle);">Rented third-party mailboxes</td>
+                <td class="col-hawk">Dedicated IP pools &amp; Lua egress rules</td>
+              </tr>
+              <tr>
+                <td>Deliverability Diagnostics</td>
+                <td style="color: var(--ink-subtle);">Basic webhooks</td>
+                <td style="color: var(--ink-subtle);">Opaque health score</td>
+                <td class="col-hawk">Live Port 25 probes, RBL Watchdog, rDNS/PTR</td>
+              </tr>
+              <tr>
+                <td>Lead Hygiene &amp; Seed Mesh</td>
+                <td style="color: var(--ink-subtle);">Extra paid add-on</td>
+                <td style="color: var(--ink-subtle);">Paid per-credit verification</td>
+                <td class="col-hawk">Built-in MX/Syntax verifier &amp; Seed Mesh</td>
+              </tr>
+              <tr>
+                <td>Multi-Tenant Subaccounts</td>
+                <td style="color: var(--ink-subtle);">Enterprise tier only</td>
+                <td style="color: var(--ink-subtle);">Per-workspace billing</td>
+                <td class="col-hawk">Unlimited isolated tenants &amp; API keys</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive ROI Calculator -->
+        <div class="roi-panel gs-reveal">
+          <div>
+            <span class="eyebrow" style="margin-bottom: 10px;">ROI Estimator</span>
+            <h3 class="headline">See how fast HawkMTA pays for itself.</h3>
+            <p class="body-sm" style="margin: 10px 0 20px;">
+              Select your monthly sending volume to compare typical SaaS ESP + sequencer + verifier spend against owning HawkMTA.
+            </p>
+            <div class="pricing-tabs" role="tablist" aria-label="Monthly volume">
+              <button class="pricing-tab selected" data-vol="1m">1M / mo</button>
+              <button class="pricing-tab" data-vol="5m">5M / mo</button>
+              <button class="pricing-tab" data-vol="20m">20M / mo</button>
+            </div>
+          </div>
+
+          <div class="roi-figures">
+            <div class="roi-box">
+              <div class="caption">Typical SaaS Stack / Year</div>
+              <div class="headline mono" id="roiSaasYearly" style="margin-top: 6px; color: var(--ink-muted);">$18,000</div>
+              <div class="caption" style="margin-top: 4px;" id="roiSaasNote">~$1,500/mo recurring</div>
+            </div>
+            <div class="roi-box highlight">
+              <div class="caption" style="color: var(--semantic-success);">Year-1 Net Savings</div>
+              <div class="headline mono" id="roiSavings" style="margin-top: 6px; color: var(--semantic-success);">$12,041</div>
+              <div class="caption" style="margin-top: 4px;" id="roiPayback">Payback in ~3.3 months</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WHAT YOU WILL GET -->
+    <section id="what-you-get">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <span class="eyebrow">04 · What You Will Get</span>
+          <h2 class="display-lg">Everything shipped in the box.</h2>
+          <p class="body-lg">
+            20 production applications, 8 orchestrated Docker services, and complete architectural ownership from day one.
+          </p>
+        </div>
+
+        <div class="grid-3 gs-stagger-group">
+          <div class="feature-card gs-stagger-item">
+            <span class="status-badge mono" style="align-self: flex-start;">Core Engine</span>
+            <h3 class="card-title">KumoMTA + TSA + Redis Bus</h3>
+            <p class="body-sm">
+              High-throughput ESMTP injection (`:2525`), automated traffic-shaping Lua policies, Redis Streams worker pool, and live queue suspend/drain controls.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <span class="status-badge mono" style="align-self: flex-start;">Automation</span>
+            <h3 class="card-title">Visual DAG Workflows &amp; Cron</h3>
+            <p class="body-sm">
+              n8n-style drag-and-drop canvas with 50-step Undo/Redo, keyboard CRUD shortcuts, event triggers, and a 60-second autonomous Go cadence daemon.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <span class="status-badge mono" style="align-self: flex-start;">Authentication</span>
+            <h3 class="card-title">DNS, Cloudflare &amp; SSL Manager</h3>
+            <p class="body-sm">
+              2048-bit RSA DKIM generation, Cloudflare 1-Click DNS Sync, RBL Blacklist Watchdog, FCrDNS/PTR checker, and automated TLS/ACME provisioning.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <span class="status-badge mono" style="align-self: flex-start;">Deliverability</span>
+            <h3 class="card-title">Warmup, Verifier &amp; Seed Mesh</h3>
+            <p class="body-sm">
+              Live ESMTP warmup exchanges, built-in MX/syntax/disposable Lead Hygiene Verifier, MailSandbox pre-flight tester, and live Seed Inbox Mesh.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <span class="status-badge mono" style="align-self: flex-start;">Inbox &amp; Lists</span>
+            <h3 class="card-title">Dovecot, Roundcube &amp; CSV</h3>
+            <p class="body-sm">
+              Auto-provisioned Dovecot IMAP mailboxes, branded HawkMTA Webmail (Roundcube), ARF feedback loop parsing, and batch CSV import/export.
+            </p>
+          </div>
+
+          <div class="feature-card gs-stagger-item">
+            <span class="status-badge mono" style="align-self: flex-start;">Enterprise</span>
+            <h3 class="card-title">Multi-Tenant RBAC &amp; Webhooks</h3>
+            <p class="body-sm">
+              Isolated client subaccounts, scoped API keys, HMAC-SHA256 signed event webhooks, live terminal diagnostics, and infrastructure socket probes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5B. HORIZONTAL SCROLL SHOWCASE (GSAP PIN + SCRUB) -->
+    <section class="h-showcase" id="horizontal-showcase">
+      <div class="container">
+        <div class="h-showcase-header gs-reveal">
+          <div style="max-width: 640px;">
+            <span class="eyebrow">04.5 · Deep Architecture Walkthrough</span>
+            <h2 class="display-md" style="margin-top: 10px;">Scroll through the sovereign stack.</h2>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+            <span class="caption mono">6 Core Subsystems · Scroll to pan</span>
+            <div class="h-progress-wrap" aria-hidden="true">
+              <div class="h-progress-bar" id="hProgressBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-scroll-viewport">
+          <div class="h-scroll-track" id="hScrollTrack">
+            <article class="h-card">
+              <div>
+                <span class="status-badge mono">01 / KumoMTA Core</span>
+                <h3 class="card-title" style="margin-top: 14px;">Rust ESMTP &amp; Lua Policy Engine</h3>
+                <p class="body-sm" style="margin-top: 8px;">
+                  Direct TCP ESMTP injection on port 2525 with per-pool IP binding, RocksDB message spooling, and live queue drain/suspend controls.
+                </p>
+              </div>
+              <div class="h-card-meta">pool:default · 10M+/day · TSA Lua shaping</div>
+            </article>
+
+            <article class="h-card">
+              <div>
+                <span class="status-badge mono">02 / DAG Workflows</span>
+                <h3 class="card-title" style="margin-top: 14px;">Visual Automation + 60s Daemon</h3>
+                <p class="body-sm" style="margin-top: 8px;">
+                  Drag-and-drop workflow builder with 50-step Undo/Redo, keyboard CRUD shortcuts, and an autonomous 60-second Go execution cron.
+                </p>
+              </div>
+              <div class="h-card-meta">Ctrl+Z / Ctrl+Y · Event triggers · 60s cron</div>
+            </article>
+
+            <article class="h-card">
+              <div>
+                <span class="status-badge mono">03 / Auth &amp; SSL</span>
+                <h3 class="card-title" style="margin-top: 14px;">DNS, RBL Watchdog &amp; ACME TLS</h3>
+                <p class="body-sm" style="margin-top: 8px;">
+                  2048-bit RSA DKIM keygen, Cloudflare 1-Click sync, Spamhaus/Barracuda RBL audits, FCrDNS/PTR checks, and automated TLS provisioning.
+                </p>
+              </div>
+              <div class="h-card-meta">RSA-2048 · 0/3 RBLs · TLS 1.3 cert manager</div>
+            </article>
+
+            <article class="h-card">
+              <div>
+                <span class="status-badge mono">04 / Deliverability</span>
+                <h3 class="card-title" style="margin-top: 14px;">Lead Verifier, Warmup &amp; Seed Mesh</h3>
+                <p class="body-sm" style="margin-top: 8px;">
+                  Built-in MX &amp; disposable domain verifier, live in-cluster ESMTP warmup threads, and pre-flight Seed Inbox Mesh testing.
+                </p>
+              </div>
+              <div class="h-card-meta">Live MX lookup · ESMTP warmup · Seed probes</div>
+            </article>
+
+            <article class="h-card">
+              <div>
+                <span class="status-badge mono">05 / Mailboxes &amp; CSV</span>
+                <h3 class="card-title" style="margin-top: 14px;">Dovecot IMAP, Webmail &amp; Batch CSV</h3>
+                <p class="body-sm" style="margin-top: 8px;">
+                  Instant Dovecot mailbox provisioning, white-label HawkMTA Webmail (Roundcube), ARF feedback loop parsing, and CSV import/export.
+                </p>
+              </div>
+              <div class="h-card-meta">IMAP :143/:993 · RFC 5965 ARF · CSV import</div>
+            </article>
+
+            <article class="h-card">
+              <div>
+                <span class="status-badge mono">06 / Multi-Tenant</span>
+                <h3 class="card-title" style="margin-top: 14px;">Subaccounts, RBAC &amp; Webhooks</h3>
+                <p class="body-sm" style="margin-top: 8px;">
+                  Master Admin &amp; isolated tenant workspaces with scoped API keys, domain boundaries, send quotas, and HMAC-SHA256 webhook streams.
+                </p>
+              </div>
+              <div class="h-card-meta">Tenant RBAC · HMAC-SHA256 · Redis Streams</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PRICING ($4,999) -->
+    <section id="pricing">
+      <div class="container">
+        <div class="section-header gs-reveal">
+          <span class="eyebrow">05 · Transparent Licensing</span>
+          <h2 class="display-lg">One license. Unlimited scale.</h2>
+          <p class="body-lg">
+            Pay once to own the complete HawkMTA Enterprise stack on your infrastructure. No per-seat fees, no volume surcharges, ever.
+          </p>
+        </div>
+
+        <div class="pricing-grid gs-reveal">
+          <!-- Featured Pricing Card ($4,999) -->
+          <div class="pricing-card-featured">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <span class="eyebrow" style="color: var(--ink);">HawkMTA Enterprise Sovereign License</span>
+                <span class="ui-pill-ok">
+                  <span class="status-dot"></span>
+                  <span>One-Time Payment</span>
+                </span>
+              </div>
+
+              <div class="price-figure" style="margin-top: 20px;">
+                <span>$4,999</span>
+                <span class="body-sm" style="color: var(--ink-subtle);">USD · Perpetual License</span>
+              </div>
+
+              <div style="margin-top: 16px; padding: 14px 16px; border-radius: var(--r-md); background-color: var(--surface-3); border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--ink);">Optional Managed Maintenance</div>
+                  <div class="caption">SLA monitoring, KumoMTA &amp; security updates, Lua TSA tuning, RBL support.</div>
+                </div>
+                <span class="mono" style="color: var(--ink); font-weight: 500; white-space: nowrap;">+$500 / mo <span style="color: var(--ink-subtle); font-weight: 400;">(optional)</span></span>
+              </div>
+
+              <p class="body-sm" style="margin-top: 12px;">
+                Full source &amp; container stack for your own internal operations. Bring your own VPS or bare-metal server (AWS, Hetzner, OVH, Vultr)—pay zero per-email rent.
+              </p>
+
+              <ul class="check-list" style="margin-top: 28px;">
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Complete 8-container Docker stack</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Bring Your Own VPS / bare-metal</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Unlimited emails at raw server cost</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Full 20-app Desktop OS + APIs</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Internal brand &amp; team workspaces</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Built-in Lead Verifier &amp; Warmup</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>AWS / Bare-metal deploy scripts</span>
+                </li>
+                <li>
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Single-org license (non-resale)</span>
+                </li>
+              </ul>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; padding-top: 8px; border-top: 1px solid var(--hairline);">
+              <a href="#waitlist" class="btn btn-primary" style="flex:1;" onclick="document.getElementById('leadEmail').focus()">Reserve License on Waitlist — $4,999</a>
+              <a href="#horizontal-showcase" class="btn btn-secondary">Review Stack</a>
+            </div>
+          </div>
+
+          <!-- Pre-Launch Waitlist Form -->
+          <div class="pricing-card" id="waitlist">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 8px;">Pre-Launch Cohort</span>
+              <h3 class="headline">Join the Waitlist</h3>
+              <p class="body-sm" style="margin-top: 8px;">
+                Lock in early access to the $4,999 perpetual Enterprise License and priority onboarding when your cohort opens.
+              </p>
+            </div>
+
+            <form id="licenseForm" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="form-group">
+                <label class="form-label" for="leadName">Full Name</label>
+                <input class="text-input" id="leadName" type="text" placeholder="Rahul Sinha" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="leadEmail">Work Email</label>
+                <input class="text-input" id="leadEmail" type="email" placeholder="founder@company.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="leadVolume">Target Monthly Volume</label>
+                <select class="text-input" id="leadVolume">
+                  <option value="1m-5m">1M – 5M emails / month</option>
+                  <option value="5m-25m">5M – 25M emails / month</option>
+                  <option value="25m+">25M+ emails / month (Multi-node)</option>
+                </select>
+              </div>
+              <label style="display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:var(--r-md); background-color:var(--surface-2); border:1px solid var(--hairline); cursor:pointer;">
+                <input type="checkbox" id="includeMaintenance" style="margin-top:3px; accent-color: var(--primary);" />
+                <span style="display:flex; flex-direction:column; gap:2px;">
+                  <span style="font-size:13px; font-weight:500; color:var(--ink);">Include Optional Maintenance (+$500/mo)</span>
+                  <span class="caption">Ongoing updates, deliverability tuning &amp; priority SLA</span>
+                </span>
+              </label>
+              <button type="submit" id="licenseSubmitBtn" class="btn btn-inverse" style="width:100%; margin-top:4px;">
+                Join Waitlist — $4,999 License
+              </button>
+              <div id="formStatus" class="caption" style="display:none; color: var(--semantic-success);"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="faq-list gs-reveal">
+          <div class="faq-item open">
+            <button class="faq-trigger" type="button">
+              <span>Do I need to bring my own VPS or server?</span>
+              <span class="mono" style="color: var(--ink-subtle);">−</span>
+            </button>
+            <div class="faq-answer">
+              Yes. HawkMTA is a self-hosted BYO-VPS (Bring Your Own VPS) platform. You deploy it on your own Linux VPS or bare-metal server (AWS EC2, Hetzner, OVH, DigitalOcean, Vultr) with 4+ vCPU, 8GB+ RAM, Docker Compose, and outbound Port 25 enabled. Hosting and IP fees are paid directly to your provider—we never mark up your infrastructure.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button">
+              <span>Can I resell HawkMTA or launch a commercial ESP SaaS with this license?</span>
+              <span class="mono" style="color: var(--ink-subtle);">+</span>
+            </button>
+            <div class="faq-answer">
+              No. The $4,999 Enterprise License is strictly for internal use by your own organization—no reselling, sublicensing, or commercial SaaS redistribution is permitted. Multi-tenant subaccounts are included so you can cleanly isolate your own internal brands, departments, and product lines.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button">
+              <span>Is the $4,999 price truly a one-time license? What does the $500/mo maintenance include?</span>
+              <span class="mono" style="color: var(--ink-subtle);">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes. $4,999 is a one-time perpetual license with zero volume or seat limits. The $500/mo maintenance plan is 100% optional for teams that want hands-off operations: proactive KumoMTA/security upgrades, custom Lua shaping rules, RBL/IP reputation monitoring, and priority engineering SLA.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button">
+              <span>How does IP warmup work and how does HawkMTA protect my sender reputation?</span>
+              <span class="mono" style="color: var(--ink-subtle);">+</span>
+            </button>
+            <div class="faq-answer">
+              HawkMTA includes an autonomous daily warmup scheduler, live ESMTP peer warmup threads, and an automated Traffic-Shaping Engine (TSA) that dynamically throttles per-ISP concurrency (Gmail, Outlook, Yahoo) if deferral signals spike—plus a pre-send suppression circuit breaker for hard bounces and RFC 5965 ARF spam complaints.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button">
+              <span>Does HawkMTA handle DNS, DKIM, rDNS/PTR, and SSL certificates?</span>
+              <span class="mono" style="color: var(--ink-subtle);">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes. It generates 2048-bit RSA DKIM keys, syncs records via Cloudflare 1-Click API, audits IPs against Spamhaus/Barracuda/SpamCop RBLs in real time, verifies FCrDNS/PTR alignment, and includes an automated TLS/ACME certificate manager for KumoMTA STARTTLS and Dovecot IMAPS.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button">
+              <span>Do I still need ZeroBounce, NeverBounce, or an external webmail client?</span>
+              <span class="mono" style="color: var(--ink-subtle);">+</span>
+            </button>
+            <div class="faq-answer">
+              No. HawkMTA ships with a built-in Lead Hygiene Verifier (RFC-5322 syntax, disposable domain detection, and live authoritative MX lookups), batch CSV import/export, a Live Seed Mesh tester, Dovecot IMAP, and branded HawkMTA Webmail (Roundcube).
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button">
+              <span>How does the pre-launch waitlist cohort work?</span>
+              <span class="mono" style="color: var(--ink-subtle);">+</span>
+            </button>
+            <div class="faq-answer">
+              We onboard teams in weekly cohorts so every deployment receives proper DNS, PTR, and Lua policy verification. Joining the waitlist reserves your $4,999 license slot and optional $500/mo maintenance allocation with zero upfront charge until your onboarding window opens.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CLOSING CTA BANNER -->
+    <section style="border-bottom: 1px solid var(--hairline);">
+      <div class="container">
+        <div class="cta-banner gs-reveal">
+          <div style="max-width: 620px;">
+            <h2 class="headline">Take back control of every packet you send.</h2>
+            <p class="body-sm" style="margin-top: 8px;">
+              Replace recurring ESP overhead with a sovereign Rust + Go + Next.js email operating system built to scale to 10M+ emails/day.
+            </p>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#waitlist" class="btn btn-primary">Join Pre-Launch Waitlist</a>
+            <a href="#pricing" class="btn btn-secondary">View $4,999 License</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="brand">
+            <span>HAWK<span style="color: var(--ink-subtle); font-weight: 400;">MTA</span></span>
+          </a>
+          <p class="caption" style="margin-top: 12px; max-width: 280px;">
+            Sovereign enterprise Mail Transfer Agent, traffic-shaping engine, and deliverability operations OS.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#about">Architecture</a></li>
+            <li><a href="#what-you-get">20-App OS</a></li>
+            <li><a href="#why-us">Comparison</a></li>
+            <li><a href="#pricing">Enterprise License</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Infrastructure</h4>
+          <ul>
+            <li><a href="#what-you-get">KumoMTA + Lua TSA</a></li>
+            <li><a href="#what-you-get">Dovecot + Webmail</a></li>
+            <li><a href="#what-you-get">RBL &amp; PTR Guard</a></li>
+            <li><a href="#what-you-get">ACME SSL Manager</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pre-Launch</h4>
+          <ul>
+            <li><a href="#waitlist">Join Waitlist</a></li>
+            <li><a href="#pricing">$4,999 License</a></li>
+            <li><a href="#horizontal-showcase">Stack Walkthrough</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="caption">© 2026 HawkMTA Infrastructure. All rights reserved.</span>
+        <span class="caption mono">v2.4 · Sovereign MTA Stack</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Mobile Nav Toggle
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("open");
+        mobileBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    // 2. Interactive Hero Product Frame Tabs
+    const tabData = {
+      mta: {
+        label: "Cluster Telemetry & KumoMTA Core",
+        throughput: "10M+ / day",
+        placement: "99.4%",
+        cost: "$0.00",
+        auth: "SPF/DKIM/PTR",
+        logs: [
+          ['[10:48:02]', '<span class="ui-code-accent">kumomta::esmpt</span> listener bound on :2525 (STARTTLS RSA-2048 active)'],
+          ['[10:48:03]', '<span class="ui-code-ok">tsa::shaping</span> loaded rules for gmail.com, outlook.com, yahoo.com (0 suspensions)'],
+          ['[10:48:04]', '<span class="ui-code-accent">redis::stream</span> ingestion pool active (8 workers · 0ms backlog)'],
+          ['[10:48:05]', '<span class="ui-code-ok">daemon::cron</span> 60s workflow &amp; AI ESMTP warmup ticker running']
+        ]
+      },
+      dns: {
+        label: "DNS, Cloudflare Sync & SSL Manager",
+        throughput: "42ms DNS",
+        placement: "0 Listed",
+        cost: "RSA-2048",
+        auth: "100% Valid",
+        logs: [
+          ['[10:48:10]', '<span class="ui-code-ok">dns::dkim</span> 2048-bit RSA selector verified across authoritative NS'],
+          ['[10:48:11]', '<span class="ui-code-ok">rbl::watchdog</span> Spamhaus ZEN, Barracuda BRBL, SpamCop: 0/3 listed'],
+          ['[10:48:12]', '<span class="ui-code-accent">ssl::acme</span> TLS cert mail.hawkmta.local active (90 days remaining)'],
+          ['[10:48:13]', '<span class="ui-code-ok">rdns::ptr</span> Forward-confirmed reverse DNS alignment: COMPLIANT']
+        ]
+      },
+      workflows: {
+        label: "DAG Workflows & Autonomous Warmup",
+        throughput: "50-Step",
+        placement: "Undo/Redo",
+        cost: "60s Cron",
+        auth: "Live SMTP",
+        logs: [
+          ['[10:48:20]', '<span class="ui-code-accent">workflow::dag</span> node-2 [Send Welcome Guide] dispatched via pool:default'],
+          ['[10:48:21]', '<span class="ui-code-ok">warmup::ai</span> peer thread injected via ESMTP kumomta:2525 -> dovecot:143'],
+          ['[10:48:22]', '<span class="ui-code-accent">sequence::cadence</span> 60s daemon evaluated active drips (0 bounce blocks)'],
+          ['[10:48:23]', '<span class="ui-code-ok">canvas::history</span> snapshot saved (Ctrl+Z / Ctrl+Y ready)']
+        ]
+      },
+      hygiene: {
+        label: "Lead Hygiene Verifier & Live Seed Mesh",
+        throughput: "Live MX",
+        placement: "100% Pass",
+        cost: "$0 / check",
+        auth: "CSV Batch",
+        logs: [
+          ['[10:48:30]', '<span class="ui-code-ok">verifier::mx</span> queried 1.1.1.1 / 8.8.8.8 — disposable domains stripped'],
+          ['[10:48:31]', '<span class="ui-code-accent">csv::batch</span> imported 2,400 clean leads into Enterprise Tier segment'],
+          ['[10:48:32]', '<span class="ui-code-ok">seed::mesh</span> probe delivered to Dovecot + ISP fleet (208ms avg RTT)'],
+          ['[10:48:33]', '<span class="ui-code-ok">suppression::guard</span> pre-send circuit breaker armed (RFC 5965 ARF)']
+        ]
+      }
+    };
+
+    document.querySelectorAll(".ui-nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ui-nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.getAttribute("data-tab");
+        const d = tabData[key];
+        if (!d) return;
+        document.getElementById("uiActiveViewLabel").textContent = d.label;
+        document.getElementById("metricThroughput").textContent = d.throughput;
+        document.getElementById("metricPlacement").textContent = d.placement;
+        document.getElementById("metricCost").textContent = d.cost;
+        document.getElementById("metricAuth").textContent = d.auth;
+        document.getElementById("uiConsoleOutput").innerHTML = d.logs
+          .map(([ts, msg]) => `<div class="ui-code-line"><span class="ui-code-ts">${ts}</span><span>${msg}</span></div>`)
+          .join("");
+      });
+    });
+
+    // 3. ROI Calculator Tabs
+    const roiMap = {
+      "1m": { yearly: "$18,000", note: "~$1,500/mo recurring ESP + warmup", savings: "$12,041", payback: "Payback in ~3.3 months" },
+      "5m": { yearly: "$42,000", note: "~$3,500/mo recurring ESP + verifier", savings: "$35,801", payback: "Payback in ~1.4 months" },
+      "20m": { yearly: "$96,000", note: "~$8,000/mo enterprise ESP tier", savings: "$88,601", payback: "Payback in < 3 weeks" }
+    };
+
+    document.querySelectorAll(".pricing-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".pricing-tab").forEach((t) => t.classList.remove("selected"));
+        tab.classList.add("selected");
+        const d = roiMap[tab.getAttribute("data-vol")];
+        if (!d) return;
+        document.getElementById("roiSaasYearly").textContent = d.yearly;
+        document.getElementById("roiSaasNote").textContent = d.note;
+        document.getElementById("roiSavings").textContent = d.savings;
+        document.getElementById("roiPayback").textContent = d.payback;
+      });
+    });
+
+    // 4. FAQ Accordion
+    document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const item = trigger.closest(".faq-item");
+        const isOpen = item.classList.toggle("open");
+        trigger.querySelector(".mono").textContent = isOpen ? "−" : "+";
+      });
+    });
+
+    // 5. Waitlist Form Handler
+    const licenseForm = document.getElementById("licenseForm");
+    const maintCheckbox = document.getElementById("includeMaintenance");
+    const submitBtn = document.getElementById("licenseSubmitBtn");
+    if (maintCheckbox && submitBtn) {
+      maintCheckbox.addEventListener("change", () => {
+        submitBtn.textContent = maintCheckbox.checked
+          ? "Join Waitlist — $4,999 + $500/mo Maintenance"
+          : "Join Waitlist — $4,999 License";
+      });
+    }
+    if (licenseForm) {
+      licenseForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("leadName").value.trim();
+        const email = document.getElementById("leadEmail").value.trim();
+        const volume = document.getElementById("leadVolume").value;
+        const withMaint = Boolean(maintCheckbox && maintCheckbox.checked);
+        const status = document.getElementById("formStatus");
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting enquiry...";
+        }
+        status.style.display = "none";
+
+        try {
+          const res = await fetch("/api/waitlist", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              email,
+              volume,
+              includeMaintenance: withMaint,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || "Unable to submit waitlist enquiry.");
+          }
+
+          status.style.display = "block";
+          status.style.color = "var(--semantic-success)";
+          status.textContent = `You're on the pre-launch waitlist, ${name} (${email}) — $4,999 Enterprise License${withMaint ? " + $500/mo Managed Maintenance" : ""}. Enquiry delivered to our team.`;
+          licenseForm.reset();
+        } catch (err) {
+          status.style.display = "block";
+          status.style.color = "#ef4444";
+          status.textContent = err.message || "Submission failed. Please try again.";
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = maintCheckbox && maintCheckbox.checked
+              ? "Join Waitlist — $4,999 + $500/mo Maintenance"
+              : "Join Waitlist — $4,999 License";
+          }
+        }
+      });
+    }
+
+    // 6. GSAP Motion Choreography (Stagger Scroll-On + Pinned Horizontal Scroll)
+    window.addEventListener("DOMContentLoaded", () => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion || typeof gsap === "undefined") return;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Hero Entrance
+      gsap.from(".hero-anim", {
+        y: 18,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out"
+      });
+
+      gsap.from(".hero-frame-anim", {
+        y: 26,
+        opacity: 0,
+        duration: 0.85,
+        delay: 0.25,
+        ease: "power3.out"
+      });
+
+      gsap.from(".ui-metric-tile", {
+        y: 12,
+        opacity: 0,
+        duration: 0.5,
+        delay: 0.45,
+        stagger: 0.07,
+        ease: "power2.out"
+      });
+
+      // Scroll-triggered section headers & panels
+      gsap.utils.toArray(".gs-reveal").forEach((el) => {
+        gsap.from(el, {
+          scrollTrigger: {
+            trigger: el,
+            start: "top 86%",
+            once: true
+          },
+          y: 22,
+          opacity: 0,
+          duration: 0.65,
+          ease: "power2.out"
+        });
+      });
+
+      // Staggered card & architecture ladder groups
+      gsap.utils.toArray(".gs-stagger-group").forEach((group) => {
+        const items = group.querySelectorAll(".gs-stagger-item");
+        if (!items.length) return;
+        gsap.from(items, {
+          scrollTrigger: {
+            trigger: group,
+            start: "top 85%",
+            once: true
+          },
+          y: 24,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.09,
+          ease: "power2.out"
+        });
+      });
+
+      // Staggered comparison table rows, pricing checklist, and FAQ items
+      gsap.from(".compare-table tbody tr", {
+        scrollTrigger: {
+          trigger: ".compare-table",
+          start: "top 85%",
+          once: true
+        },
+        x: -16,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.07,
+        ease: "power2.out"
+      });
+
+      gsap.from(".check-list li", {
+        scrollTrigger: {
+          trigger: ".check-list",
+          start: "top 88%",
+          once: true
+        },
+        y: 12,
+        opacity: 0,
+        duration: 0.4,
+        stagger: 0.05,
+        ease: "power2.out"
+      });
+
+      gsap.from(".faq-item", {
+        scrollTrigger: {
+          trigger: ".faq-list",
+          start: "top 88%",
+          once: true
+        },
+        y: 16,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: "power2.out"
+      });
+
+      // Pinned Horizontal Scroll Showcase on Tablet/Desktop (>= 768px)
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        const showcase = document.getElementById("horizontal-showcase");
+        const track = document.getElementById("hScrollTrack");
+        const progressBar = document.getElementById("hProgressBar");
+        if (!showcase || !track) return;
+
+        const getScrollDistance = () => {
+          const viewportWidth = showcase.querySelector(".container").clientWidth;
+          return Math.max(0, track.scrollWidth - viewportWidth);
+        };
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: showcase,
+            start: "top 72px",
+            end: () => `+=${getScrollDistance() + 300}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true
+          }
+        });
+
+        tl.to(track, {
+          x: () => -getScrollDistance(),
+          ease: "none"
+        }, 0);
+
+        if (progressBar) {
+          tl.to(progressBar, {
+            scaleX: 1,
+            ease: "none"
+          }, 0);
+        }
+      });
+
+      mm.add("(max-width: 767px)", () => {
+        const viewport = document.querySelector(".h-scroll-viewport");
+        if (viewport) {
+          viewport.style.overflowX = "auto";
+          viewport.style.paddingBottom = "12px";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -30,7 +30,18 @@ __pycache__/
 /deploy/docker/logs/
 /deploy/docker/spool/
 /deploy/docker/.env
+/landing/.env.local
+**/.env.local
 /web/node_modules/
 /web/.next/
 
 /prebuilt/
+/backend/data/.auth_secret
+/backend/data/*.bak
+/backend/internal/api/data/
+/backend/internal/api/deploy/
+/backend/internal/store/deploy/
+/backend/internal/store/mailops-state.json*
+/backend/internal/store/test-mailbox-state.json*
+/landing/.vercel/
+/.vite/

@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { WindowInstance } from "../../types/os";
 import { useWindowManager } from "../../context/WindowManagerContext";
 import { useTour, APP_TOURS } from "../../context/TourContext";
-import { Minus, Square, X, RefreshCw, HelpCircle } from "lucide-react";
+import { Minus, Square, X, RefreshCw, HelpCircle, ExternalLink, PanelLeft, PanelRight } from "lucide-react";
 
 interface WindowFrameProps {
   instance: WindowInstance;
@@ -18,6 +18,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
     closeWindow,
     minimizeWindow,
     toggleMaximizeWindow,
+    snapWindow,
     updateWindowBounds,
     accessibility,
   } = useWindowManager();
@@ -156,7 +157,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
           isFocused ? "bg-[#141516] border-[#23252a]" : "bg-[#0f1011] border-[#1c1d20]"
         }`}
       >
-        {/* macOS Traffic Lights */}
+        {/* Sleek Minimal Window Controls */}
         <div className="flex items-center gap-2 group/lights w-20">
           <button
             onClick={(e) => {
@@ -164,9 +165,9 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
               closeWindow(instance.id);
             }}
             title="Close"
-            className="w-3 h-3 rounded-full bg-[#ff5f56] hover:brightness-110 flex items-center justify-center text-black/70 transition-transform active:scale-90"
+            className="w-3 h-3 rounded-full bg-white/15 hover:bg-red-500/80 border border-white/10 hover:border-red-500/80 flex items-center justify-center text-black transition-all active:scale-90"
           >
-            <X className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity" />
+            <X className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity text-white" />
           </button>
           <button
             onClick={(e) => {
@@ -174,9 +175,9 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
               minimizeWindow(instance.id);
             }}
             title="Minimize"
-            className="w-3 h-3 rounded-full bg-[#ffbd2e] hover:brightness-110 flex items-center justify-center text-black/70 transition-transform active:scale-90"
+            className="w-3 h-3 rounded-full bg-white/15 hover:bg-white/40 border border-white/10 hover:border-white/40 flex items-center justify-center text-black transition-all active:scale-90"
           >
-            <Minus className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity" />
+            <Minus className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity text-white" />
           </button>
           <button
             onClick={(e) => {
@@ -184,9 +185,9 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
               toggleMaximizeWindow(instance.id);
             }}
             title="Zoom / Maximize"
-            className="w-3 h-3 rounded-full bg-[#27c93f] hover:brightness-110 flex items-center justify-center text-black/70 transition-transform active:scale-90"
+            className="w-3 h-3 rounded-full bg-white/15 hover:bg-white/40 border border-white/10 hover:border-white/40 flex items-center justify-center text-black transition-all active:scale-90"
           >
-            <Square className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity" />
+            <Square className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity text-white" />
           </button>
         </div>
 
@@ -201,7 +202,44 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
         </div>
 
         {/* Right Action buttons */}
-        <div className="w-24 flex justify-end items-center gap-1.5">
+        <div className="flex justify-end items-center gap-1.5">
+          {/* Side-by-Side Snapping Controls */}
+          <div className="flex items-center bg-[#18191a] border border-[#23252a] rounded p-0.5 gap-0.5">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                snapWindow(instance.id, "left");
+              }}
+              title="Snap Left 50% (Side-by-Side Multitasking)"
+              className="p-1 rounded text-[#8a8f98] hover:text-white hover:bg-[#23252a] transition-colors cursor-pointer"
+            >
+              <PanelLeft className="w-3 h-3" />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                snapWindow(instance.id, "right");
+              }}
+              title="Snap Right 50% (Side-by-Side Multitasking)"
+              className="p-1 rounded text-[#8a8f98] hover:text-white hover:bg-[#23252a] transition-colors cursor-pointer"
+            >
+              <PanelRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          {instance.appId === "webmail" && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                window.open("/webmail", "_blank");
+              }}
+              title="Open Webmail in New Window / Standalone Tab"
+              className="p-1 rounded text-[#8a8f98] hover:text-white hover:bg-[#1f2022] transition-colors cursor-pointer"
+            >
+              <ExternalLink className="w-3 h-3" />
+            </button>
+          )}
+
           {hasTour && (
             <button
               onClick={(e) => {
@@ -209,7 +247,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
                 startAppTour(instance.appId as any);
               }}
               title="Start App Tour"
-              className="px-1.5 py-0.5 rounded text-[10px] font-mono text-[#ff69b4] hover:bg-[#ff69b4]/15 border border-[#ff69b4]/30 hover:border-[#ff69b4] transition-all flex items-center gap-1"
+              className="px-1.5 py-0.5 rounded text-[10px] font-mono text-[#fcfdff] hover:bg-white/[0.1] border border-white/[0.2] hover:border-white/40 transition-all flex items-center gap-1"
             >
               <HelpCircle className="w-2.5 h-2.5" />
               <span>Tour</span>
@@ -240,7 +278,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
           onMouseDown={handleResizeMouseDown}
           className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize flex items-center justify-center group"
         >
-          <div className="w-1.5 h-1.5 border-r border-b border-[#3e3e44] group-hover:border-[#ff69b4] transition-colors" />
+          <div className="w-1.5 h-1.5 border-r border-b border-[#3e3e44] group-hover:border-white/40 transition-colors" />
         </div>
       )}
     </div>

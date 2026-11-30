@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useWindowManager } from "../../context/WindowManagerContext";
+import { getRoundcubeUrl } from "../../lib/roundcube";
 import { APPS, APP_CATEGORIES } from "../../data/mockData";
 import {
   Bell,
@@ -93,7 +94,7 @@ export const TopMenuBar: React.FC = () => {
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (!target.closest(".zmail-menu-item")) {
+      if (!target.closest(".hawkmta-menu-item")) {
         setOpenMenu(null);
       }
     };
@@ -103,8 +104,8 @@ export const TopMenuBar: React.FC = () => {
 
   const activeApp = APPS.find((a) => a.id === activeWindowId) || {
     id: "system",
-    shortTitle: "ZMAIL",
-    title: "ZMAIL Email Platform",
+    shortTitle: "HawkMTA",
+    title: "HawkMTA Platform",
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -123,40 +124,30 @@ export const TopMenuBar: React.FC = () => {
     <div className="h-9 w-full bg-[#0a0a0c]/95 backdrop-blur-md border-b border-[#23252a] px-3 flex items-center justify-between text-xs text-[#d0d6e0] z-[20000] select-none">
       {/* Left Menu Items */}
       <div className="flex items-center gap-1.5 md:gap-3">
-        {/* System Menu (ZMAIL Logo) */}
-        <div className="relative zmail-menu-item">
+        {/* System Menu (HawkMTA Logo) */}
+        <div className="relative hawkmta-menu-item">
           <button
-            onClick={() => handleMenuClick("zmail")}
-            onMouseEnter={() => handleMenuHover("zmail")}
+            onClick={() => handleMenuClick("hawkmta")}
+            onMouseEnter={() => handleMenuHover("hawkmta")}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded transition-colors cursor-pointer ${
-              openMenu === "zmail"
-                ? "bg-[#ff69b4] text-[#0a0a0c] font-black"
-                : "hover:bg-[#18191a] text-[#f7f8f8] font-bold"
+              openMenu === "hawkmta"
+                ? "bg-white/10 text-white font-bold"
+                : "hover:bg-white/[0.06] text-[#f7f8f8] font-bold"
             }`}
           >
-            <div
-              className={`w-3 h-3 rounded-sm flex items-center justify-center ${
-                openMenu === "zmail" ? "bg-[#0a0a0c]" : "bg-[#ff69b4]"
-              }`}
-            >
-              <span
-                className={`text-[8px] font-black leading-none ${
-                  openMenu === "zmail" ? "text-[#ff69b4]" : "text-[#010102]"
-                }`}
-              >
-                Z
-              </span>
-            </div>
-            <span>ZMAIL</span>
+            <span className="text-xs tracking-tight font-bold text-white flex items-center">
+              HAWK<span className="text-white/60 font-light ml-0.5">MTA</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e88] shadow-[0_0_6px_#ff2e88] ml-1.5 opacity-90 inline-block" title="Hawk Core Active" />
+            </span>
           </button>
 
-          {openMenu === "zmail" && (
+          {openMenu === "hawkmta" && (
             <div className="absolute top-full pt-1 left-0 z-50">
               <div className="w-64 bg-[#14151a] border border-[#262c3b] rounded-xl shadow-2xl py-1 text-xs text-[#d0d6e0] animate-in fade-in-50 duration-100">
                 <div className="px-3.5 py-2 font-semibold text-[#f7f8f8] border-b border-[#202535] flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-xs">ZMAIL Platform</span>
-                    <span className="block text-[10px] text-[#8a8f98] font-normal">v2.4.0 Commercial Engine</span>
+                    <span className="font-bold text-xs">HawkMTA Engine</span>
+                    <span className="block text-[10px] text-[#8a8f98] font-normal">v2.4.0 Commercial MTA</span>
                   </div>
                   <span className="text-[10px] text-[#27a644] bg-[#27a644]/15 border border-[#27a644]/30 px-2 py-0.5 rounded-full font-mono font-semibold">
                     ONLINE
@@ -169,9 +160,9 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       openApp("docs");
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center gap-2.5 transition-colors cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center gap-2.5 transition-colors cursor-pointer"
                   >
-                    <BookOpen className="w-4 h-4 text-[#ff69b4]" />
+                    <BookOpen className="w-4 h-4 text-[#fcfdff]" />
                     <div>
                       <span className="font-semibold block text-white">Platform User Guide & Docs</span>
                       <span className="text-[10px] text-[#8a8f98]">Architecture, how-to, and visual guides</span>
@@ -233,7 +224,7 @@ export const TopMenuBar: React.FC = () => {
                     }}
                     className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-white flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Lock className="w-3.5 h-3.5 text-[#ff69b4]" />
+                    <Lock className="w-3.5 h-3.5 text-[#fcfdff]" />
                     <span>Lock Desktop Session</span>
                   </button>
 
@@ -260,22 +251,22 @@ export const TopMenuBar: React.FC = () => {
 
         {/* Current Active App Focus Label */}
         <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#13151b] border border-[#202535]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#ff69b4]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#fcfdff]" />
           <span className="font-bold text-white text-[11px]">{activeApp.shortTitle}</span>
         </div>
 
         {/* Desktop Menu Ribbon */}
         <div className="flex items-center gap-0.5 text-[#8a8f98]">
           {/* APPS BY CATEGORY MENU */}
-          <div className="relative zmail-menu-item">
+          <div className="relative hawkmta-menu-item">
             <button
               onClick={() => handleMenuClick("categories")}
               onMouseEnter={() => handleMenuHover("categories")}
               className={`flex items-center gap-1 px-2.5 py-1 rounded transition-colors cursor-pointer font-medium ${
-                openMenu === "categories" ? "bg-[#ff69b4]/20 text-[#ff69b4] font-bold" : "hover:bg-[#18191a] hover:text-[#f7f8f8]"
+                openMenu === "categories" ? "bg-white/[0.12] text-[#fcfdff] font-bold" : "hover:bg-[#18191a] hover:text-[#f7f8f8]"
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-[#ff69b4]" />
+              <LayoutGrid className="w-3.5 h-3.5 text-[#fcfdff]" />
               <span>Apps</span>
             </button>
             {openMenu === "categories" && (
@@ -283,7 +274,7 @@ export const TopMenuBar: React.FC = () => {
                 <div className="w-80 max-h-[85vh] overflow-y-auto bg-[#12141c] border border-[#262c3b] rounded-2xl shadow-2xl p-2.5 text-xs text-[#d0d6e0] space-y-3">
                   <div className="px-2 py-1 text-[11px] font-bold text-white border-b border-white/5 flex items-center justify-between">
                     <span>Categorized Applications</span>
-                    <span className="text-[10px] text-[#ff69b4] font-mono font-bold">{APPS.length} Apps</span>
+                    <span className="text-[10px] text-[#fcfdff] font-mono font-bold">{APPS.length} Apps</span>
                   </div>
 
                   {APP_CATEGORIES.map((cat) => {
@@ -309,7 +300,7 @@ export const TopMenuBar: React.FC = () => {
                               <span className="font-medium text-slate-200 group-hover:text-white truncate">
                                 {app.title}
                               </span>
-                              <span className="text-[10px] font-mono text-slate-500 group-hover:text-[#ff69b4]">
+                              <span className="text-[10px] font-mono text-slate-500 group-hover:text-[#fcfdff]">
                                 {app.shortTitle}
                               </span>
                             </button>
@@ -324,7 +315,7 @@ export const TopMenuBar: React.FC = () => {
           </div>
 
           {/* FILE MENU */}
-          <div className="relative zmail-menu-item">
+          <div className="relative hawkmta-menu-item">
             <button
               onClick={() => handleMenuClick("file")}
               onMouseEnter={() => handleMenuHover("file")}
@@ -342,10 +333,10 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       openApp("campaigns");
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <Send className="w-3.5 h-3.5 text-[#ff69b4]" />
+                      <Send className="w-3.5 h-3.5 text-[#fcfdff]" />
                       <span>New Broadcast</span>
                     </span>
                     <span className="text-[10px] text-[#62666d] font-mono">⌘N</span>
@@ -356,10 +347,10 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       openApp("campaigns");
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <GitCommit className="w-3.5 h-3.5 text-[#ff69b4]" />
+                      <GitCommit className="w-3.5 h-3.5 text-[#fcfdff]" />
                       <span>New Drip Cadence</span>
                     </span>
                   </button>
@@ -367,14 +358,15 @@ export const TopMenuBar: React.FC = () => {
                   <button
                     onClick={() => {
                       setOpenMenu(null);
-                      openApp("webmail");
+                      window.open(getRoundcubeUrl(), "_blank");
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-[#3b9eff]" />
-                      <span>Compose Direct Email</span>
+                      <Mail className="w-3.5 h-3.5 text-[#fcfdff]" />
+                      <span>Roundcube Webmail</span>
                     </span>
+                    <span className="text-[10px] text-[#8a8f98] font-mono">↗</span>
                   </button>
 
                   <div className="my-1 border-t border-[#202535]" />
@@ -406,7 +398,7 @@ export const TopMenuBar: React.FC = () => {
           </div>
 
           {/* EDIT MENU */}
-          <div className="relative zmail-menu-item">
+          <div className="relative hawkmta-menu-item">
             <button
               onClick={() => handleMenuClick("edit")}
               onMouseEnter={() => handleMenuHover("edit")}
@@ -424,7 +416,7 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       toggleCommandPalette();
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
                       <Search className="w-3.5 h-3.5 text-[#8a8f98]" />
@@ -473,7 +465,7 @@ export const TopMenuBar: React.FC = () => {
           </div>
 
           {/* VIEW MENU */}
-          <div className="relative zmail-menu-item">
+          <div className="relative hawkmta-menu-item">
             <button
               onClick={() => handleMenuClick("view")}
               onMouseEnter={() => handleMenuHover("view")}
@@ -503,12 +495,15 @@ export const TopMenuBar: React.FC = () => {
                   <button
                     onClick={() => {
                       setOpenMenu(null);
-                      openApp("webmail");
+                      window.open(getRoundcubeUrl(), "_blank");
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center gap-2 cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#ff69b4]" />
-                    <span>Unified Webmail Client</span>
+                    <span className="flex items-center gap-2">
+                      <Mail className="w-3.5 h-3.5 text-[#fcfdff]" />
+                      <span>Roundcube Webmail Client</span>
+                    </span>
+                    <span className="text-[10px] text-[#8a8f98] font-mono">↗</span>
                   </button>
 
                   <button
@@ -551,14 +546,14 @@ export const TopMenuBar: React.FC = () => {
           </div>
 
           {/* SENDING MENU */}
-          <div className="relative zmail-menu-item">
+          <div className="relative hawkmta-menu-item">
             <button
               onClick={() => handleMenuClick("sending")}
               onMouseEnter={() => handleMenuHover("sending")}
               className={`px-2.5 py-1 rounded transition-colors cursor-pointer ${
                 openMenu === "sending"
-                  ? "bg-[#1f2433] text-[#ff69b4] font-semibold"
-                  : "hover:bg-[#18191a] hover:text-[#ff69b4]"
+                  ? "bg-[#1f2433] text-[#fcfdff] font-semibold"
+                  : "hover:bg-[#18191a] hover:text-[#fcfdff]"
               }`}
             >
               Sending
@@ -571,10 +566,10 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       openApp("campaigns");
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <Send className="w-3.5 h-3.5 text-[#ff69b4]" />
+                      <Send className="w-3.5 h-3.5 text-[#fcfdff]" />
                       <span>Campaign Broadcast Studio</span>
                     </span>
                     <span className="text-[10px] text-[#62666d] font-mono">⌘1</span>
@@ -585,13 +580,13 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       openApp("campaigns");
                     }}
-                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center justify-between cursor-pointer"
+                    className="w-full text-left px-3.5 py-1.5 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center justify-between cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <GitCommit className="w-3.5 h-3.5 text-[#ff69b4]" />
+                      <GitCommit className="w-3.5 h-3.5 text-[#fcfdff]" />
                       <span>Multi-Step Drip Cadence</span>
                     </span>
-                    <span className="text-[9px] font-mono px-1 rounded bg-[#ff69b4]/15 text-[#ff69b4]">AUTO-STOP</span>
+                    <span className="text-[9px] font-mono px-1 rounded bg-white/[0.1] text-[#fcfdff]">AUTO-STOP</span>
                   </button>
 
                   <button
@@ -651,7 +646,7 @@ export const TopMenuBar: React.FC = () => {
           </div>
 
           {/* HELP MENU */}
-          <div className="relative zmail-menu-item">
+          <div className="relative hawkmta-menu-item">
             <button
               onClick={() => handleMenuClick("help")}
               onMouseEnter={() => handleMenuHover("help")}
@@ -669,9 +664,9 @@ export const TopMenuBar: React.FC = () => {
                       setOpenMenu(null);
                       openApp("docs");
                     }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-[#1e2333] hover:text-[#ff69b4] flex items-center gap-2.5 transition-colors cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 hover:bg-[#1e2333] hover:text-[#fcfdff] flex items-center gap-2.5 transition-colors cursor-pointer"
                   >
-                    <BookOpen className="w-4 h-4 text-[#ff69b4]" />
+                    <BookOpen className="w-4 h-4 text-[#fcfdff]" />
                     <div>
                       <span className="font-semibold block text-white">Interactive User Guide & Docs</span>
                       <span className="text-[10px] text-[#8a8f98]">Visual guide with UI diagrams</span>
@@ -713,8 +708,8 @@ export const TopMenuBar: React.FC = () => {
         {/* Dedicated "i" Docs Button (User Requested) */}
         <button
           onClick={() => openApp("docs")}
-          title="Open ZMAIL Interactive Guide & Architecture Documentation"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ff69b4]/10 hover:bg-[#ff69b4]/20 border border-[#ff69b4]/40 text-[#ff69b4] font-bold text-[11px] shadow-sm transition-all cursor-pointer"
+          title="Open HawkMTA Interactive Guide & Architecture Documentation"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.12] border border-white/[0.25] text-[#fcfdff] font-bold text-[11px] shadow-sm transition-all cursor-pointer"
         >
           <BookOpen className="w-3.5 h-3.5" />
           <span>📘 Docs Guide</span>
@@ -805,7 +800,7 @@ export const TopMenuBar: React.FC = () => {
         >
           <Bell className="w-3.5 h-3.5" />
           {unreadCount > 0 && (
-            <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#ff69b4]" />
+            <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#fcfdff]" />
           )}
         </button>
 
@@ -818,9 +813,9 @@ export const TopMenuBar: React.FC = () => {
           >
             {currentUser?.role === "master_admin" ? (
               <>
-                <div className="w-2 h-2 rounded-full bg-[#ff69b4]" />
+                <div className="w-2 h-2 rounded-full bg-[#fcfdff]" />
                 <span className="font-medium text-[#f7f8f8]">Admin</span>
-                <span className="text-[10px] text-[#ff69b4] bg-[#ff69b4]/10 px-1 rounded font-mono">Master</span>
+                <span className="text-[10px] text-[#fcfdff] bg-white/[0.08] px-1 rounded font-mono">Master</span>
               </>
             ) : (
               <>
@@ -850,7 +845,7 @@ export const TopMenuBar: React.FC = () => {
                 }}
                 className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/5 text-[#d0d6e0] hover:text-white flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <Lock className="w-3.5 h-3.5 text-[#ff69b4]" />
+                <Lock className="w-3.5 h-3.5 text-[#fcfdff]" />
                 <span>Lock Screen</span>
               </button>
               <button
@@ -873,13 +868,13 @@ export const TopMenuBar: React.FC = () => {
           title="Lock Screen"
           className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#14151a] hover:bg-[#1f2028] border border-[#23252e] text-[#d0d6e0] hover:text-white font-medium text-xs transition-all cursor-pointer active:scale-95"
         >
-          <Lock className="w-3.5 h-3.5 text-[#ff69b4]" />
+          <Lock className="w-3.5 h-3.5 text-[#fcfdff]" />
           <span className="hidden sm:inline">Lock</span>
         </button>
 
         <button
           onClick={logout}
-          title="Log Out of MailOS"
+          title="Log Out of HawkMTA"
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 hover:text-red-300 font-semibold text-xs transition-all cursor-pointer shadow-sm active:scale-95"
         >
           <LogOut className="w-3.5 h-3.5" />

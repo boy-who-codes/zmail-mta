@@ -27,7 +27,7 @@ export const NotificationCenter: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#23252a]">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#f7f8f8]">
-            <Bell className="w-3.5 h-3.5 text-[#ff69b4]" />
+            <Bell className="w-3.5 h-3.5 text-[#fcfdff]" />
             <span>Notifications</span>
           </div>
           <div className="flex items-center gap-2">
@@ -60,7 +60,7 @@ export const NotificationCenter: React.FC = () => {
               }}
               className={`p-3 rounded-xl border text-xs cursor-pointer transition-all hover:brightness-110 ${
                 notif.type === "heartbeat"
-                  ? "bg-[#ff69b4]/5 border-[#ff69b4]/30"
+                  ? "bg-white/[0.04] border-white/[0.2]"
                   : notif.read
                   ? "bg-[#0f1011] border-[#23252a] opacity-75"
                   : "bg-[#18191a] border-[#34343a]"

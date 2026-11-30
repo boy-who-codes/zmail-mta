@@ -1,11 +1,12 @@
 # MailOps KumoMTA Outbound Sources & Multi-IP Pools Configuration
-# Generated: 2026-11-20T23:22:07Z
+# Generated: 2026-11-30T15:19:35Z
 
 [source."default"]
 source_address = "0.0.0.0"
 
 [source."src-127-0-0-1"]
 source_address = "127.0.0.1"
+ehlo_domain = "mail.local"
 
 [pool."default"]
 [pool."default"."default"]

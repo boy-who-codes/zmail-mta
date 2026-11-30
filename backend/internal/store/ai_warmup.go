@@ -119,11 +119,8 @@ func (s *Store) UpdateAIWarmupSettings(settings models.AIWarmupSettings) models.
 	return aiWarmupSettings
 }
 
-// TriggerAIWarmupRound simulates or dispatches a new round of conversational warmup exchanges
+// TriggerAIWarmupRound dispatches a live conversational warmup exchange through KumoMTA
 func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
-	aiWarmupMu.Lock()
-	defer aiWarmupMu.Unlock()
-
 	mailboxes := s.GetMailboxes()
 	var warmingMailboxes []models.Mailbox
 	for _, m := range mailboxes {
@@ -132,9 +129,11 @@ func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
 		}
 	}
 
-	senderEmail := "sarah@growth.zmail.local"
+	senderEmail := "sarah@zekea.me"
 	if len(warmingMailboxes) > 0 {
 		senderEmail = warmingMailboxes[rand.Intn(len(warmingMailboxes))].Email
+	} else if len(mailboxes) > 0 {
+		senderEmail = mailboxes[0].Email
 	}
 
 	peerPool := []string{
@@ -149,6 +148,21 @@ func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
 	tpl := conversationTemplates[rand.Intn(len(conversationTemplates))]
 	now := time.Now().UTC()
 	threadID := fmt.Sprintf("thread-ai-%d", time.Now().UnixNano())
+
+	// Dispatch live ESMTP warmup injection through KumoMTA
+	injectReq := models.InjectRequest{
+		From:    senderEmail,
+		To:      peerEmail,
+		Subject: tpl.Subject,
+		Text:    tpl.Prompt1,
+		HTML:    fmt.Sprintf("<div style=\"font-family:sans-serif;color:#111;\"><p>%s</p></div>", tpl.Prompt1),
+		Pool:    "warmup",
+	}
+
+	// Trigger real ESMTP injection into KumoMTA
+	go func() {
+		_, _ = s.InjectMessage(injectReq)
+	}()
 
 	newThread := models.AIWarmupThread{
 		ID:             threadID,
@@ -182,6 +196,9 @@ func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
 		CreatedAt: now.Add(-4 * time.Minute),
 		UpdatedAt: now,
 	}
+
+	aiWarmupMu.Lock()
+	defer aiWarmupMu.Unlock()
 
 	// Prepend to show latest first
 	aiWarmupThreads = append([]models.AIWarmupThread{newThread}, aiWarmupThreads...)

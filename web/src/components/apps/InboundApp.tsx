@@ -66,7 +66,7 @@ export const InboundApp: React.FC = () => {
   const [showSimulateModal, setShowSimulateModal] = useState(false);
   const [simProvider, setSimProvider] = useState<"yahoo" | "microsoft" | "apple" | "generic">("yahoo");
   const [simComplainingRcpt, setSimComplainingRcpt] = useState("complainer@yahoo.com");
-  const [simSender, setSimSender] = useState("news@mailops.local");
+  const [simSender, setSimSender] = useState("news@your-domain.com");
   const [simSubject, setSimSubject] = useState("Exclusive VIP Weekly Deals");
   const [simulating, setSimulating] = useState(false);
   const [simFeedbackSuccess, setSimFeedbackSuccess] = useState<string | null>(null);
@@ -213,12 +213,12 @@ export const InboundApp: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-[#ff69b4]/30 selection:text-white">
+    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-white/[0.18] selection:text-white">
       {/* Top Header & Metrics Bar */}
       <div className="border-b border-slate-800 bg-slate-900/60 p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ff69b4]/10 border border-[#ff69b4]/30 flex items-center justify-center text-[#ff69b4]">
+            <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               <Inbox className="w-5 h-5" />
             </div>
             <div>
@@ -240,7 +240,7 @@ export const InboundApp: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setShowSimulateModal(true)}
-              className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-[#ff69b4]/20"
+              className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
             >
               <Zap className="w-3.5 h-3.5" />
               Simulate ARF Complaint
@@ -265,7 +265,7 @@ export const InboundApp: React.FC = () => {
               className="p-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/80 rounded-lg transition-all"
               title="Refresh"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#ff69b4]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#fcfdff]" : ""}`} />
             </button>
           </div>
         </div>
@@ -315,7 +315,7 @@ export const InboundApp: React.FC = () => {
             onClick={() => setActiveTab("mailbox")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "mailbox"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -326,7 +326,7 @@ export const InboundApp: React.FC = () => {
             onClick={() => setActiveTab("arf")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "arf"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -337,7 +337,7 @@ export const InboundApp: React.FC = () => {
             onClick={() => setActiveTab("routes")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "routes"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -348,7 +348,7 @@ export const InboundApp: React.FC = () => {
             onClick={() => setActiveTab("setup")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "setup"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -376,13 +376,13 @@ export const InboundApp: React.FC = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search recipient, sender, subject..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#ff69b4]/50"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
                   />
                 </div>
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-[#ff69b4]/50"
+                  className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-white/[0.35]"
                 >
                   <option value="all">All Mail</option>
                   <option value="arf">ARF Complaints Only</option>
@@ -402,7 +402,7 @@ export const InboundApp: React.FC = () => {
                     </p>
                     <button
                       onClick={() => setShowSimulateModal(true)}
-                      className="mt-4 px-3 py-1.5 bg-[#ff69b4]/10 hover:bg-[#ff69b4]/20 text-[#ff69b4] border border-[#ff69b4]/30 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5"
+                      className="mt-4 px-3 py-1.5 bg-white/[0.08] hover:bg-white/[0.12] text-[#fcfdff] border border-white/[0.2] rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5"
                     >
                       <Zap className="w-3.5 h-3.5" />
                       Simulate RFC 5965 Spam Complaint
@@ -417,7 +417,7 @@ export const InboundApp: React.FC = () => {
                         onClick={() => setSelectedMessage(msg)}
                         className={`p-3.5 cursor-pointer transition-all ${
                           isSelected
-                            ? "bg-[#ff69b4]/10 border-l-2 border-l-[#ff69b4]"
+                            ? "bg-white/[0.08] border-l-2 border-l-white"
                             : "hover:bg-slate-900/60"
                         }`}
                       >
@@ -635,7 +635,7 @@ export const InboundApp: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowSimulateModal(true)}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
               >
                 <Zap className="w-3.5 h-3.5" />
                 Simulate ARF Complaint
@@ -734,12 +734,12 @@ export const InboundApp: React.FC = () => {
               <div>
                 <h3 className="text-sm font-semibold text-white">Inbound Routing Rules & Webhook Dispatchers</h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Route incoming messages based on pattern matching (e.g. <code className="text-[#ff69b4]">*@*</code>, <code className="text-[#ff69b4]">@yourdomain.com</code>, <code className="text-[#ff69b4]">support+*@domain.com</code>)
+                  Route incoming messages based on pattern matching (e.g. <code className="text-[#fcfdff]">*@*</code>, <code className="text-[#fcfdff]">@yourdomain.com</code>, <code className="text-[#fcfdff]">support+*@domain.com</code>)
                 </p>
               </div>
               <button
                 onClick={() => setShowRouteModal(true)}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add New Route
@@ -775,7 +775,7 @@ export const InboundApp: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold text-white">{route.name}</span>
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-[#ff69b4] border border-slate-700 rounded">
+                          <span className="px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-[#fcfdff] border border-slate-700 rounded">
                             {route.pattern}
                           </span>
                           <span className={`px-1.5 py-0.2 text-[9px] font-semibold rounded uppercase ${
@@ -846,7 +846,7 @@ export const InboundApp: React.FC = () => {
                 </div>
                 <div className="bg-slate-950 border border-slate-800 rounded-lg p-3">
                   <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Step 2</div>
-                  <div className="text-[#ff69b4] font-semibold mt-1">KumoMTA Daemon</div>
+                  <div className="text-[#fcfdff] font-semibold mt-1">KumoMTA Daemon</div>
                   <p className="text-[11px] text-slate-400 mt-1">
                     Fires Lua hook <code className="text-slate-300">smtp_server_message_received</code> and streams the message to MailOps.
                   </p>
@@ -891,7 +891,7 @@ export const InboundApp: React.FC = () => {
           <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#ff69b4]" />
+                <Zap className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Simulate RFC 5965 ARF Feedback Report</h3>
               </div>
               <button
@@ -923,7 +923,7 @@ export const InboundApp: React.FC = () => {
                     }}
                     className={`p-2.5 rounded-lg border text-xs text-center transition-all ${
                       simProvider === "yahoo"
-                        ? "border-[#ff69b4] bg-[#ff69b4]/10 text-white font-semibold"
+                        ? "border-white/40 bg-white/[0.08] text-white font-semibold"
                         : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
                     }`}
                   >
@@ -937,7 +937,7 @@ export const InboundApp: React.FC = () => {
                     }}
                     className={`p-2.5 rounded-lg border text-xs text-center transition-all ${
                       simProvider === "microsoft"
-                        ? "border-[#ff69b4] bg-[#ff69b4]/10 text-white font-semibold"
+                        ? "border-white/40 bg-white/[0.08] text-white font-semibold"
                         : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
                     }`}
                   >
@@ -951,7 +951,7 @@ export const InboundApp: React.FC = () => {
                     }}
                     className={`p-2.5 rounded-lg border text-xs text-center transition-all ${
                       simProvider === "apple"
-                        ? "border-[#ff69b4] bg-[#ff69b4]/10 text-white font-semibold"
+                        ? "border-white/40 bg-white/[0.08] text-white font-semibold"
                         : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
                     }`}
                   >
@@ -969,7 +969,7 @@ export const InboundApp: React.FC = () => {
                   required
                   value={simComplainingRcpt}
                   onChange={(e) => setSimComplainingRcpt(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                 />
               </div>
 
@@ -983,7 +983,7 @@ export const InboundApp: React.FC = () => {
                     required
                     value={simSender}
                     onChange={(e) => setSimSender(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                   />
                 </div>
                 <div>
@@ -995,7 +995,7 @@ export const InboundApp: React.FC = () => {
                     required
                     value={simSubject}
                     onChange={(e) => setSimSubject(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                   />
                 </div>
               </div>
@@ -1011,7 +1011,7 @@ export const InboundApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={simulating}
-                  className="px-4 py-2 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   {simulating ? "Injecting RFC 5965 Report..." : "Inject ARF Spam Complaint"}
@@ -1030,7 +1030,7 @@ export const InboundApp: React.FC = () => {
           <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Webhook className="w-4 h-4 text-[#ff69b4]" />
+                <Webhook className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Create Inbound Routing Rule</h3>
               </div>
               <button
@@ -1052,7 +1052,7 @@ export const InboundApp: React.FC = () => {
                   placeholder="e.g. Forward All to Webhook or Support Mailbox"
                   value={routeName}
                   onChange={(e) => setRouteName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                 />
               </div>
 
@@ -1067,7 +1067,7 @@ export const InboundApp: React.FC = () => {
                     placeholder="*@* or @yourdomain.com"
                     value={routePattern}
                     onChange={(e) => setRoutePattern(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">Supports *@*, @domain.com, prefix+*@domain.com</span>
                 </div>
@@ -1082,7 +1082,7 @@ export const InboundApp: React.FC = () => {
                     required
                     value={routePriority}
                     onChange={(e) => setRoutePriority(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                   />
                 </div>
               </div>
@@ -1094,7 +1094,7 @@ export const InboundApp: React.FC = () => {
                 <select
                   value={routeAction}
                   onChange={(e: any) => setRouteAction(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                 >
                   <option value="webhook">POST to Webhook URL (JSON Payload)</option>
                   <option value="store">Accept and Store in Mailbox Only</option>
@@ -1113,7 +1113,7 @@ export const InboundApp: React.FC = () => {
                     placeholder="https://api.yourdomain.com/inbound-webhook"
                     value={routeWebhookURL}
                     onChange={(e) => setRouteWebhookURL(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                   />
                 </div>
               )}
@@ -1124,7 +1124,7 @@ export const InboundApp: React.FC = () => {
                   id="routeEnabled"
                   checked={routeEnabled}
                   onChange={(e) => setRouteEnabled(e.target.checked)}
-                  className="rounded border-slate-800 text-[#ff69b4] focus:ring-[#ff69b4]"
+                  className="rounded border-slate-800 text-[#fcfdff] focus:ring-white/30"
                 />
                 <label htmlFor="routeEnabled" className="text-xs text-slate-300">
                   Enable this rule immediately
@@ -1142,7 +1142,7 @@ export const InboundApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={savingRoute}
-                  className="px-4 py-2 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
                 >
                   {savingRoute ? "Saving..." : "Create Route"}
                 </button>

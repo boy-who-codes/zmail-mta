@@ -83,7 +83,7 @@ export const SystemSettingsApp: React.FC = () => {
     require_verified_domain: true,
     one_click_unsubscribe: true,
     custom_legal_footer: "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
-    company_address: "ZMAIL Infrastructure Group • 100 Enterprise Way, SF, CA",
+    company_address: "HawkMTA Infrastructure Group • 100 Enterprise Way, SF, CA",
     branding_enabled: true,
   });
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -153,7 +153,7 @@ export const SystemSettingsApp: React.FC = () => {
             selectedSection === "security" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <Shield className="w-3.5 h-3.5 text-[#5e6ad2]" />
+          <Shield className="w-3.5 h-3.5 text-[#fcfdff]" />
           <span>Organization & Access</span>
         </button>
 
@@ -173,7 +173,7 @@ export const SystemSettingsApp: React.FC = () => {
             selectedSection === "rotation" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <Sliders className="w-3.5 h-3.5 text-[#ff69b4]" />
+          <Sliders className="w-3.5 h-3.5 text-[#fcfdff]" />
           <span>Mailbox Rotation &amp; Policies</span>
         </button>
 
@@ -184,7 +184,7 @@ export const SystemSettingsApp: React.FC = () => {
           }`}
         >
           <Info className="w-3.5 h-3.5 text-[#8a8f98]" />
-          <span>About ZMAIL</span>
+          <span>About HawkMTA</span>
         </button>
       </div>
 
@@ -488,7 +488,7 @@ export const SystemSettingsApp: React.FC = () => {
                 <span className="text-[#f7f8f8] font-mono">http://localhost:8080/api/v1</span>
               </div>
               <div className="flex justify-between text-[11px]">
-                <span className="text-[#d0d6e0]">ZMAIL Engine HTTP Port:</span>
+                <span className="text-[#d0d6e0]">HawkMTA Engine HTTP Port:</span>
                 <span className="text-[#f7f8f8] font-mono">http://localhost:8000</span>
               </div>
             </div>
@@ -528,7 +528,7 @@ export const SystemSettingsApp: React.FC = () => {
                   setSysSettings({ ...sysSettings, mailbox_rotation_enabled: !sysSettings.mailbox_rotation_enabled })
                 }
                 className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
-                  sysSettings.mailbox_rotation_enabled ? "bg-[#ff69b4]" : "bg-[#23252a]"
+                  sysSettings.mailbox_rotation_enabled ? "bg-[#fcfdff]" : "bg-[#23252a]"
                 }`}
               >
                 <div
@@ -581,7 +581,7 @@ export const SystemSettingsApp: React.FC = () => {
                   setSysSettings({ ...sysSettings, enforce_min_interval: !sysSettings.enforce_min_interval })
                 }
                 className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
-                  sysSettings.enforce_min_interval ? "bg-[#ff69b4]" : "bg-[#23252a]"
+                  sysSettings.enforce_min_interval ? "bg-[#fcfdff]" : "bg-[#23252a]"
                 }`}
               >
                 <div
@@ -627,14 +627,14 @@ export const SystemSettingsApp: React.FC = () => {
                 value={sysSettings.company_address}
                 onChange={(e) => setSysSettings({ ...sysSettings, company_address: e.target.value })}
                 placeholder="100 Enterprise Way, Suite 400, San Francisco, CA 94107"
-                className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
               />
             </div>
 
             <button
               type="button"
               onClick={handleSaveSettings}
-              className="w-full py-2.5 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-[#ff69b4]/20 flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-xl bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-black/70 flex items-center justify-center gap-2"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Cluster Sending Policies</span>
@@ -646,19 +646,19 @@ export const SystemSettingsApp: React.FC = () => {
         {selectedSection === "about" && (
           <div className="space-y-3 max-w-md">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#ff69b4] flex items-center justify-center font-black text-[#010102] text-xl shadow-lg shadow-[#ff69b4]/20">
-                Z
+              <div className="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-black text-white text-xl shadow-lg shadow-white/5">
+                🦅
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#f7f8f8]">ZMAIL</h3>
-                <p className="text-[11px] text-[#8a8f98]">Enterprise Email Operations Platform</p>
+                <h3 className="text-sm font-bold text-[#f7f8f8]">HawkMTA</h3>
+                <p className="text-[11px] text-[#8a8f98]">Enterprise Mail Transfer Agent & Deliverability Platform</p>
               </div>
             </div>
             <p className="text-[11px] text-[#d0d6e0] leading-relaxed">
-              ZMAIL provides high-performance multi-IP delivery, automated DKIM/SPF/DMARC authentication, real-time deliverability reports, and shaping policies.
+              HawkMTA provides industrial-grade multi-IP delivery, automated DKIM/SPF/DMARC authentication, real-time deliverability reports, and shaping policies.
             </p>
             <div className="pt-2 text-[10px] text-[#62666d] font-mono">
-              Version 2026.11 Enterprise Edition &bull; powered by zekea
+              Version 2026.11 Enterprise Edition &bull; powered by KumoMTA Core
             </div>
           </div>
         )}

@@ -261,12 +261,12 @@ export const SubaccountsApp: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-[#ff69b4]/30 selection:text-white">
+    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-white/[0.18] selection:text-white">
       {/* Top Header & Metrics Bar */}
       <div className="border-b border-slate-800 bg-slate-900/60 p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ff69b4]/10 border border-[#ff69b4]/30 flex items-center justify-center text-[#ff69b4]">
+            <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
@@ -289,7 +289,7 @@ export const SubaccountsApp: React.FC = () => {
             {isMasterAdmin ? (
               <button
                 onClick={() => setShowSubModal(true)}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-[#ff69b4]/20"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
               >
                 <Plus className="w-3.5 h-3.5" />
                 New Sub-Account
@@ -297,7 +297,7 @@ export const SubaccountsApp: React.FC = () => {
             ) : (
               <button
                 disabled
-                title="Only Master Administrator (zekea.me) can create new tenant accounts"
+                title="Only Master Administrator can create new tenant accounts"
                 className="px-3 py-1.5 bg-slate-800 text-slate-500 border border-slate-700/60 font-medium text-xs rounded-lg cursor-not-allowed flex items-center gap-1.5 opacity-60"
               >
                 <Lock className="w-3.5 h-3.5 text-slate-500" />
@@ -308,7 +308,7 @@ export const SubaccountsApp: React.FC = () => {
               onClick={() => setShowKeyModal(true)}
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs rounded-lg transition-all flex items-center gap-1.5"
             >
-              <KeyRound className="w-3.5 h-3.5 text-[#ff69b4]" />
+              <KeyRound className="w-3.5 h-3.5 text-[#fcfdff]" />
               Generate API Key
             </button>
             <button
@@ -317,7 +317,7 @@ export const SubaccountsApp: React.FC = () => {
               className="p-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/80 rounded-lg transition-all"
               title="Refresh"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#ff69b4]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#fcfdff]" : ""}`} />
             </button>
           </div>
         </div>
@@ -336,9 +336,9 @@ export const SubaccountsApp: React.FC = () => {
           <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
             <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
               Active API Keys
-              <KeyRound className="w-3.5 h-3.5 text-[#ff69b4]" />
+              <KeyRound className="w-3.5 h-3.5 text-[#fcfdff]" />
             </div>
-            <div className="text-xl font-bold text-[#ff69b4] mt-1">{stats.active_api_keys}</div>
+            <div className="text-xl font-bold text-[#fcfdff] mt-1">{stats.active_api_keys}</div>
             <div className="text-[10px] text-slate-500 mt-0.5">Scoped credentials</div>
           </div>
 
@@ -367,7 +367,7 @@ export const SubaccountsApp: React.FC = () => {
             onClick={() => setActiveTab("tenants")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "tenants"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -378,7 +378,7 @@ export const SubaccountsApp: React.FC = () => {
             onClick={() => setActiveTab("keys")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "keys"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -389,7 +389,7 @@ export const SubaccountsApp: React.FC = () => {
             onClick={() => setActiveTab("integration")}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === "integration"
-                ? "border-[#ff69b4] text-[#ff69b4]"
+                ? "border-white/40 text-[#fcfdff]"
                 : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
@@ -413,7 +413,7 @@ export const SubaccountsApp: React.FC = () => {
                 <div>
                   <span className="font-semibold text-amber-300">Tenant View: </span>
                   <span>
-                    You are signed in as a Tenant ({currentUser?.name || currentUser?.username}). Provisioning new sub-accounts and modifying sending pools is restricted exclusively to the Master Administrator (zekea.me).
+                    You are signed in as a Tenant ({currentUser?.name || currentUser?.username}). Provisioning new sub-accounts and modifying sending pools is restricted exclusively to the Master Administrator.
                   </span>
                 </div>
               </div>
@@ -427,7 +427,7 @@ export const SubaccountsApp: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sub-accounts by name or pool..."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#ff69b4]/50"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
                 />
               </div>
 
@@ -446,7 +446,7 @@ export const SubaccountsApp: React.FC = () => {
                 {isMasterAdmin && (
                   <button
                     onClick={() => setShowSubModal(true)}
-                    className="mt-4 px-3.5 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all inline-flex items-center gap-1.5"
+                    className="mt-4 px-3.5 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Create First Sub-Account
@@ -468,9 +468,9 @@ export const SubaccountsApp: React.FC = () => {
                             <div className="text-sm font-semibold text-white flex items-center gap-2">
                               {sub.name}
                             </div>
-                            <div className="text-[11px] text-[#ff69b4] font-mono mt-0.5 flex items-center gap-1">
+                            <div className="text-[11px] text-[#fcfdff] font-mono mt-0.5 flex items-center gap-1">
                               <Building2 className="w-3 h-3" />
-                              <span>{sub.email || `${sub.id}@zekea.me`}</span>
+                              <span>{sub.email || `${sub.id}@${typeof window !== 'undefined' ? window.location.hostname : 'domain.com'}`}</span>
                             </div>
                             <div className="text-[10px] text-slate-500 font-mono">
                               ID: {sub.id}
@@ -498,7 +498,7 @@ export const SubaccountsApp: React.FC = () => {
                           <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                             <div
                               className={`h-full transition-all duration-500 ${
-                                quotaPercent > 90 ? "bg-red-400" : quotaPercent > 70 ? "bg-amber-400" : "bg-[#ff69b4]"
+                                quotaPercent > 90 ? "bg-red-400" : quotaPercent > 70 ? "bg-amber-400" : "bg-[#fcfdff]"
                               }`}
                               style={{ width: `${quotaPercent}%` }}
                             />
@@ -512,7 +512,7 @@ export const SubaccountsApp: React.FC = () => {
                         {/* Metadata Tags */}
                         <div className="mt-3 flex items-center gap-2 flex-wrap text-[11px]">
                           <span className="px-2 py-0.5 bg-slate-800/80 border border-slate-700/80 rounded text-slate-300 flex items-center gap-1">
-                            <Layers className="w-3 h-3 text-[#ff69b4]" />
+                            <Layers className="w-3 h-3 text-[#fcfdff]" />
                             Pool: <strong className="text-white">{sub.dedicated_pool}</strong>
                           </span>
                           <span className="px-2 py-0.5 bg-slate-800/80 border border-slate-700/80 rounded text-slate-300 flex items-center gap-1">
@@ -565,13 +565,13 @@ export const SubaccountsApp: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search keys by name or prefix..."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#ff69b4]/50"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
                 />
               </div>
 
               <button
                 onClick={() => setShowKeyModal(true)}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Generate New API Key
@@ -583,7 +583,7 @@ export const SubaccountsApp: React.FC = () => {
                 <KeyRound className="w-10 h-10 mx-auto text-slate-600 mb-3" />
                 <p className="text-sm font-medium text-slate-300">No Cryptographic API Keys Created</p>
                 <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                  Generate scoped API keys with fine-grained permissions (<code className="text-[#ff69b4]">mail:send</code>, <code className="text-[#ff69b4]">analytics:read</code>) for external apps and tenant users.
+                  Generate scoped API keys with fine-grained permissions (<code className="text-[#fcfdff]">mail:send</code>, <code className="text-[#fcfdff]">analytics:read</code>) for external apps and tenant users.
                 </p>
                 <button
                   onClick={() => setShowKeyModal(true)}
@@ -614,7 +614,7 @@ export const SubaccountsApp: React.FC = () => {
                           <td className="py-3 px-3">
                             <div className="font-semibold text-slate-200">{key.name}</div>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="font-mono text-[11px] text-[#ff69b4] bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                              <span className="font-mono text-[11px] text-[#fcfdff] bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
                                 {key.key_prefix}
                               </span>
                               <button
@@ -703,7 +703,7 @@ export const SubaccountsApp: React.FC = () => {
             <div>
               <h3 className="text-sm font-semibold text-white">Multi-Tenant REST & SMTP API Authentication</h3>
               <p className="text-xs text-slate-400 mt-1">
-                Pass your API key via the HTTP Bearer header or the <code className="text-[#ff69b4]">X-API-Key</code> request header. MailOps automatically resolves the tenant, enforces the daily quota, validates the sender domain, and routes egress through the tenant&apos;s assigned IP pool.
+                Pass your API key via the HTTP Bearer header or the <code className="text-[#fcfdff]">X-API-Key</code> request header. MailOps automatically resolves the tenant, enforces the daily quota, validates the sender domain, and routes egress through the tenant&apos;s assigned IP pool.
               </p>
             </div>
 
@@ -711,7 +711,7 @@ export const SubaccountsApp: React.FC = () => {
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
               <div className="text-xs font-semibold text-slate-300 mb-2 flex items-center justify-between">
                 <span>cURL / REST Message Injection</span>
-                <span className="text-[10px] text-[#ff69b4] font-mono">POST /api/v1/inject</span>
+                <span className="text-[10px] text-[#fcfdff] font-mono">POST /api/v1/inject</span>
               </div>
               <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-slate-300 overflow-x-auto">
 {`curl -X POST http://localhost:8080/api/v1/inject \\
@@ -782,7 +782,7 @@ print(resp.json())`}
           <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#ff69b4]" />
+                <Building2 className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Create Customer Sub-Account</h3>
               </div>
               <button
@@ -804,7 +804,7 @@ print(resp.json())`}
                   placeholder="e.g. Acme SaaS Platform or Marketing Dept"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                 />
               </div>
 
@@ -819,7 +819,7 @@ print(resp.json())`}
                     placeholder="e.g. client@acme.com"
                     value={subEmail}
                     onChange={(e) => setSubEmail(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
                     Identifier for GNOME login panel.
@@ -834,7 +834,7 @@ print(resp.json())`}
                     <button
                       type="button"
                       onClick={handleGenerateRandomPassword}
-                      className="text-[10px] text-[#ff69b4] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[10px] text-[#fcfdff] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Zap className="w-2.5 h-2.5" /> Auto-Gen
                     </button>
@@ -845,7 +845,7 @@ print(resp.json())`}
                     placeholder="Tenant password"
                     value={subPassword}
                     onChange={(e) => setSubPassword(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
                     Password to authenticate tenant.
@@ -861,7 +861,7 @@ print(resp.json())`}
                   <select
                     value={subPool}
                     onChange={(e) => setSubPool(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                   >
                     <option value="default">default (Shared Pool)</option>
                     {pools.map((p) => (
@@ -883,7 +883,7 @@ print(resp.json())`}
                     required
                     value={subDailyQuota}
                     onChange={(e) => setSubDailyQuota(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                   />
                 </div>
               </div>
@@ -897,7 +897,7 @@ print(resp.json())`}
                   placeholder="e.g. acme.com, auth.acme.com (Comma-separated, leave blank for all)"
                   value={subAllowedDomains}
                   onChange={(e) => setSubAllowedDomains(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60 font-mono"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
                 />
                 <span className="text-[10px] text-slate-500 mt-1 block">
                   If set, API keys under this sub-account cannot send on behalf of unapproved domains.
@@ -915,7 +915,7 @@ print(resp.json())`}
                 <button
                   type="submit"
                   disabled={creatingSub}
-                  className="px-4 py-2 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
                 >
                   {creatingSub ? "Creating..." : "Create Sub-Account"}
                 </button>
@@ -933,7 +933,7 @@ print(resp.json())`}
           <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-[#ff69b4]" />
+                <KeyRound className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Generate Cryptographic API Key</h3>
               </div>
               <button
@@ -955,7 +955,7 @@ print(resp.json())`}
                   placeholder="e.g. Production Billing Dispatcher"
                   value={keyName}
                   onChange={(e) => setKeyName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                 />
               </div>
 
@@ -967,7 +967,7 @@ print(resp.json())`}
                   <select
                     value={keyTenant}
                     onChange={(e) => setKeyTenant(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                   >
                     <option value="global">Global Control Plane (Unrestricted)</option>
                     {subaccounts.map((s) => (
@@ -991,7 +991,7 @@ print(resp.json())`}
                       else if (r === "sender") setKeyPermissions(["mail:send", "analytics:read", "suppressions:read"]);
                       else if (r === "analyst") setKeyPermissions(["analytics:read", "suppressions:read", "messages:read"]);
                     }}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#ff69b4]/60"
+                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
                   >
                     <option value="sender">Sender (mail:send, analytics:read)</option>
                     <option value="admin">Administrator (Full Access)</option>
@@ -1027,7 +1027,7 @@ print(resp.json())`}
                             setKeyPermissions(keyPermissions.filter((p) => p !== perm.id));
                           }
                         }}
-                        className="rounded border-slate-800 text-[#ff69b4] focus:ring-[#ff69b4]"
+                        className="rounded border-slate-800 text-[#fcfdff] focus:ring-white/30"
                       />
                       <span className="font-mono text-[11px] text-slate-300">{perm.label}</span>
                     </label>
@@ -1046,7 +1046,7 @@ print(resp.json())`}
                 <button
                   type="submit"
                   disabled={creatingKey}
-                  className="px-4 py-2 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
                 >
                   {creatingKey ? "Generating..." : "Generate Key"}
                 </button>
@@ -1073,7 +1073,7 @@ print(resp.json())`}
               </p>
 
               <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
-                <code className="text-xs font-mono text-[#ff69b4] break-all select-all">
+                <code className="text-xs font-mono text-[#fcfdff] break-all select-all">
                   {newlyGeneratedKey}
                 </code>
                 <button
@@ -1084,7 +1084,7 @@ print(resp.json())`}
                       setTimeout(() => setCopiedKey(false), 2500);
                     }
                   }}
-                  className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff69b4]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shrink-0"
+                  className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shrink-0"
                 >
                   {copiedKey ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedKey ? "Copied!" : "Copy Key"}

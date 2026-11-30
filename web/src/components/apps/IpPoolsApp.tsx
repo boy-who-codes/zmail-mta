@@ -418,8 +418,8 @@ export const IpPoolsApp: React.FC = () => {
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-36 overflow-visible select-none">
         <defs>
           <linearGradient id="warmupGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ff69b4" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#ff69b4" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
@@ -432,14 +432,14 @@ export const IpPoolsApp: React.FC = () => {
         <path d={areaPath} fill="url(#warmupGrad)" />
 
         {/* Curve line */}
-        <path d={dPath} fill="none" stroke="#ff69b4" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={dPath} fill="none" stroke="#fcfdff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
         {/* Highlight points for key milestones */}
         {pts
           .filter((p) => p.d === 1 || p.d === 7 || p.d === 14 || p.d === 21 || p.d === maxDay)
           .map((p) => (
             <g key={p.d}>
-              <circle cx={p.x} cy={p.y} r="4" fill="#0f1012" stroke="#ff69b4" strokeWidth="2" />
+              <circle cx={p.x} cy={p.y} r="4" fill="#0f1012" stroke="#fcfdff" strokeWidth="2" />
               <text x={p.x} y={p.y - 8} textAnchor="middle" fill="#d0d3d8" fontSize="9" fontWeight="600">
                 {p.val >= 1000 ? `${(p.val / 1000).toFixed(0)}k` : p.val}
               </text>
@@ -459,7 +459,7 @@ export const IpPoolsApp: React.FC = () => {
           {/* Top Banner */}
       <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#5e6ad2]/20 border border-[#5e6ad2]/40 flex items-center justify-center text-[#828cf5]">
+          <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-[#828cf5]">
             <Layers className="w-4 h-4" />
           </div>
           <div>
@@ -503,7 +503,7 @@ export const IpPoolsApp: React.FC = () => {
               </button>
               <button
                 onClick={handleOpenCreatePool}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create IP Pool</span>
@@ -512,7 +512,7 @@ export const IpPoolsApp: React.FC = () => {
           ) : (
             <button
               onClick={() => handleOpenStartWarmup()}
-              className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+              className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
             >
               <Flame className="w-3.5 h-3.5" />
               <span>Start Warmup Schedule</span>
@@ -530,7 +530,7 @@ export const IpPoolsApp: React.FC = () => {
           }`}
         >
           IP Pools & Dedicated IPs
-          {activeTab === "pools" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#5e6ad2] rounded-t-full" />}
+          {activeTab === "pools" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-white text-black rounded-t-full" />}
         </button>
 
         <button
@@ -539,14 +539,14 @@ export const IpPoolsApp: React.FC = () => {
             activeTab === "warmup" ? "text-white" : "text-[#8a8f98] hover:text-[#d0d3d8]"
           }`}
         >
-          <Flame className="w-3.5 h-3.5 text-[#ff69b4]" />
+          <Flame className="w-3.5 h-3.5 text-[#fcfdff]" />
           <span>Automated Warmup Scheduler</span>
           {schedules.length > 0 && (
             <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-pink-950/80 text-pink-300 border border-pink-800/40 font-semibold">
               {schedules.length}
             </span>
           )}
-          {activeTab === "warmup" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#ff69b4] rounded-t-full" />}
+          {activeTab === "warmup" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#fcfdff] rounded-t-full" />}
         </button>
 
         <button
@@ -582,14 +582,14 @@ export const IpPoolsApp: React.FC = () => {
 
             {pools.length === 0 ? (
               <div className="p-8 border border-[#23252a] rounded-xl bg-[#0f1011] text-center flex flex-col items-center justify-center">
-                <Layers className="w-8 h-8 text-[#5e6ad2] mb-2 stroke-[1.5]" />
+                <Layers className="w-8 h-8 text-[#fcfdff] mb-2 stroke-[1.5]" />
                 <h4 className="font-medium text-[#d0d6e0] mb-1">No IP Pools Created</h4>
                 <p className="text-[11px] text-[#8a8f98] max-w-sm mb-3">
                   Create sending pools to separate transactional receipts from marketing newsletters.
                 </p>
                 <button
                   onClick={handleOpenCreatePool}
-                  className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-black hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Create First Pool</span>
@@ -616,7 +616,7 @@ export const IpPoolsApp: React.FC = () => {
                               pool.type === "transactional"
                                 ? "bg-[#27a644]/15 text-[#27a644] border border-[#27a644]/30"
                                 : pool.type === "marketing"
-                                ? "bg-[#ff69b4]/15 text-[#ff69b4] border border-[#ff69b4]/30"
+                                ? "bg-white/[0.1] text-[#fcfdff] border border-white/[0.2]"
                                 : "bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30"
                             }`}
                           >
@@ -633,10 +633,10 @@ export const IpPoolsApp: React.FC = () => {
                             <span className="text-[#8a8f98] block text-[10px]">Warmup Status</span>
                             <span
                               className={`font-semibold ${
-                                isWarming ? "text-[#ff69b4] flex items-center gap-1" : "text-[#27a644]"
+                                isWarming ? "text-[#fcfdff] flex items-center gap-1" : "text-[#27a644]"
                               }`}
                             >
-                              {isWarming && <span className="w-1.5 h-1.5 rounded-full bg-[#ff69b4] animate-pulse" />}
+                              {isWarming && <span className="w-1.5 h-1.5 rounded-full bg-[#fcfdff] animate-pulse" />}
                               {isWarming ? `Day ${pool.warmup_day || 1} Ramp` : "Complete"}
                             </span>
                           </div>
@@ -652,7 +652,7 @@ export const IpPoolsApp: React.FC = () => {
                             </div>
                             <div className="w-full bg-[#181a1f] h-1.5 rounded-full overflow-hidden">
                               <div
-                                className="bg-[#ff69b4] h-full transition-all"
+                                className="bg-[#fcfdff] h-full transition-all"
                                 style={{
                                   width: `${Math.min(
                                     100,
@@ -669,7 +669,7 @@ export const IpPoolsApp: React.FC = () => {
                         {!isWarming ? (
                           <button
                             onClick={() => handleOpenStartWarmup("pool", pool.id)}
-                            className="text-[11px] text-[#ff69b4] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-[11px] text-[#fcfdff] hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <Flame className="w-3 h-3" /> Start Warmup
                           </button>
@@ -722,7 +722,7 @@ export const IpPoolsApp: React.FC = () => {
                 </p>
                 <button
                   onClick={handleOpenCreateIp}
-                  className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-black hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add First Dedicated IP</span>
@@ -767,7 +767,7 @@ export const IpPoolsApp: React.FC = () => {
                           <button
                             onClick={() => handleOpenStartWarmup("ip", row.ip)}
                             title="Start Warmup"
-                            className="p-1 rounded hover:bg-[#18191a] text-[#ff69b4] cursor-pointer"
+                            className="p-1 rounded hover:bg-[#18191a] text-[#fcfdff] cursor-pointer"
                           >
                             <Flame className="w-3.5 h-3.5 inline" />
                           </button>
@@ -802,7 +802,7 @@ export const IpPoolsApp: React.FC = () => {
           <div className="grid grid-cols-4 gap-3">
             <div className="px-4 py-3 rounded-xl bg-[#121316] border border-[#23252a]">
               <div className="text-[11px] text-[#8a8f98] font-medium flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[#ff69b4]" /> Active Schedules
+                <Flame className="w-3.5 h-3.5 text-[#fcfdff]" /> Active Schedules
               </div>
               <div className="text-xl font-bold text-white mt-1">{warmupStats.active_schedules}</div>
             </div>
@@ -836,7 +836,7 @@ export const IpPoolsApp: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xs font-semibold text-white flex items-center gap-1.5">
-                  <TrendingUp className="w-4 h-4 text-[#ff69b4]" />
+                  <TrendingUp className="w-4 h-4 text-[#fcfdff]" />
                   Warmup Ramp Velocity Curve Visualizer
                 </h3>
                 <p className="text-[11px] text-[#8a8f98]">
@@ -851,7 +851,7 @@ export const IpPoolsApp: React.FC = () => {
                     key={p.id}
                     onClick={() => setPreviewPlanId(p.id)}
                     className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
-                      previewPlanId === p.id ? "bg-[#ff69b4] text-[#0a0a0c] font-bold" : "text-[#8a8f98] hover:text-[#f7f8f8]"
+                      previewPlanId === p.id ? "bg-[#fcfdff] text-[#0a0a0c] font-bold" : "text-[#8a8f98] hover:text-[#f7f8f8]"
                     }`}
                   >
                     {p.name.split(" ")[0]} ({p.duration_days}d)
@@ -900,7 +900,7 @@ export const IpPoolsApp: React.FC = () => {
 
               <button
                 onClick={() => handleOpenStartWarmup()}
-                className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Start Warmup Schedule</span>
@@ -909,14 +909,14 @@ export const IpPoolsApp: React.FC = () => {
 
             {schedules.length === 0 ? (
               <div className="p-8 border border-[#23252a] rounded-xl bg-[#0f1011] text-center">
-                <Flame className="w-8 h-8 text-[#ff69b4]/50 mb-2 mx-auto stroke-[1.5]" />
+                <Flame className="w-8 h-8 text-[#fcfdff]/50 mb-2 mx-auto stroke-[1.5]" />
                 <p className="font-medium text-[#d0d6e0]">No Active Warmup Schedules</p>
                 <p className="text-[11px] text-[#62666d] max-w-sm mx-auto mt-1 mb-3">
                   Assign an IP or pool to an automated warmup plan to ramp delivery volume across Google, Yahoo, Microsoft, and Apple.
                 </p>
                 <button
                   onClick={() => handleOpenStartWarmup()}
-                  className="px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-[11px] inline-flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                  className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-[11px] inline-flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Start First Warmup Schedule</span>
@@ -967,7 +967,7 @@ export const IpPoolsApp: React.FC = () => {
                           <span className="font-bold text-white">{pct}%</span>
                         </div>
                         <div className="w-full bg-[#181a1f] h-2 rounded-full overflow-hidden">
-                          <div className="bg-[#ff69b4] h-full transition-all" style={{ width: `${pct}%` }} />
+                          <div className="bg-[#fcfdff] h-full transition-all" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
 
@@ -1133,7 +1133,7 @@ export const IpPoolsApp: React.FC = () => {
           <div className="border border-[#23252a] rounded-xl bg-[#121316] overflow-hidden">
             <div className="px-4 py-3 border-b border-[#23252a] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[#ff69b4]" />
+                <Activity className="w-4 h-4 text-[#fcfdff]" />
                 <span className="text-xs font-semibold text-white">Outbound IP Delivery Performance &amp; Weight Accuracy</span>
               </div>
               <span className="text-[11px] text-[#8a8f98]">Configured Weight Share vs Actual Delivery Messages</span>
@@ -1184,12 +1184,12 @@ export const IpPoolsApp: React.FC = () => {
                       </div>
                       <div className="h-2 w-full bg-[#181a20] rounded-full overflow-hidden flex">
                         <div
-                          className="h-full bg-[#5e6ad2]"
+                          className="h-full bg-white text-black"
                           style={{ width: `${Math.min(configuredShare, 100)}%` }}
                           title={`Configured Share: ${configuredShare.toFixed(1)}%`}
                         />
                         <div
-                          className="h-full bg-[#ff69b4]"
+                          className="h-full bg-[#fcfdff]"
                           style={{ width: `${Math.min(metric.selection_share_pct || 0, 100)}%` }}
                           title={`Actual Share: ${(metric.selection_share_pct || 0).toFixed(1)}%`}
                         />
@@ -1326,7 +1326,7 @@ export const IpPoolsApp: React.FC = () => {
                   placeholder="e.g. Transactional High-Priority"
                   value={poolName}
                   onChange={(e) => setPoolName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                 />
               </div>
 
@@ -1335,7 +1335,7 @@ export const IpPoolsApp: React.FC = () => {
                 <select
                   value={poolType}
                   onChange={(e) => setPoolType(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                 >
                   <option value="transactional">Transactional (Password resets, receipts, 2FA)</option>
                   <option value="marketing">Marketing (Newsletters, promos, cold outreach)</option>
@@ -1351,7 +1351,7 @@ export const IpPoolsApp: React.FC = () => {
                   step="10000"
                   value={poolTarget}
                   onChange={(e) => setPoolTarget(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                 />
               </div>
 
@@ -1366,7 +1366,7 @@ export const IpPoolsApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-xs cursor-pointer"
+                  className="px-4 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-xs cursor-pointer"
                 >
                   {isSubmitting ? "Saving..." : editingPool ? "Save Changes" : "Create Pool"}
                 </button>
@@ -1406,7 +1406,7 @@ export const IpPoolsApp: React.FC = () => {
                   disabled={!!editingIp}
                   value={ipAddress}
                   onChange={(e) => setIpAddress(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-[#ff69b4] disabled:opacity-50"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-white/40 disabled:opacity-50"
                 />
               </div>
 
@@ -1415,7 +1415,7 @@ export const IpPoolsApp: React.FC = () => {
                 <select
                   value={ipPoolId}
                   onChange={(e) => setIpPoolId(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                 >
                   {pools.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -1432,7 +1432,7 @@ export const IpPoolsApp: React.FC = () => {
                   placeholder="e.g. mail-1.marketing.domain.com"
                   value={ipPtr}
                   onChange={(e) => setIpPtr(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-white/40"
                 />
               </div>
 
@@ -1445,7 +1445,7 @@ export const IpPoolsApp: React.FC = () => {
                     max="100"
                     value={ipWeight}
                     onChange={(e) => setIpWeight(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                   />
                 </div>
                 <div>
@@ -1453,7 +1453,7 @@ export const IpPoolsApp: React.FC = () => {
                   <select
                     value={ipStatus}
                     onChange={(e) => setIpStatus(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                   >
                     <option value="active">Active</option>
                     <option value="paused">Paused</option>
@@ -1473,7 +1473,7 @@ export const IpPoolsApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-xs cursor-pointer"
+                  className="px-4 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-xs cursor-pointer"
                 >
                   {isSubmitting ? "Saving..." : editingIp ? "Save Changes" : "Register IP"}
                 </button>
@@ -1497,7 +1497,7 @@ export const IpPoolsApp: React.FC = () => {
               </button>
               <span className="text-[#62666d]">/</span>
               <span className="font-semibold text-sm text-[#f7f8f8] flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-[#ff69b4]" />
+                <Flame className="w-4 h-4 text-[#fcfdff]" />
                 Start Automated Warmup Schedule
               </span>
             </div>
@@ -1516,7 +1516,7 @@ export const IpPoolsApp: React.FC = () => {
                     }}
                     className={`py-2 rounded-lg border font-medium cursor-pointer ${
                       warmupTargetType === "pool"
-                        ? "bg-[#ff69b4]/20 border-[#ff69b4] text-[#ff69b4]"
+                        ? "bg-white/[0.12] border-white/40 text-[#fcfdff]"
                         : "bg-[#0e0f12] border-[#2b2d33] text-[#8a8f98]"
                     }`}
                   >
@@ -1530,7 +1530,7 @@ export const IpPoolsApp: React.FC = () => {
                     }}
                     className={`py-2 rounded-lg border font-medium cursor-pointer ${
                       warmupTargetType === "ip"
-                        ? "bg-[#ff69b4]/20 border-[#ff69b4] text-[#ff69b4]"
+                        ? "bg-white/[0.12] border-white/40 text-[#fcfdff]"
                         : "bg-[#0e0f12] border-[#2b2d33] text-[#8a8f98]"
                     }`}
                   >
@@ -1547,7 +1547,7 @@ export const IpPoolsApp: React.FC = () => {
                   <select
                     value={warmupTargetId}
                     onChange={(e) => setWarmupTargetId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                   >
                     {pools.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1559,7 +1559,7 @@ export const IpPoolsApp: React.FC = () => {
                   <select
                     value={warmupTargetId}
                     onChange={(e) => setWarmupTargetId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-white/40"
                   >
                     {ips.map((ip) => (
                       <option key={ip.ip} value={ip.ip}>
@@ -1575,7 +1575,7 @@ export const IpPoolsApp: React.FC = () => {
                 <select
                   value={warmupPlanId}
                   onChange={(e) => setWarmupPlanId(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                 >
                   {plans.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -1594,7 +1594,7 @@ export const IpPoolsApp: React.FC = () => {
                     max={45}
                     value={warmupStartDay}
                     onChange={(e) => setWarmupStartDay(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                   />
                   <span className="text-[10px] text-[#62666d]">Defaults to Day 1</span>
                 </div>
@@ -1604,7 +1604,7 @@ export const IpPoolsApp: React.FC = () => {
                   <select
                     value={warmupOverflowAction}
                     onChange={(e) => setWarmupOverflowAction(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                   >
                     <option value="route_overflow_pool">Route to Default Pool</option>
                     <option value="hard_reject">Reject Over-Quota (429)</option>
@@ -1623,7 +1623,7 @@ export const IpPoolsApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-xs cursor-pointer"
+                  className="px-4 py-1.5 bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold rounded text-xs cursor-pointer"
                 >
                   {isSubmitting ? "Initiating..." : "Start Warmup Schedule"}
                 </button>

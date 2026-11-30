@@ -20,6 +20,8 @@ import {
   Filter,
   Check,
   ExternalLink,
+  Upload,
+  Download,
 } from "lucide-react";
 import {
   fetchSuppressions,
@@ -29,6 +31,8 @@ import {
   checkSuppression,
   fetchBounces,
   recordBounce,
+  importSuppressionsCSV,
+  getSuppressionsCSVExportUrl,
 } from "../../lib/api";
 import { SuppressionEntry, BounceRecord, SuppressionStats } from "../../types/os";
 
@@ -75,6 +79,27 @@ export const SuppressionApp: React.FC = () => {
   const [simEgressIP, setSimEgressIP] = useState("0.0.0.0");
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulateSuccess, setSimulateSuccess] = useState<string | null>(null);
+
+  const supCsvInputRef = React.useRef<HTMLInputElement>(null);
+  const [isImportingCSV, setIsImportingCSV] = useState(false);
+  const [csvImportMsg, setCsvImportMsg] = useState<string | null>(null);
+
+  const handleSupCSVUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setIsImportingCSV(true);
+      const res = await importSuppressionsCSV(file);
+      setCsvImportMsg(`Imported ${res.imported} suppressed email(s), skipped ${res.skipped}`);
+      setTimeout(() => setCsvImportMsg(null), 4000);
+      await loadData();
+    } catch (err: any) {
+      alert(err.message || "Failed to import suppressions CSV");
+    } finally {
+      setIsImportingCSV(false);
+      if (supCsvInputRef.current) supCsvInputRef.current.value = "";
+    }
+  };
 
   const loadData = useCallback(async () => {
     try {
@@ -269,6 +294,37 @@ export const SuppressionApp: React.FC = () => {
 
         {/* Action Controls */}
         <div className="flex items-center gap-2">
+          {csvImportMsg && (
+            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+              {csvImportMsg}
+            </span>
+          )}
+          <input
+            ref={supCsvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleSupCSVUpload}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => supCsvInputRef.current?.click()}
+            disabled={isImportingCSV}
+            title="Batch Import Suppressions from CSV (columns: email, reason, source_code)"
+            className="px-3 py-1.5 rounded-lg bg-[#181a1f] hover:bg-[#23252a] text-[#d0d3d8] text-xs font-medium border border-[#2b2d33] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            {isImportingCSV ? "Importing..." : "Import CSV"}
+          </button>
+          <a
+            href={getSuppressionsCSVExportUrl()}
+            download
+            title="Export suppression list to CSV"
+            className="px-3 py-1.5 rounded-lg bg-[#181a1f] hover:bg-[#23252a] text-[#d0d3d8] text-xs font-medium border border-[#2b2d33] flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </a>
           <button
             onClick={() => setIsSimulateModalOpen(true)}
             className="px-3 py-1.5 rounded-lg bg-[#181a1f] hover:bg-[#23252a] text-[#d0d3d8] text-xs font-medium border border-[#2b2d33] flex items-center gap-1.5 transition-colors cursor-pointer"

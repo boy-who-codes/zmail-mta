@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useWindowManager, WallpaperId } from "../../context/WindowManagerContext";
+import { getRoundcubeUrl } from "../../lib/roundcube";
 import { APPS, APP_CATEGORIES } from "../../data/mockData";
 import { TopMenuBar } from "./TopMenuBar";
 import { Dock } from "./Dock";
@@ -158,6 +159,10 @@ export const Desktop: React.FC = () => {
   const [desktopViewMode, setDesktopViewMode] = useState<"sections" | "compact">("sections");
 
   const openApp = (appId: any) => {
+    if (appId === "webmail") {
+      window.open(getRoundcubeUrl(), "_blank");
+      return;
+    }
     rawOpenApp(appId);
     if (!hasSeenAppTour(appId)) {
       setTimeout(() => {
@@ -197,7 +202,7 @@ export const Desktop: React.FC = () => {
         <TopMenuBar />
 
         {/* Desktop Workspace (Window Container & Desktop Icons) */}
-        <div className="relative flex-1 w-full h-full overflow-hidden flex flex-col">
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden flex flex-col">
           {/* Top Category Filter & View Mode Bar */}
           <div className="z-10 px-4 py-2 flex items-center justify-between gap-3 flex-wrap pointer-events-auto bg-black/25 backdrop-blur-sm border-b border-white/5">
             {/* Category Selector Pills */}
@@ -206,8 +211,8 @@ export const Desktop: React.FC = () => {
                 onClick={() => setSelectedCategory("all")}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   selectedCategory === "all"
-                    ? "bg-[#ff69b4] text-black shadow-md shadow-[#ff69b4]/25 scale-102"
-                    : "bg-[#14151a]/80 hover:bg-[#1f2028] text-slate-300 border border-[#23252e]"
+                    ? "bg-[#fcfdff] text-black shadow-md shadow-white/10 scale-102"
+                    : "bg-[#101014] hover:bg-[#181820] text-slate-300 border border-white/[0.08]"
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -262,7 +267,7 @@ export const Desktop: React.FC = () => {
                 }`}
                 title="Categorized groups with labels on top"
               >
-                <FolderTree className="w-3 h-3 text-[#ff69b4]" />
+                <FolderTree className="w-3 h-3 text-white/70" />
                 <span className="hidden sm:inline">Categorized</span>
               </button>
               <button
@@ -281,7 +286,7 @@ export const Desktop: React.FC = () => {
           </div>
 
           {/* Desktop Canvas View */}
-          <div className="relative flex-1 w-full h-full overflow-y-auto p-4 sm:p-6 pb-28">
+          <div className="relative flex-1 min-h-0 w-full overflow-y-auto p-4 sm:p-6 pb-32 sm:pb-36">
             {desktopViewMode === "sections" ? (
               /* CATEGORIZED SECTIONS VIEW (WITH PROMINENT TOP LABELS) */
               <div className="space-y-6 max-w-7xl mx-auto pointer-events-auto">
@@ -338,7 +343,7 @@ export const Desktop: React.FC = () => {
                             <button
                               key={app.id}
                               onClick={() => openApp(app.id)}
-                              className="group p-3 rounded-xl bg-[#13151c]/90 hover:bg-[#1a1c26] border border-[#232736] hover:border-[#ff69b4]/50 flex flex-col items-center text-center gap-2 transition-all duration-150 cursor-pointer shadow-sm hover:shadow-lg active:scale-95"
+                              className="group p-3 rounded-xl bg-[#0e0e12] hover:bg-[#15151c] border border-white/[0.08] hover:border-white/30 flex flex-col items-center text-center gap-2 transition-all duration-150 cursor-pointer shadow-sm hover:shadow-lg active:scale-95"
                             >
                               <div className="relative">
                                 <div
@@ -362,7 +367,7 @@ export const Desktop: React.FC = () => {
                               </div>
 
                               <div className="w-full">
-                                <div className="text-xs font-bold text-white group-hover:text-[#ff69b4] transition-colors truncate">
+                                <div className="text-xs font-semibold text-white group-hover:text-white transition-colors truncate">
                                   {app.shortTitle}
                                 </div>
                                 <div className="text-[10px] text-slate-400 truncate line-clamp-1 mt-0.5">
@@ -392,8 +397,8 @@ export const Desktop: React.FC = () => {
                       onClick={() => openApp(app.id)}
                       className="w-20 p-2 rounded-xl flex flex-col items-center gap-1 text-center group hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
                     >
-                      <div className="relative w-11 h-11 rounded-xl bg-[#0f1011] border border-[#23252a] group-hover:border-[#ff69b4]/50 shadow-md flex items-center justify-center transition-transform group-hover:scale-105 flex-shrink-0">
-                        <Icon className="w-5 h-5 text-[#d0d6e0] group-hover:text-[#ff69b4] transition-colors" />
+                      <div className="relative w-11 h-11 rounded-xl bg-[#0f1011] border border-[#23252a] group-hover:border-white/30 shadow-md flex items-center justify-center transition-transform group-hover:scale-105 flex-shrink-0">
+                        <Icon className="w-5 h-5 text-[#d0d6e0] group-hover:text-white transition-colors" />
                         {isRunning && (
                           <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#27a644] ring-2 ring-black" />
                         )}

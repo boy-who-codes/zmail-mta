@@ -580,3 +580,224 @@ func (s *Server) handleCloudflareSync(w http.ResponseWriter, r *http.Request) {
 		"message":         fmt.Sprintf("Synchronized to Cloudflare (%d created, %d updated)", createdCount, updatedCount),
 	})
 }
+
+// handleCloudflareDomainConnect generates Domain Connect 1-click parameters and apply URL
+func (s *Server) handleCloudflareDomainConnect(w http.ResponseWriter, r *http.Request) {
+	domainParam := strings.TrimSpace(r.URL.Query().Get("domain"))
+	cleanDomain := strings.ToLower(domainParam)
+	cleanDomain = strings.TrimPrefix(cleanDomain, "http://")
+	cleanDomain = strings.TrimPrefix(cleanDomain, "https://")
+	cleanDomain = strings.Split(cleanDomain, "/")[0]
+
+	if cleanDomain == "" {
+		http.Error(w, `{"error": "domain query parameter is required"}`, http.StatusBadRequest)
+		return
+	}
+
+	dom, ok := s.store.GetDomain(cleanDomain)
+	if !ok || dom == nil {
+		var err error
+		dom, err = s.store.AddDomainWithDNS(cleanDomain, "k202611", "")
+		if err != nil {
+			http.Error(w, `{"error": "failed to initialize domain"}`, http.StatusInternalServerError)
+			return
+		}
+	}
+
+	selector := dom.DKIMSelector
+	if selector == "" {
+		selector = "k202611"
+	}
+	if dom.DKIMPublicKey == "" {
+		kp, err := dkim.GenerateRSAKeyPair(selector, cleanDomain)
+		if err == nil && kp != nil {
+			s.store.UpdateDomainDKIM(cleanDomain, selector, kp.PublicKeyTXT, kp.PrivateKeyPEM)
+			dom.DKIMPublicKey = kp.PublicKeyTXT
+		}
+	}
+
+	primaryIP := s.store.GetPrimarySendingIP()
+	if primaryIP == "" {
+		primaryIP = "127.0.0.1"
+	}
+
+	dkimContent := dom.DKIMPublicKey
+	if !strings.HasPrefix(dkimContent, "v=DKIM1") {
+		dkimContent = fmt.Sprintf("v=DKIM1; k=rsa; p=%s", dkimContent)
+	}
+
+	spfContent := dom.SPFRecord
+	if spfContent == "" {
+		spfContent = fmt.Sprintf("v=spf1 ip4:%s ~all", primaryIP)
+	}
+
+	dmarcContent := dom.DMARCRecord
+	if dmarcContent == "" {
+		dmarcContent = fmt.Sprintf("v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@%s; aspf=r;", cleanDomain)
+	}
+
+	// Build official Cloudflare Domain Connect Apply URL
+	applyURL := fmt.Sprintf(
+		"https://dash.cloudflare.com/domainconnect/v2/domainTemplates/providers/hawkmta.com/services/email-auth/apply?domain=%s&dkim1=%s&returnpath=mail",
+		cleanDomain,
+		selector,
+	)
+
+	records := []map[string]interface{}{
+		{
+			"type":        "TXT",
+			"name":        "@",
+			"content":     spfContent,
+			"ttl":         3600,
+			"description": "SPF & Egress Authorization",
+		},
+		{
+			"type":        "TXT",
+			"name":        fmt.Sprintf("%s._domainkey", selector),
+			"content":     dkimContent,
+			"ttl":         3600,
+			"description": "DKIM 2048-bit Cryptographic Signing Key",
+		},
+		{
+			"type":        "TXT",
+			"name":        "_dmarc",
+			"content":     dmarcContent,
+			"ttl":         3600,
+			"description": "DMARC Alignment & Enforcement Policy",
+		},
+		{
+			"type":        "A",
+			"name":        "mail",
+			"content":     primaryIP,
+			"ttl":         3600,
+			"description": "MTA Host & Dovecot MX Target",
+		},
+		{
+			"type":        "MX",
+			"name":        "@",
+			"content":     fmt.Sprintf("mail.%s", cleanDomain),
+			"priority":    10,
+			"ttl":         3600,
+			"description": "Primary Mail Exchanger",
+		},
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"success":        true,
+		"domain":         cleanDomain,
+		"provider_id":    "hawkmta.com",
+		"service_id":     "email-auth",
+		"apply_url":      applyURL,
+		"selector":       selector,
+		"primary_ip":     primaryIP,
+		"records":        records,
+		"manual_zone_cf": fmt.Sprintf("https://dash.cloudflare.com/?to=/:account/%s/dns/records", cleanDomain),
+	})
+}
+
+// handleDomainBindExport generates an RFC 1035 BIND zone file formatted snippet for 1-click Cloudflare DNS import
+func (s *Server) handleDomainBindExport(w http.ResponseWriter, r *http.Request) {
+	domainParam := strings.TrimSpace(r.URL.Query().Get("domain"))
+	cleanDomain := strings.ToLower(domainParam)
+	cleanDomain = strings.TrimPrefix(cleanDomain, "http://")
+	cleanDomain = strings.TrimPrefix(cleanDomain, "https://")
+	cleanDomain = strings.Split(cleanDomain, "/")[0]
+
+	if cleanDomain == "" {
+		http.Error(w, `{"error": "domain query parameter is required"}`, http.StatusBadRequest)
+		return
+	}
+
+	dom, ok := s.store.GetDomain(cleanDomain)
+	if !ok || dom == nil {
+		var err error
+		dom, err = s.store.AddDomainWithDNS(cleanDomain, "k202611", "")
+		if err != nil {
+			http.Error(w, `{"error": "failed to initialize domain"}`, http.StatusInternalServerError)
+			return
+		}
+	}
+
+	selector := dom.DKIMSelector
+	if selector == "" {
+		selector = "k202611"
+	}
+	if dom.DKIMPublicKey == "" {
+		kp, err := dkim.GenerateRSAKeyPair(selector, cleanDomain)
+		if err == nil && kp != nil {
+			s.store.UpdateDomainDKIM(cleanDomain, selector, kp.PublicKeyTXT, kp.PrivateKeyPEM)
+			dom.DKIMPublicKey = kp.PublicKeyTXT
+		}
+	}
+
+	primaryIP := s.store.GetPrimarySendingIP()
+	if primaryIP == "" {
+		primaryIP = "127.0.0.1"
+	}
+
+	dkimContent := dom.DKIMPublicKey
+	if !strings.HasPrefix(dkimContent, "v=DKIM1") {
+		dkimContent = fmt.Sprintf("v=DKIM1; k=rsa; p=%s", dkimContent)
+	}
+
+	spfContent := dom.SPFRecord
+	if spfContent == "" {
+		spfContent = fmt.Sprintf("v=spf1 ip4:%s ~all", primaryIP)
+	}
+
+	dmarcContent := dom.DMARCRecord
+	if dmarcContent == "" {
+		dmarcContent = fmt.Sprintf("v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@%s; aspf=r;", cleanDomain)
+	}
+
+	// Construct RFC 1035 Standard BIND Zone Format
+	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf("; ====================================================================\n"))
+	sb.WriteString(fmt.Sprintf("; HawkMTA Authoritative DNS Zone Records for %s\n", cleanDomain))
+	sb.WriteString(fmt.Sprintf("; Generated: %s\n", time.Now().UTC().Format(time.RFC3339)))
+	sb.WriteString(fmt.Sprintf("; Ready for direct 1-click import into Cloudflare DNS (BIND format)\n"))
+	sb.WriteString(fmt.Sprintf("; ====================================================================\n\n"))
+	sb.WriteString(fmt.Sprintf("$ORIGIN %s.\n", cleanDomain))
+	sb.WriteString(fmt.Sprintf("$TTL 3600\n\n"))
+
+	sb.WriteString("; --- SPF & Outbound Egress Authorization ---\n")
+	sb.WriteString(fmt.Sprintf("@                   IN  TXT   \"%s\"\n\n", spfContent))
+
+	sb.WriteString("; --- DKIM 2048-bit Cryptographic Signature Key (RFC 6376) ---\n")
+	// If DKIM is long, format in parentheses for BIND syntax
+	if len(dkimContent) > 200 {
+		sb.WriteString(fmt.Sprintf("%s._domainkey    IN  TXT   ( \"%s\" )\n\n", selector, dkimContent))
+	} else {
+		sb.WriteString(fmt.Sprintf("%s._domainkey    IN  TXT   \"%s\"\n\n", selector, dkimContent))
+	}
+
+	sb.WriteString("; --- DMARC Enforcement & Reporting Policy (RFC 7489) ---\n")
+	sb.WriteString(fmt.Sprintf("_dmarc              IN  TXT   \"%s\"\n\n", dmarcContent))
+
+	sb.WriteString("; --- MTA Host & SMTP Mail Exchange Target ---\n")
+	sb.WriteString(fmt.Sprintf("mail                IN  A     %s\n", primaryIP))
+	sb.WriteString(fmt.Sprintf("@                   IN  MX    10 mail.%s.\n\n", cleanDomain))
+
+	sb.WriteString("; --- Inbound MX & Bounce Alignment ---\n")
+	sb.WriteString(fmt.Sprintf("bounce              IN  CNAME mail.%s.\n", cleanDomain))
+
+	zoneText := sb.String()
+
+	// Check if user requested raw download vs JSON payload
+	if r.URL.Query().Get("format") == "download" {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s.zone.txt\"", cleanDomain))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(zoneText))
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"success":   true,
+		"domain":    cleanDomain,
+		"bind_zone": zoneText,
+		"filename":  fmt.Sprintf("%s.zone.txt", cleanDomain),
+	})
+}

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useWindowManager } from "../../context/WindowManagerContext";
+import { fetchDocs } from "../../lib/api";
 import {
   BookOpen,
   Send,
@@ -59,7 +60,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     category: "Core",
     badge: "Start Here",
     overview:
-      "ZMAIL is an enterprise-grade self-hosted email delivery platform. It combines a Rust-based KumoMTA core engine with automated DNS, mailbox pool rotation, P2P warmup, and multi-step drip cadence studios.",
+      "HawkMTA is an enterprise-grade self-hosted email delivery platform. It combines a Rust-based KumoMTA core engine with automated DNS, mailbox pool rotation, P2P warmup, and multi-step drip cadence studios.",
     howToUse: [
       "1. Navigate to 'DNS & Domains' and click 'Sync with Cloudflare' to auto-provision SPF, DKIM (2048-bit), DMARC, and MX records in 3 seconds.",
       "2. Create Mailboxes in 'Mailbox Pools' with daily sending caps (e.g., 50 emails/day per sender).",
@@ -73,11 +74,11 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Rotate through a Mailbox Pool rather than blasting from a single inbox.",
     ],
     uiMockup: {
-      header: "ZMAIL Operational Flywheel",
+      header: "HawkMTA Operational Flywheel",
       sub: "Fully autonomous loop: DNS Auth → Verification → Warmup → Cadence → Auto-Stop",
       stats: [
         { label: "Infrastructure State", value: "Online (Healthy)", color: "text-[#27a644]" },
-        { label: "Inbox Placement Rate", value: "99.8%", color: "text-[#ff69b4]" },
+        { label: "Inbox Placement Rate", value: "99.8%", color: "text-[#fcfdff]" },
         { label: "Auto-Stop Efficiency", value: "100%", color: "text-[#3b9eff]" },
       ],
       previewType: "flow",
@@ -102,7 +103,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     ],
     proTips: [
       "Each recipient gets their own deterministic spun variation so follow-up steps maintain identical tone.",
-      "ZMAIL automatically attaches RFC-8058 'List-Unsubscribe=One-Click' headers to eliminate spam complaints.",
+      "HawkMTA automatically attaches RFC-8058 'List-Unsubscribe=One-Click' headers to eliminate spam complaints.",
       "Toggle preview between Desktop and Mobile views to verify responsive layout before broadcast.",
     ],
     uiMockup: {
@@ -142,7 +143,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       sub: "Step 1 (Day 0) ──[⏱️ 3d Delay]──> Step 2 (Threaded) ──[⏱️ 4d Delay]──> Step 3 (Breakup)",
       stats: [
         { label: "Enrolled Leads", value: "1,250", color: "text-white" },
-        { label: "Auto-Stopped on Reply", value: "318 (25.4%)", color: "text-[#ff69b4]" },
+        { label: "Auto-Stopped on Reply", value: "318 (25.4%)", color: "text-[#fcfdff]" },
         { label: "RFC-822 Threading", value: "Active", color: "text-[#27a644]" },
       ],
       previewType: "cadence",
@@ -202,10 +203,10 @@ const GUIDE_SECTIONS: GuideSection[] = [
     ],
     uiMockup: {
       header: "Warmup Peer Dialogue Stream",
-      sub: "Active P2P Threads: alex@growth.zmail.local ⇄ sarah@growth.zmail.local",
+      sub: "Active P2P Threads: alex@growth.hawkmta.local ⇄ sarah@growth.hawkmta.local",
       stats: [
         { label: "Inbox Placement", value: "99.8%", color: "text-[#27a644]" },
-        { label: "Spam Rescues", value: "100%", color: "text-[#ff69b4]" },
+        { label: "Spam Rescues", value: "100%", color: "text-[#fcfdff]" },
         { label: "Peer Conversations", value: "24 Active", color: "text-[#3b9eff]" },
       ],
       previewType: "warmup",
@@ -251,7 +252,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: Globe,
     category: "Deliverability",
     overview:
-      "Achieve 10/10 mail-tester deliverability. ZMAIL automatically generates 2048-bit RSA DKIM keys, SPF includes, DMARC quarantine/reject policies, and reverse DNS (PTR) alignment. Plus, monitor your egress IPs and domains in real time against Spamhaus, Barracuda, and SpamCop DNSBL blacklists.",
+      "Achieve 10/10 mail-tester deliverability. HawkMTA automatically generates 2048-bit RSA DKIM keys, SPF includes, DMARC quarantine/reject policies, and reverse DNS (PTR) alignment. Plus, monitor your egress IPs and domains in real time against Spamhaus, Barracuda, and SpamCop DNSBL blacklists.",
     howToUse: [
       "Open 'DNS & Domains' and click 'Add Domain' to register your sending domain.",
       "Click 'Generate DKIM Key' to produce high-security 2048-bit keys.",
@@ -262,11 +263,11 @@ const GUIDE_SECTIONS: GuideSection[] = [
     proTips: [
       "The RBL Watchdog queries authoritative root zones with < 25ms latency; maintain a 100% clean score for inbox placement.",
       "Never send cold emails from an unverified domain; ensure all 4 shields (SPF, DKIM, DMARC, PTR) show green.",
-      "ZMAIL signs outgoing emails via KumoMTA Lua hooks with the exact matching DKIM private key.",
+      "HawkMTA signs outgoing emails via KumoMTA Lua hooks with the exact matching DKIM private key.",
     ],
     uiMockup: {
       header: "Cryptographic Domain Authentication & RBL Shield",
-      sub: "Domain: growth.zmail.local • Reputation Score: 100% Clean",
+      sub: "Domain: growth.hawkmta.local • Reputation Score: 100% Clean",
       stats: [
         { label: "SPF & DKIM", value: "2048-bit PASS", color: "text-[#27a644]" },
         { label: "DMARC Policy", value: "p=quarantine (ALIGN)", color: "text-[#27a644]" },
@@ -289,7 +290,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "In Tab 1 ('Mailbox Accounts'), create or import your sender mailboxes.",
       "In Tab 2 ('Pools & Rotation'), bundle mailboxes into pools (e.g. 'Enterprise Outbound Pool').",
       "Configure daily caps (e.g., 40 emails/day per mailbox) and rotation strategy ('Round-Robin' or 'Least-Used').",
-      "Assign campaigns to the pool: ZMAIL automatically routes outgoing messages through available mailboxes.",
+      "Assign campaigns to the pool: HawkMTA automatically routes outgoing messages through available mailboxes.",
     ],
     proTips: [
       "New mailboxes should start with a 15-20 email/day cap and increase by 2-3 daily until reaching 50/day.",
@@ -314,7 +315,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: Layers,
     category: "Infra",
     overview:
-      "Direct your high-reputation transactional emails through clean IPs, and warm new egress IPs with controlled traffic shaping. ZMAIL automatically compiles your shaping rules into KumoMTA's `shaping.toml` configuration.",
+      "Direct your high-reputation transactional emails through clean IPs, and warm new egress IPs with controlled traffic shaping. HawkMTA automatically compiles your shaping rules into KumoMTA's `shaping.toml` configuration.",
     howToUse: [
       "Open 'IP Pools & Shaping' app.",
       "Create IP pools (e.g., 'warm-pool-1', 'trans-pool').",
@@ -331,7 +332,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       stats: [
         { label: "Egress IPs", value: "3 Dedicated", color: "text-white" },
         { label: "Gmail Throttle", value: "150 msg/hr (Safe)", color: "text-[#27a644]" },
-        { label: "Kumo Hot Reload", value: "Zero Downtime", color: "text-[#ff69b4]" },
+        { label: "Kumo Hot Reload", value: "Zero Downtime", color: "text-[#fcfdff]" },
       ],
       previewType: "ippools",
     },
@@ -362,7 +363,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       stats: [
         { label: "Emails Delivered", value: "47,960", color: "text-[#27a644]" },
         { label: "Spam Complaints", value: "0.00% (PASS)", color: "text-[#27a644]" },
-        { label: "White-Label Export", value: "PDF & CSV Ready", color: "text-[#ff69b4]" },
+        { label: "White-Label Export", value: "PDF & CSV Ready", color: "text-[#fcfdff]" },
       ],
       previewType: "analytics",
     },
@@ -386,7 +387,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Terminal runs directly inside the isolated web console and communicates with the backend REST and CLI interfaces.",
     ],
     uiMockup: {
-      header: "ZMAIL Developer Terminal",
+      header: "HawkMTA Developer Terminal",
       sub: "Session: admin@mailops.local • Connected to KumoMTA & Go Core",
       stats: [
         { label: "MTA Socket", value: "kumomta:2525 (OK)", color: "text-[#27a644]" },
@@ -403,6 +404,11 @@ export const DocsApp: React.FC = () => {
   const [selectedSectionId, setSelectedSectionId] = useState<string>("quickstart");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [copiedId, setCopiedId] = useState<string>("");
+  const [liveDocs, setLiveDocs] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchDocs().then((docs) => setLiveDocs(docs || [])).catch(() => {});
+  }, []);
 
   const selectedSection =
     GUIDE_SECTIONS.find((s) => s.id === selectedSectionId) || GUIDE_SECTIONS[0];
@@ -429,11 +435,11 @@ export const DocsApp: React.FC = () => {
         {/* Header */}
         <div className="p-4 border-b border-[#1e222c] space-y-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#ff69b4]/10 border border-[#ff69b4]/30 flex items-center justify-center text-[#ff69b4]">
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-bold text-sm text-[#f7f8f8]">ZMAIL Documentation</h2>
+              <h2 className="font-bold text-sm text-[#f7f8f8]">HawkMTA Documentation</h2>
               <p className="text-[10px] text-[#8a8f98] font-mono">Platform Guide & Architecture</p>
             </div>
           </div>
@@ -445,7 +451,7 @@ export const DocsApp: React.FC = () => {
               placeholder="Search guides, apps, features..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#141720] border border-[#242938] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-[#ff69b4]"
+              className="w-full bg-[#141720] border border-[#242938] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/40"
             />
           </div>
         </div>
@@ -462,14 +468,14 @@ export const DocsApp: React.FC = () => {
                 onClick={() => setSelectedSectionId(section.id)}
                 className={`w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer ${
                   isSelected
-                    ? "bg-[#181c28] border border-[#ff69b4]/40 text-[#f7f8f8] shadow-md shadow-[#ff69b4]/10"
+                    ? "bg-[#181c28] border border-white/[0.25] text-[#f7f8f8] shadow-md shadow-black/50"
                     : "hover:bg-[#12141c] border border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                     isSelected
-                      ? "bg-[#ff69b4]/20 text-[#ff69b4]"
+                      ? "bg-white/[0.12] text-[#fcfdff]"
                       : "bg-[#161822] text-[#8a8f98]"
                   }`}
                 >
@@ -481,7 +487,7 @@ export const DocsApp: React.FC = () => {
                       {section.title.split("(")[0]}
                     </span>
                     {section.badge && (
-                      <span className="text-[8px] font-mono px-1.5 py-0.2 rounded bg-[#ff69b4]/15 text-[#ff69b4] border border-[#ff69b4]/30 shrink-0 font-bold">
+                      <span className="text-[8px] font-mono px-1.5 py-0.2 rounded bg-white/[0.1] text-[#fcfdff] border border-white/[0.2] shrink-0 font-bold">
                         {section.badge}
                       </span>
                     )}
@@ -497,7 +503,7 @@ export const DocsApp: React.FC = () => {
 
         {/* Footer */}
         <div className="p-3 border-t border-[#1e222c] bg-[#090a0d] flex items-center justify-between text-[10px] text-[#62666d]">
-          <span>ZMAIL 2.0 Docs Engine</span>
+          <span>HawkMTA Docs Engine</span>
           <span className="font-mono text-[#27a644]">v2.4.0 Live</span>
         </div>
       </div>
@@ -507,7 +513,7 @@ export const DocsApp: React.FC = () => {
         {/* Top Header Strip */}
         <div className="px-8 py-5 border-b border-[#1e222c] bg-[#0d0f15] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ff69b4]/10 border border-[#ff69b4]/30 flex items-center justify-center text-[#ff69b4]">
+            <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               {React.createElement(selectedSection.icon, { className: "w-5 h-5" })}
             </div>
             <div>
@@ -524,7 +530,7 @@ export const DocsApp: React.FC = () => {
           {selectedSection.appId && (
             <button
               onClick={() => openApp(selectedSection.appId as any)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a4] text-[#0a0a0c] font-bold text-xs shadow-md shadow-[#ff69b4]/20 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#fcfdff] hover:bg-white text-[#0a0a0c] font-bold text-xs shadow-md shadow-black/70 transition-all cursor-pointer"
             >
               <span>Launch App Now</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -572,7 +578,7 @@ export const DocsApp: React.FC = () => {
 
           {/* Section 1: Overview & Moat */}
           <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-2">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-[#ff69b4]">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff]">
               Overview & Commercial Advantage
             </h3>
             <p className="text-xs text-zinc-300 leading-relaxed">
@@ -589,7 +595,7 @@ export const DocsApp: React.FC = () => {
             <ul className="space-y-2.5 pt-1">
               {selectedSection.howToUse.map((step, idx) => (
                 <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300 leading-relaxed">
-                  <span className="w-5 h-5 rounded-full bg-[#161a25] border border-[#262f44] text-[#ff69b4] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#161a25] border border-[#262f44] text-[#fcfdff] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
                   <span>{step.replace(/^\d+\.\s*/, "")}</span>

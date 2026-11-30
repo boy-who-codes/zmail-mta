@@ -51,14 +51,14 @@ export const CommandPalette: React.FC = () => {
         {/* Results List */}
         <div className="max-h-80 overflow-y-auto p-2 space-y-1">
           {isStatusNote && (
-            <div className="p-3 rounded-lg bg-[#ff69b4]/10 border border-[#ff69b4]/40 flex items-center justify-between text-xs text-[#ff69b4]">
+            <div className="p-3 rounded-lg bg-white/[0.08] border border-white/[0.25] flex items-center justify-between text-xs text-[#fcfdff]">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#ff69b4]" />
+                <CheckCircle2 className="w-4 h-4 text-[#fcfdff]" />
                 <span className="font-medium">
                   System Status: All 12 sending servers and delivery queues are healthy.
                 </span>
               </div>
-              <span className="text-[10px] bg-[#ff69b4]/20 px-2 py-0.5 rounded-full font-mono">
+              <span className="text-[10px] bg-white/[0.12] px-2 py-0.5 rounded-full font-mono">
                 Normal
               </span>
             </div>
@@ -119,7 +119,7 @@ export const CommandPalette: React.FC = () => {
 
         {/* Footer */}
         <div className="px-4 py-2 border-t border-[#23252a] bg-[#0f1011] text-[11px] text-[#62666d] flex items-center justify-between">
-          <span>ZMAIL Quick Search</span>
+          <span>HawkMTA Quick Search</span>
           <div className="flex items-center gap-2">
             <span>Press Enter to open:</span>
             <kbd className="px-1 py-0.5 bg-[#18191a] border border-[#2b2d33] rounded">↵</kbd>

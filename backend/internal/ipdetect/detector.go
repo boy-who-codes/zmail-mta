@@ -136,10 +136,8 @@ func (d *Detector) Detect(ctx context.Context, configuredIPs []string, primaryDo
 	if smtpHostname == "" {
 		if primaryDomain != "" {
 			smtpHostname = fmt.Sprintf("mail.%s", primaryDomain)
-		} else if !isHexContainer(hostname) {
-			smtpHostname = hostname
 		} else {
-			smtpHostname = "mail.zekea.me"
+			smtpHostname = hostname
 		}
 	}
 

@@ -57,6 +57,7 @@ type PersistentState struct {
 	MailboxAssignments []models.MailboxAssignment   `json:"mailbox_assignments"`
 	SystemSettings     models.SystemSettings        `json:"system_settings"`
 	Playbooks          []models.AutomationPlaybook  `json:"playbooks"`
+	Workflows          []models.Workflow            `json:"workflows"`
 	SMTPCredentials    []models.SMTPCredential      `json:"smtp_credentials"`
 }
 
@@ -91,6 +92,7 @@ type Store struct {
 	mailboxRotationIndex map[string]int
 	systemSettings       models.SystemSettings
 	playbooks            map[string]models.AutomationPlaybook
+	workflows            map[string]models.Workflow
 	smtpCredentials      map[string]models.SMTPCredential
 	kumoAdmin            *kumomta.AdminClient
 }
@@ -130,6 +132,7 @@ func NewStore(dataFile string) *Store {
 		mailboxAssignments:   make(map[string]models.MailboxAssignment),
 		mailboxRotationIndex: make(map[string]int),
 		playbooks:            make(map[string]models.AutomationPlaybook),
+		workflows:            make(map[string]models.Workflow),
 		smtpCredentials:      make(map[string]models.SMTPCredential),
 		systemSettings: models.SystemSettings{
 			MailboxRotationEnabled:  true,
@@ -140,7 +143,7 @@ func NewStore(dataFile string) *Store {
 			RequireVerifiedDomain:   true,
 			OneClickUnsubscribe:     true,
 			CustomLegalFooter:       "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
-			CompanyAddress:          "ZMAIL Infrastructure Group • 100 Enterprise Way, SF, CA",
+			CompanyAddress:          "HawkMTA Infrastructure Group • San Francisco, CA",
 			BrandingEnabled:         true,
 		},
 	}
@@ -148,12 +151,21 @@ func NewStore(dataFile string) *Store {
 	// Initialize standard enterprise warmup plan presets
 	s.initWarmupPlansLocked()
 	s.initDefaultPlaybooksLocked()
+	s.initDefaultWorkflowsLocked()
 	s.initDefaultCampaignsLocked()
 	s.initDefaultMailboxesLocked()
 	s.initDefaultSMTPCredentialsLocked()
 
-	// Load existing persistent state if file exists
-	if data, err := os.ReadFile(dataFile); err == nil {
+	// Load existing persistent state if file exists, with automatic fallback to .bak if corrupted or empty
+	data, err := os.ReadFile(dataFile)
+	if err != nil || len(data) == 0 {
+		if bakData, bakErr := os.ReadFile(dataFile + ".bak"); bakErr == nil && len(bakData) > 0 {
+			data = bakData
+			err = nil
+			log.Printf("[STORE] Notice: Restored persistent state from safety backup (%s.bak)", dataFile)
+		}
+	}
+	if err == nil && len(data) > 0 {
 		var state PersistentState
 		if err := json.Unmarshal(data, &state); err == nil {
 			for _, d := range state.Domains {
@@ -224,6 +236,12 @@ func NewStore(dataFile string) *Store {
 			}
 			for _, pb := range state.Playbooks {
 				s.playbooks[pb.ID] = pb
+			}
+			for _, wf := range state.Workflows {
+				s.workflows[wf.ID] = wf
+			}
+			if len(s.workflows) == 0 {
+				s.initDefaultWorkflowsLocked()
 			}
 			for _, sc := range state.SMTPCredentials {
 				s.smtpCredentials[sc.ID] = sc
@@ -297,6 +315,7 @@ func (s *Store) saveLocked() {
 		MailboxAssignments: make([]models.MailboxAssignment, 0, len(s.mailboxAssignments)),
 		SystemSettings:     s.systemSettings,
 		Playbooks:          make([]models.AutomationPlaybook, 0, len(s.playbooks)),
+		Workflows:          make([]models.Workflow, 0, len(s.workflows)),
 		SMTPCredentials:    make([]models.SMTPCredential, 0, len(s.smtpCredentials)),
 	}
 	for _, d := range s.domains {
@@ -353,17 +372,44 @@ func (s *Store) saveLocked() {
 	for _, pb := range s.playbooks {
 		state.Playbooks = append(state.Playbooks, pb)
 	}
+	for _, wf := range s.workflows {
+		state.Workflows = append(state.Workflows, wf)
+	}
 	for _, sc := range s.smtpCredentials {
 		state.SMTPCredentials = append(state.SMTPCredentials, sc)
 	}
 
 	dir := filepath.Dir(s.filePath)
 	if dir != "." && dir != "" {
-		os.MkdirAll(dir, 0755)
+		_ = os.MkdirAll(dir, 0755)
 	}
 
 	if data, err := json.MarshalIndent(state, "", "  "); err == nil {
-		os.WriteFile(s.filePath, data, 0644)
+		tmpPath := s.filePath + ".tmp"
+		bakPath := s.filePath + ".bak"
+
+		// 1. Write to temp file with immediate fsync to ensure data reaches disk
+		if f, err := os.OpenFile(tmpPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644); err == nil {
+			if _, err := f.Write(data); err == nil {
+				_ = f.Sync()
+				_ = f.Close()
+
+				// 2. Safely rotate existing file to .bak before replacing
+				if info, err := os.Stat(s.filePath); err == nil && info.Size() > 0 {
+					_ = os.Rename(s.filePath, bakPath)
+				}
+
+				// 3. Atomic rename guarantees zero half-written files
+				if err := os.Rename(tmpPath, s.filePath); err != nil {
+					// Fallback to direct write if cross-device rename fails
+					_ = os.WriteFile(s.filePath, data, 0644)
+					_ = os.Remove(tmpPath)
+				}
+			} else {
+				_ = f.Close()
+				_ = os.Remove(tmpPath)
+			}
+		}
 	}
 }
 
@@ -483,7 +529,7 @@ func (s *Store) isLocalDomainLocked(domainName string) bool {
 	if domainName == "" {
 		return false
 	}
-	if domainName == "zmail.local" || domainName == "mailops.local" {
+	if domainName == "zmail.local" || domainName == "mailops.local" || domainName == "hawkmta.local" {
 		return true
 	}
 	for _, d := range s.domains {
@@ -2152,161 +2198,8 @@ func (s *Store) GetBounces(limit int) []models.BounceRecord {
 // =========================================================================
 
 func (s *Store) initDefaultCampaignsLocked() {
-	if len(s.campaigns) > 0 {
-		return
-	}
-	now := time.Now().UTC()
-	c1 := models.Campaign{
-		ID:             "cmp-premade-cold-b2b",
-		Name:           "[Premade Automation] Multi-Touch B2B Cold Outreach",
-		Subject:        "Quick question regarding {{company}} infrastructure",
-		FromName:       "Outreach Desk",
-		FromEmail:      "outreach@mailops.local",
-		CategoryTag:    "Automation",
-		Priority:       "normal",
-		Audience:       "B2B Outbound Leads",
-		RecipientCount: 0,
-		Status:         "ready",
-		SentCount:      0,
-		OpenRate:       0,
-		ClickRate:      0,
-		CreatedAt:      now,
-		BodyHTML:       "<p>Hi {{first_name}},</p><p>I noticed {{company}} has been scaling your messaging architecture recently. We engineered an automated high-throughput mail delivery platform with native DKIM cryptographic signing and automated ISP throttling.</p><p>Would you be open to a 10-minute briefing this Thursday?</p><p>Best regards,<br>Outreach Desk</p>",
-		BodyPreview:    "Hi {{first_name}}, I noticed {{company}} has been scaling your messaging architecture recently...",
-		Steps: []models.CampaignStep{
-			{
-				ID:               "step-1",
-				StepNumber:       1,
-				Title:            "Step 1: Benchmark Outreach",
-				Subject:          "Quick question regarding {{company}} infrastructure",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>I noticed {{company}} has been scaling your messaging architecture recently. We engineered an automated high-throughput mail delivery platform with native DKIM cryptographic signing and automated ISP throttling.</p><p>Would you be open to a 10-minute briefing this Thursday?</p><p>Best regards,<br>Outreach Desk</p>",
-				DelayDays:        0,
-				TriggerCondition: "immediate",
-				IsThreadedReply:  false,
-				CreatedAt:        now,
-			},
-			{
-				ID:               "step-2",
-				StepNumber:       2,
-				Title:            "Step 2: Architecture Follow-Up",
-				Subject:          "Re: Quick question regarding {{company}} infrastructure",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>Following up on my previous note. Did you get a chance to review the deliverability architecture?</p><p>Happy to send over a 2-page brief if that is easier.</p>",
-				DelayDays:        3,
-				TriggerCondition: "no_reply",
-				IsThreadedReply:  true,
-				CreatedAt:        now,
-			},
-			{
-				ID:               "step-3",
-				StepNumber:       3,
-				Title:            "Step 3: Polite Breakup & Resource Share",
-				Subject:          "Re: Quick question regarding {{company}} infrastructure",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>I know you're busy! If now isn't the right time to optimize your sender reputation, no worries at all. Feel free to reach back out whenever you are ready.</p>",
-				DelayDays:        4,
-				TriggerCondition: "no_reply",
-				IsThreadedReply:  true,
-				CreatedAt:        now,
-			},
-		},
-	}
-	c2 := models.Campaign{
-		ID:             "cmp-premade-saas-onboarding",
-		Name:           "[Premade Automation] SaaS Product Activation & Onboarding",
-		Subject:        "Welcome to your new workspace — 3 quick setup steps",
-		FromName:       "Product Team",
-		FromEmail:      "welcome@mailops.local",
-		CategoryTag:    "Lifecycle",
-		Priority:       "normal",
-		Audience:       "New Registered Users",
-		RecipientCount: 0,
-		Status:         "ready",
-		SentCount:      0,
-		OpenRate:       0,
-		ClickRate:      0,
-		CreatedAt:      now,
-		BodyHTML:       "<p>Hi {{first_name}},</p><p>Welcome aboard! Your new high-performance messaging workspace is ready.</p><p>Here are 3 critical setup steps to guarantee 100% inbox deliverability:</p><ol><li>Verify your sending domain (SPF, DKIM, DMARC)</li><li>Configure your sender mailbox</li><li>Run a 1-click deliverability preflight test</li></ol><p>Let us know if you hit any roadblocks!</p>",
-		BodyPreview:    "Hi {{first_name}}, Welcome aboard! Your new high-performance messaging workspace is ready...",
-		Steps: []models.CampaignStep{
-			{
-				ID:               "step-1",
-				StepNumber:       1,
-				Title:            "Step 1: Account Activation",
-				Subject:          "Welcome to your new workspace — 3 quick setup steps",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>Welcome aboard! Your new high-performance messaging workspace is ready.</p><p>Here are 3 critical setup steps to guarantee 100% inbox deliverability:</p><ol><li>Verify your sending domain (SPF, DKIM, DMARC)</li><li>Configure your sender mailbox</li><li>Run a 1-click deliverability preflight test</li></ol><p>Let us know if you hit any roadblocks!</p>",
-				DelayDays:        0,
-				TriggerCondition: "immediate",
-				IsThreadedReply:  false,
-				CreatedAt:        now,
-			},
-			{
-				ID:               "step-2",
-				StepNumber:       2,
-				Title:            "Step 2: Recommended DNS Best Practices",
-				Subject:          "Day 2: Recommended DNS & Security Best Practices",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>To protect your brand against spoofing, ensure your DMARC policy is set to reject (p=reject) once your DKIM and SPF alignment are confirmed.</p>",
-				DelayDays:        2,
-				TriggerCondition: "always",
-				IsThreadedReply:  true,
-				CreatedAt:        now,
-			},
-			{
-				ID:               "step-3",
-				StepNumber:       3,
-				Title:            "Step 3: Office Hours Invitation",
-				Subject:          "Office Hours: Join our weekly deliverability clinic",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>Every Tuesday at 10 AM, our deliverability architects host live teardowns and optimization reviews. Click below to reserve a seat.</p>",
-				DelayDays:        5,
-				TriggerCondition: "always",
-				IsThreadedReply:  true,
-				CreatedAt:        now,
-			},
-		},
-	}
-	c3 := models.Campaign{
-		ID:             "cmp-premade-list-hygiene",
-		Name:           "[Premade Automation] Inactive Subscriber Win-Back & Hygiene",
-		Subject:        "Should we keep your account active?",
-		FromName:       "Success Team",
-		FromEmail:      "updates@mailops.local",
-		CategoryTag:    "Hygiene",
-		Priority:       "bulk",
-		Audience:       "Inactive Contacts (60+ Days)",
-		RecipientCount: 0,
-		Status:         "ready",
-		SentCount:      0,
-		OpenRate:       0,
-		ClickRate:      0,
-		CreatedAt:      now,
-		BodyHTML:       "<p>Hi {{first_name}},</p><p>We noticed you haven't opened our emails in a while. To respect your inbox and keep our community clean, we will automatically pause your subscription if you no longer need our updates.</p><p>Click below if you would like to stay on the list:</p><p><a href=\"{{confirm_url}}\">Yes, keep me subscribed</a></p>",
-		BodyPreview:    "Hi {{first_name}}, We noticed you haven't opened our emails in a while...",
-		Steps: []models.CampaignStep{
-			{
-				ID:               "step-1",
-				StepNumber:       1,
-				Title:            "Step 1: Inactivity Warning",
-				Subject:          "Should we keep your account active?",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>We noticed you haven't opened our emails in a while. To respect your inbox and keep our community clean, we will automatically pause your subscription if you no longer need our updates.</p><p>Click below if you would like to stay on the list:</p><p><a href=\"{{confirm_url}}\">Yes, keep me subscribed</a></p>",
-				DelayDays:        0,
-				TriggerCondition: "immediate",
-				IsThreadedReply:  false,
-				CreatedAt:        now,
-			},
-			{
-				ID:               "step-2",
-				StepNumber:       2,
-				Title:            "Step 2: Final Notice & Automatic Unsubscribe",
-				Subject:          "Final Notice: Removing inactive subscription",
-				BodyHTML:         "<p>Hi {{first_name}},</p><p>This is our final confirmation. We are removing this address from our broadcast sequence. Thank you for being with us!</p>",
-				DelayDays:        7,
-				TriggerCondition: "no_open",
-				IsThreadedReply:  true,
-				CreatedAt:        now,
-			},
-		},
-	}
-	s.campaigns[c1.ID] = c1
-	s.campaigns[c2.ID] = c2
-	s.campaigns[c3.ID] = c3
+	// Production clean slate: no seed campaigns
+	return
 }
 
 func (s *Store) initWarmupPlansLocked() {
@@ -2785,7 +2678,7 @@ func (s *Store) AddCampaign(c models.Campaign) (*models.Campaign, error) {
 		c.CreatedAt = time.Now().UTC()
 	}
 	if c.FromEmail == "" {
-		c.FromEmail = "broadcast@zmail.local"
+		c.FromEmail = "broadcast@hawkmta.local"
 	}
 	if c.FromName == "" {
 		c.FromName = "Marketing Operations"
@@ -2982,7 +2875,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 	sentCount := 0
 	suppressedCount := 0
 
-	senderDomain := "zmail.local"
+	senderDomain := "hawkmta.local"
 	if parts := strings.Split(cmp.FromEmail, "@"); len(parts) == 2 {
 		senderDomain = parts[1]
 	}
@@ -3089,7 +2982,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 
 		if cmp.CustomFooterHTML != "" {
 			hasFooterContent = true
-			footerBuf.WriteString(fmt.Sprintf("<div class=\"zmail-custom-footer\" style=\"margin-top:28px;\">%s</div>", renderTemplateString(cmp.CustomFooterHTML, vars)))
+			footerBuf.WriteString(fmt.Sprintf("<div class=\"hawkmta-custom-footer\" style=\"margin-top:28px;\">%s</div>", renderTemplateString(cmp.CustomFooterHTML, vars)))
 		}
 
 		unsubText := "Unsubscribe"
@@ -3114,7 +3007,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 		}
 
 		if cmp.EnableBranding {
-			footerBuf.WriteString("<p style=\"color:#555;font-size:10px;\">Delivered via ZMAIL High-Velocity MTA</p>")
+			footerBuf.WriteString("<p style=\"color:#555;font-size:10px;\">Delivered via HawkMTA High-Velocity Engine</p>")
 		}
 		footerBuf.WriteString("</div>")
 
@@ -3389,7 +3282,7 @@ func (s *Store) RunSeedPreflightTest(req models.SeedPreflightTestRequest) (*mode
 	}
 
 	// 4. Domain authentication alignment
-	senderDomain := "zmail.local"
+	senderDomain := "hawkmta.local"
 	if parts := strings.Split(req.FromEmail, "@"); len(parts) == 2 {
 		senderDomain = strings.ToLower(parts[1])
 	}
@@ -3913,12 +3806,28 @@ func (s *Store) AddSubaccount(sub models.Subaccount) (*models.Subaccount, error)
 		sub.ID = fmt.Sprintf("sub-%d", time.Now().UnixNano())
 	}
 	if strings.TrimSpace(sub.Email) == "" {
+		primaryDom := ""
+		for _, d := range s.domains {
+			if d.IsPrimary {
+				primaryDom = d.DomainName
+				break
+			}
+		}
+		if primaryDom == "" && len(s.domains) > 0 {
+			for _, d := range s.domains {
+				primaryDom = d.DomainName
+				break
+			}
+		}
+		if primaryDom == "" {
+			primaryDom = "tenant.local"
+		}
 		cleanName := strings.ToLower(regexp.MustCompile(`[^a-zA-Z0-9]+`).ReplaceAllString(sub.Name, "-"))
 		cleanName = strings.Trim(cleanName, "-")
 		if cleanName == "" {
 			cleanName = sub.ID
 		}
-		sub.Email = cleanName + "@zekea.me"
+		sub.Email = cleanName + "@" + primaryDom
 	} else {
 		sub.Email = strings.TrimSpace(strings.ToLower(sub.Email))
 	}

@@ -250,7 +250,7 @@ export const KumoMtaApp: React.FC = () => {
     setSendingSuccess(false);
 
     try {
-      const res = await injectTestMessage("alerts@mailops.local", recipient, subject);
+      const res = await injectTestMessage("alerts@your-domain.com", recipient, subject);
       if (res && res.message_id) {
         setLastMsgId(res.message_id);
         setSendingSuccess(true);
@@ -344,10 +344,10 @@ export const KumoMtaApp: React.FC = () => {
           {activeTab === "nodes" && (
             <div className="space-y-4">
               {/* DKIM In-Memory Wire-Speed Engine Status */}
-              <div className="p-4 rounded-xl bg-gradient-to-r from-[#12131a] to-[#181124] border border-[#5e6ad2]/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="p-4 rounded-xl bg-gradient-to-r from-[#12131a] to-[#181124] border border-white/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#5e6ad2]/15 border border-[#5e6ad2]/40 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5 text-[#5e6ad2]" />
+                  <div className="w-10 h-10 rounded-xl bg-white text-black/15 border border-white/25 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5 text-[#fcfdff]" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -384,7 +384,7 @@ export const KumoMtaApp: React.FC = () => {
                   </div>
                   <div className="w-full bg-[#1e2023] h-1.5 rounded-full mt-2.5 overflow-hidden">
                     <div
-                      className="bg-[#5e6ad2] h-full"
+                      className="bg-white text-black h-full"
                       style={{ width: primaryNode ? primaryNode.spool : "0%" }}
                     />
                   </div>
@@ -428,7 +428,7 @@ export const KumoMtaApp: React.FC = () => {
                     {nodes.map((node) => (
                       <tr key={node.name} className="hover:bg-[#141516]">
                         <td className="px-3.5 py-2.5 text-[#f7f8f8] font-medium flex items-center gap-1.5">
-                          <Server className="w-3.5 h-3.5 text-[#5e6ad2]" />
+                          <Server className="w-3.5 h-3.5 text-[#fcfdff]" />
                           {node.name}
                         </td>
                         <td className="px-3.5 py-2.5 font-mono text-[#8a8f98]">{node.ip}</td>
@@ -482,17 +482,17 @@ export const KumoMtaApp: React.FC = () => {
 
               {/* Active Scheduled Queues from Kumo RocksDB Engine */}
               {kumoQueues.length > 0 && (
-                <div className="border border-[#5e6ad2]/30 rounded-xl overflow-hidden bg-[#0f1011]">
+                <div className="border border-white/20 rounded-xl overflow-hidden bg-[#0f1011]">
                   <div className="px-3.5 py-2.5 bg-[#141516] border-b border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-[#5e6ad2]" /> Live RocksDB Spool Queues
+                        <Zap className="w-3.5 h-3.5 text-[#fcfdff]" /> Live RocksDB Spool Queues
                       </span>
                       <p className="text-[10px] text-[#8a8f98] mt-0.5">
                         Real-time destination scheduled counts from KumoMTA admin engine.
                       </p>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-[#5e6ad2]/20 text-[#5e6ad2] font-mono border border-[#5e6ad2]/40">
+                    <span className="px-2 py-0.5 rounded text-[10px] bg-white/10 text-[#fcfdff] font-mono border border-white/25">
                       {kumoQueues.length} Active Target Queues
                     </span>
                   </div>
@@ -565,7 +565,7 @@ export const KumoMtaApp: React.FC = () => {
                   </p>
                   <button
                     onClick={() => setActiveTab("test")}
-                    className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors"
+                    className="px-3 py-1.5 bg-white text-black hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors"
                   >
                     <Send className="w-3 h-3" />
                     <span>Send a Test Message</span>
@@ -648,7 +648,7 @@ export const KumoMtaApp: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleOpenAddRule}
-                  className="px-3 py-1.5 rounded bg-[#5e6ad2] hover:bg-[#4f5ac0] text-white flex items-center gap-1.5 font-medium transition-colors shadow-sm"
+                  className="px-3 py-1.5 rounded bg-white text-black hover:bg-[#4f5ac0] text-white flex items-center gap-1.5 font-medium transition-colors shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Rate Limit Rule
                 </button>
@@ -677,7 +677,7 @@ export const KumoMtaApp: React.FC = () => {
                     <tr key={rule.domain} className="hover:bg-[#141516] transition-colors">
                       <td className="px-3.5 py-2.5 text-[#f7f8f8] font-medium">
                         {rule.domain === "default" ? (
-                          <span className="text-[#ff69b4] font-bold">default (Global Fallback)</span>
+                          <span className="text-[#fcfdff] font-bold">default (Global Fallback)</span>
                         ) : rule.domain === "gmail.com" ? (
                           <div className="flex items-center gap-1.5">
                             <span>Google / Gmail</span>
@@ -778,7 +778,7 @@ export const KumoMtaApp: React.FC = () => {
                 required
                 value={recipient}
                 onChange={(e) => setRecipient(e.target.value)}
-                className="w-full px-3 py-1.5 rounded bg-[#141516] border border-[#23252a] text-[#f7f8f8] outline-none focus:border-[#5e6ad2]"
+                className="w-full px-3 py-1.5 rounded bg-[#141516] border border-[#23252a] text-[#f7f8f8] outline-none focus:border-white/40"
               />
             </div>
             <div>
@@ -788,13 +788,13 @@ export const KumoMtaApp: React.FC = () => {
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3 py-1.5 rounded bg-[#141516] border border-[#23252a] text-[#f7f8f8] outline-none focus:border-[#5e6ad2]"
+                className="w-full px-3 py-1.5 rounded bg-[#141516] border border-[#23252a] text-[#f7f8f8] outline-none focus:border-white/40"
               />
             </div>
             <button
               type="submit"
               disabled={isSending}
-              className="px-4 py-2 rounded bg-[#5e6ad2] hover:bg-[#828fff] disabled:opacity-50 text-white font-medium transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded bg-white text-black hover:bg-[#828fff] disabled:opacity-50 text-white font-medium transition-colors flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" /> {isSending ? "Injecting into Spool..." : "Send Test Email (Live Backend API)"}
             </button>
@@ -831,7 +831,7 @@ export const KumoMtaApp: React.FC = () => {
                   value={ruleDomain}
                   onChange={(e) => setRuleDomain(e.target.value)}
                   placeholder="e.g. gmail.com, outlook.com"
-                  className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4] disabled:opacity-50"
+                  className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40 disabled:opacity-50"
                 />
               </div>
 
@@ -846,7 +846,7 @@ export const KumoMtaApp: React.FC = () => {
                     required
                     value={ruleConnLimit}
                     onChange={(e) => setRuleConnLimit(Number(e.target.value))}
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
                   />
                 </div>
                 <div>
@@ -859,7 +859,7 @@ export const KumoMtaApp: React.FC = () => {
                     value={ruleConnRate}
                     onChange={(e) => setRuleConnRate(e.target.value)}
                     placeholder="e.g. 50/s or 100/min"
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
                   />
                 </div>
               </div>
@@ -875,7 +875,7 @@ export const KumoMtaApp: React.FC = () => {
                     required
                     value={ruleDeliveries}
                     onChange={(e) => setRuleDeliveries(Number(e.target.value))}
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
                   />
                 </div>
                 <div>
@@ -888,7 +888,7 @@ export const KumoMtaApp: React.FC = () => {
                     value={ruleMsgRate}
                     onChange={(e) => setRuleMsgRate(e.target.value)}
                     placeholder="e.g. 50/s or 100/s"
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-[#ff69b4]"
+                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-3 py-2 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
                   />
                 </div>
               </div>
@@ -904,7 +904,7 @@ export const KumoMtaApp: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingRule}
-                  className="px-4 py-1.5 rounded bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold"
+                  className="px-4 py-1.5 rounded bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold"
                 >
                   {isSubmittingRule ? "Saving..." : editingRule ? "Update Rate Limit" : "Save Rule"}
                 </button>

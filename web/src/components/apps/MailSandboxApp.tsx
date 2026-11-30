@@ -20,8 +20,22 @@ import {
   Layers,
   ArrowRight,
   ShieldAlert,
+  Globe,
+  Radio,
+  Clock,
 } from "lucide-react";
-import { fetchMessages, injectTestMessage, deleteMessage, clearAllMessages, markMessageOpened, runPreflightSeedTest } from "../../lib/api";
+import {
+  fetchMessages,
+  injectTestMessage,
+  deleteMessage,
+  clearAllMessages,
+  markMessageOpened,
+  runPreflightSeedTest,
+  fetchSeedMesh,
+  dispatchLiveSeedTest,
+  SeedInboxNode,
+  LiveSeedDispatchResponse,
+} from "../../lib/api";
 
 interface QueuedMsg {
   id: string;
@@ -49,11 +63,42 @@ interface PlacementResult {
 }
 
 export const MailSandboxApp: React.FC = () => {
-  // Navigation Tabs: "preflight" (Inbox placement tester) vs "captured" (SMTP spool)
-  const [activeTab, setActiveTab] = useState<"preflight" | "captured">("preflight");
+  // Navigation Tabs: "preflight" (Inbox placement tester) vs "mesh" (Live Seed Mesh) vs "captured" (SMTP spool)
+  const [activeTab, setActiveTab] = useState<"preflight" | "mesh" | "captured">("preflight");
+
+  // Live Seed Mesh State
+  const [seedMesh, setSeedMesh] = useState<SeedInboxNode[]>([]);
+  const [meshResult, setMeshResult] = useState<LiveSeedDispatchResponse | null>(null);
+  const [isDispatchingMesh, setIsDispatchingMesh] = useState(false);
+
+  const loadSeedMesh = async () => {
+    try {
+      const nodes = await fetchSeedMesh();
+      setSeedMesh(nodes || []);
+    } catch {
+      // fallback
+    }
+  };
+
+  useEffect(() => {
+    loadSeedMesh();
+  }, []);
+
+  const handleDispatchLiveMesh = async () => {
+    try {
+      setIsDispatchingMesh(true);
+      const res = await dispatchLiveSeedTest(testSender, testSubject, testBody);
+      setMeshResult(res);
+      if (res.seed_nodes) setSeedMesh(res.seed_nodes);
+    } catch (err: any) {
+      alert(err.message || "Failed to dispatch live seed probe");
+    } finally {
+      setIsDispatchingMesh(false);
+    }
+  };
 
   // Pre-flight test parameters
-  const [testSender, setTestSender] = useState("outreach@zmail.local");
+  const [testSender, setTestSender] = useState("outreach@hawkmta.local");
   const [testSubject, setTestSubject] = useState("Q4 Security Infrastructure Benchmark for {first_name}");
   const [testBody, setTestBody] = useState(
     "Hi {first_name},\n\nWe wanted to share our latest 2026 Deliverability Index report. Across 40M inspected messages, custom reverse DNS delegation yielded a 99.4% inbox acceptance rate.\n\nTo unsubscribe: click here"
@@ -166,9 +211,9 @@ export const MailSandboxApp: React.FC = () => {
     try {
       setIsSending(true);
       await injectTestMessage(
-        "sandbox@zmail.local",
+        "sandbox@hawkmta.local",
         "client-verification@acme.com",
-        "ZMAIL Operational Verification Seed Test"
+        "HawkMTA Operational Verification Seed Test"
       );
       await loadMessages();
     } catch {
@@ -203,7 +248,7 @@ export const MailSandboxApp: React.FC = () => {
       <div className="flex items-center justify-between px-5 py-2.5 bg-[#0c0d12] border-b border-[#1f232d] shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <Mailbox className="w-4 h-4 text-[#ff69b4]" />
+            <Mailbox className="w-4 h-4 text-[#fcfdff]" />
             <span className="font-semibold text-[#f7f8f8]">Inbox Placement & Deliverability Tester</span>
           </div>
 
@@ -222,6 +267,17 @@ export const MailSandboxApp: React.FC = () => {
               Pre-Flight Seed Tester
             </button>
             <button
+              onClick={() => setActiveTab("mesh")}
+              className={`px-3 py-1 rounded-md transition-colors font-medium flex items-center gap-1.5 cursor-pointer ${
+                activeTab === "mesh"
+                  ? "bg-[#1f2433] text-[#f7f8f8]"
+                  : "text-[#8a8f98] hover:text-[#f7f8f8]"
+              }`}
+            >
+              <Globe className="w-3 h-3 text-[#ff2e88]" />
+              <span>Live Seed Mesh</span>
+            </button>
+            <button
               onClick={() => setActiveTab("captured")}
               className={`px-3 py-1 rounded-md transition-colors font-medium flex items-center gap-1.5 cursor-pointer ${
                 activeTab === "captured"
@@ -230,7 +286,7 @@ export const MailSandboxApp: React.FC = () => {
               }`}
             >
               <span>Captured Sandbox Spool</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-[#181a24] text-[#ff69b4]">
+              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-[#181a24] text-[#fcfdff]">
                 {messages.length}
               </span>
             </button>
@@ -258,7 +314,7 @@ export const MailSandboxApp: React.FC = () => {
                   type="text"
                   value={testSender}
                   onChange={(e) => setTestSender(e.target.value)}
-                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] font-mono focus:border-[#ff69b4]/50 focus:outline-none"
+                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] font-mono focus:border-white/[0.35] focus:outline-none"
                 />
               </div>
 
@@ -270,7 +326,7 @@ export const MailSandboxApp: React.FC = () => {
                   type="text"
                   value={testSubject}
                   onChange={(e) => setTestSubject(e.target.value)}
-                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:border-[#ff69b4]/50 focus:outline-none"
+                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                 />
               </div>
 
@@ -282,7 +338,7 @@ export const MailSandboxApp: React.FC = () => {
                   rows={5}
                   value={testBody}
                   onChange={(e) => setTestBody(e.target.value)}
-                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg p-3 text-xs text-[#f7f8f8] font-sans focus:border-[#ff69b4]/50 focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg p-3 text-xs text-[#f7f8f8] font-sans focus:border-white/[0.35] focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -329,7 +385,7 @@ export const MailSandboxApp: React.FC = () => {
               <button
                 onClick={handleRunPreFlightTest}
                 disabled={isEvaluating}
-                className="w-full py-2.5 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a4] disabled:opacity-50 text-[#0a0a0c] font-bold text-xs shadow-lg shadow-[#ff69b4]/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#fcfdff] hover:bg-white disabled:opacity-50 text-[#0a0a0c] font-bold text-xs shadow-lg shadow-black/70 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Sparkles className={`w-4 h-4 ${isEvaluating ? "animate-spin" : ""}`} />
                 <span>{isEvaluating ? "Evaluating Seed Mailboxes..." : "Run Pre-Flight Placement Test"}</span>
@@ -376,7 +432,7 @@ export const MailSandboxApp: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm text-[#f7f8f8] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#ff69b4]" />
+                  <Layers className="w-4 h-4 text-[#fcfdff]" />
                   Inbox vs. Spam Placement by Destination Provider
                 </span>
                 <span className="text-[10px] text-[#8a8f98]">Real-time Seed Inbox Simulation</span>
@@ -442,9 +498,102 @@ export const MailSandboxApp: React.FC = () => {
             </div>
           </div>
         </div>
+      ) : activeTab === "mesh" ? (
+        /* ========================================================
+           TAB 2: LIVE SEED MESH & INBOX VERIFICATION
+           ======================================================== */
+        <div className="flex-1 overflow-auto p-6 space-y-5 bg-[#06070a]">
+          <div className="flex items-center justify-between bg-[#0e1017] border border-[#1f2433] rounded-xl p-5">
+            <div>
+              <h2 className="text-sm font-bold text-[#fcfdff] flex items-center gap-2">
+                <Globe className="w-4 h-4 text-[#ff2e88]" />
+                Live Seed Inbox Mesh Verification
+              </h2>
+              <p className="text-[11px] text-[#8a8f98] mt-1">
+                Dispatch live ESMTP probe packets through KumoMTA to verify real-world ISP placement, SPF/DKIM alignment, and delivery latency.
+              </p>
+            </div>
+            <button
+              onClick={handleDispatchLiveMesh}
+              disabled={isDispatchingMesh}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#fcfdff] hover:bg-white text-[#000000] font-bold text-xs shadow-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+            >
+              <Radio className={`w-3.5 h-3.5 ${isDispatchingMesh ? "animate-ping" : ""}`} />
+              <span>{isDispatchingMesh ? "Dispatching Probe..." : "Dispatch Live Probe"}</span>
+            </button>
+          </div>
+
+          {meshResult && (
+            <div className="grid grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Inbox Placement</span>
+                <div className="text-2xl font-bold text-[#27a644] mt-1">{meshResult.inbox_rate}%</div>
+                <span className="text-[10px] text-[#62666d]">{meshResult.delivered_count}/{meshResult.total_dispatched} Delivered</span>
+              </div>
+              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">SPF Pass Rate</span>
+                <div className="text-2xl font-bold text-[#fcfdff] mt-1">{meshResult.spf_pass_rate}%</div>
+                <span className="text-[10px] text-[#62666d]">Authoritative DNS Aligned</span>
+              </div>
+              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">DKIM Valid Rate</span>
+                <div className="text-2xl font-bold text-[#fcfdff] mt-1">{meshResult.dkim_pass_rate}%</div>
+                <span className="text-[10px] text-[#62666d]">2048-bit RSA Signed</span>
+              </div>
+              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Avg Delivery RTT</span>
+                <div className="text-2xl font-bold text-[#fcfdff] mt-1">{meshResult.average_latency_ms}ms</div>
+                <span className="text-[10px] text-[#62666d]">Test ID: {meshResult.test_id.slice(0, 12)}</span>
+              </div>
+            </div>
+          )}
+
+          <div className="bg-[#0e1017] border border-[#1f2433] rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#1e222e] flex items-center justify-between">
+              <span className="text-[11px] font-mono uppercase text-[#8a8f98] font-semibold">
+                Seed Mesh Fleet ({seedMesh.length} Active Nodes)
+              </span>
+              <span className="text-[10px] text-[#27a644] font-mono">Live ESMTP Injection Active</span>
+            </div>
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#1e222e] text-[10px] font-mono uppercase text-[#8a8f98] bg-[#11131b]">
+                  <th className="py-2.5 px-4">Provider</th>
+                  <th className="py-2.5 px-4">Seed Address</th>
+                  <th className="py-2.5 px-4">Region</th>
+                  <th className="py-2.5 px-4">Placement</th>
+                  <th className="py-2.5 px-4">Auth (SPF / DKIM)</th>
+                  <th className="py-2.5 px-4 text-right">Latency</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1a1e29] text-xs">
+                {seedMesh.map((node) => (
+                  <tr key={node.id} className="hover:bg-[#141722] transition-colors">
+                    <td className="py-3 px-4 font-semibold text-[#fcfdff]">{node.provider}</td>
+                    <td className="py-3 px-4 font-mono text-[#d0d6e0]">{node.email}</td>
+                    <td className="py-3 px-4 text-[#8a8f98]">{node.region}</td>
+                    <td className="py-3 px-4">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#27a644]/15 text-[#27a644] border border-[#27a644]/30 uppercase">
+                        {node.placement}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-[#d0d6e0]">
+                      SPF: <span className="text-[#27a644]">{node.spf_result}</span> · DKIM: <span className="text-[#27a644]">{node.dkim_result}</span>
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-[#8a8f98]">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {node.latency_ms}ms
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : (
         /* ========================================================
-           TAB 2: CAPTURED SANDBOX SPOOL (INCOMING PORT 2525)
+           TAB 3: CAPTURED SANDBOX SPOOL (INCOMING PORT 2525)
            ======================================================== */
         <div className="flex-1 flex overflow-hidden">
           {/* Left Message List */}
@@ -481,7 +630,7 @@ export const MailSandboxApp: React.FC = () => {
                   <button
                     onClick={handleSendQuickTest}
                     disabled={isSending}
-                    className="mt-3 px-3 py-1.5 rounded-lg bg-[#ff69b4] text-[#0a0a0c] font-bold text-[10px] cursor-pointer"
+                    className="mt-3 px-3 py-1.5 rounded-lg bg-[#fcfdff] text-[#0a0a0c] font-bold text-[10px] cursor-pointer"
                   >
                     Send Verification Email
                   </button>
@@ -561,15 +710,15 @@ export const MailSandboxApp: React.FC = () => {
                     </div>
                   ) : (
                     <pre className="p-4 rounded-xl bg-[#0a0b0e] border border-[#1e222d] text-[10px] font-mono text-[#8a8f98] overflow-auto">
-{`Received: from zmail-mta (${selectedEmail.egress_ip || "127.0.0.1"}) by sandbox.zmail.local with ESMTP id ${selectedEmail.id};
+{`Received: from hawkmta (${selectedEmail.egress_ip || "127.0.0.1"}) by sandbox.hawkmta.local with ESMTP id ${selectedEmail.id};
 Date: ${new Date(selectedEmail.created_at).toUTCString()}
 From: ${selectedEmail.sender}
 To: ${selectedEmail.recipient}
 Subject: ${selectedEmail.subject}
-Message-ID: <${selectedEmail.id}@zmail.local>
-Authentication-Results: sandbox.zmail.local; dkim=pass (2048-bit key); spf=pass; dmarc=pass
-X-Zmail-Status: ${selectedEmail.status}
-X-Zmail-Attempts: ${selectedEmail.attempts}
+Message-ID: <${selectedEmail.id}@hawkmta.local>
+Authentication-Results: sandbox.hawkmta.local; dkim=pass (2048-bit key); spf=pass; dmarc=pass
+X-HawkMTA-Status: ${selectedEmail.status}
+X-HawkMTA-Attempts: ${selectedEmail.attempts}
 Content-Type: text/html; charset=UTF-8`}
                     </pre>
                   )}

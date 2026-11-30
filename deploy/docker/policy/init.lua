@@ -97,7 +97,7 @@ local function is_domain_local(domain)
     return false
   end
   local clean = string.lower(domain):gsub('^<', ''):gsub('>$', '')
-  if clean == 'zmail.local' or clean == 'mailops.local' then
+  if clean == 'zmail.local' or clean == 'mailops.local' or clean == 'hawkmta.local' then
     return true
   end
 
@@ -139,7 +139,9 @@ kumo.on('init', function()
 
   local listener_opts = {
     listen = '0.0.0.0:2525',
-    relay_hosts = { '0.0.0.0/0' },
+    -- Restrict unauthenticated relay strictly to internal Docker/RFC1918 networks.
+    -- External clients must authenticate via smtp_server_auth_plain.
+    relay_hosts = { '127.0.0.0/8', '172.16.0.0/12', '10.0.0.0/8', '192.168.0.0/16' },
   }
 
   if tls_cert and tls_key and #tls_cert > 0 and #tls_key > 0 then
@@ -149,10 +151,10 @@ kumo.on('init', function()
 
   kumo.start_esmtp_listener(listener_opts)
 
-  -- 2. HTTP Management & Injection API
+  -- 2. HTTP Management & Injection API (Internal / RFC1918 trusted hosts only)
   kumo.start_http_listener {
     listen = '0.0.0.0:8000',
-    trusted_hosts = { '0.0.0.0/0' },
+    trusted_hosts = { '127.0.0.0/8', '172.16.0.0/12', '10.0.0.0/8', '192.168.0.0/16' },
   }
 
   -- 3. Spool Storage (RocksDB)
@@ -194,27 +196,42 @@ local function pool_exists(pool_name)
   return false
 end
 
--- Helper: Check if recipient is in the Suppression List (Phase 3 Circuit Breaker)
-local function is_suppressed(recipient)
-  if not recipient or recipient == '' then
-    return false
+-- Helper: Check if recipient is in the Suppression List (Phase 3 Circuit Breaker with 15s memory cache)
+local cached_suppressions = {}
+local cached_suppressions_time = 0
+
+local function get_cached_suppressions()
+  local now = os.time()
+  if (now - cached_suppressions_time) < 15 and #cached_suppressions > 0 then
+    return cached_suppressions
   end
-  local clean = string.lower(recipient):gsub('^<', ''):gsub('>$', '')
   local f = io.open('/opt/kumomta/etc/policy/suppressions.json', 'r')
   if f then
     local content = f:read('*a')
     f:close()
     local ok, list = pcall(kumo.serde.json_parse, content)
     if ok and type(list) == 'table' then
-      for _, item in ipairs(list) do
-        local sup = string.lower(item)
-        if sup == clean then
-          return true
-        end
-        if string.sub(sup, 1, 1) == '@' and string.find(clean, sup, 1, true) then
-          return true
-        end
-      end
+      cached_suppressions = list
+      cached_suppressions_time = now
+      return cached_suppressions
+    end
+  end
+  return cached_suppressions
+end
+
+local function is_suppressed(recipient)
+  if not recipient or recipient == '' then
+    return false
+  end
+  local clean = string.lower(recipient):gsub('^<', ''):gsub('>$', '')
+  local list = get_cached_suppressions()
+  for _, item in ipairs(list) do
+    local sup = string.lower(item)
+    if sup == clean then
+      return true
+    end
+    if string.sub(sup, 1, 1) == '@' and string.find(clean, sup, 1, true) then
+      return true
     end
   end
   return false
@@ -274,7 +291,7 @@ kumo.on('smtp_server_message_received', function(msg)
   end
 
   local is_local = false
-  if rec_domain == 'zmail.local' or rec_domain == 'mailops.local' then
+  if rec_domain == 'zmail.local' or rec_domain == 'mailops.local' or rec_domain == 'hawkmta.local' then
     is_local = true
   elseif rec_domain ~= '' and is_domain_local(rec_domain) then
     is_local = true

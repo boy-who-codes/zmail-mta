@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ZMAIL — Enterprise Email Operations Platform",
+  title: "HawkMTA — Enterprise Mail Transfer Agent & Deliverability Platform",
   description: "Enterprise email operations platform for high-performance delivery, domain authentication, and real-time reports.",
 };
 

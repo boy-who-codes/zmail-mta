@@ -17,9 +17,9 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     name: "Outreach & Sending",
     shortLabel: "Outreach",
     iconName: "Send",
-    color: "#ff69b4",
-    borderColor: "border-[#ff69b4]/40",
-    bgColor: "bg-[#ff69b4]/10",
+    color: "#fcfdff",
+    borderColor: "border-white/20",
+    bgColor: "bg-white/10",
     description: "Campaign dispatch, mailbox pools, webmail, and automated sequences",
   },
   {
@@ -91,15 +91,15 @@ export const APPS: AppDefinition[] = [
   },
   {
     id: "webmail",
-    title: "Unified Webmail & Inbox Client",
-    shortTitle: "Webmail",
+    title: "Roundcube Webmail Client",
+    shortTitle: "Roundcube",
     iconName: "Mail",
     category: "Outreach & Sending",
     defaultWidth: 1100,
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Multi-mailbox unified webmail client: read, search, reply, and compose directly from your server without Outlook",
+    description: "Full-featured Roundcube webmail: read, reply, organize folders, and manage Dovecot mailboxes directly in a new window",
   },
   {
     id: "workflows",
@@ -295,7 +295,7 @@ export const APPS: AppDefinition[] = [
   },
   {
     id: "docs",
-    title: "ZMAIL Documentation & Guide",
+    title: "HawkMTA Documentation & Guide",
     shortTitle: "Docs Guide",
     iconName: "BookOpen",
     category: "System & Administration",
@@ -303,7 +303,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Interactive visual guides, architectural diagrams, and step-by-step instructions for every ZMAIL app",
+    description: "Interactive visual guides, architectural diagrams, and step-by-step instructions for every HawkMTA app",
   },
 ];
 

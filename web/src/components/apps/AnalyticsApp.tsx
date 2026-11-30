@@ -211,7 +211,7 @@ export const AnalyticsApp: React.FC = () => {
         { label: "Apple iCloud", count: 0, color: "#a2aaad", pct: 0 },
       ];
     }
-    const colors = ["#4285f4", "#00a4ef", "#720e9e", "#a2aaad", "#ff69b4"];
+    const colors = ["#4285f4", "#00a4ef", "#720e9e", "#a2aaad", "#fcfdff"];
     return Object.entries(analytics.provider_breakdown).map(([label, count], idx) => ({
       label,
       count,
@@ -258,7 +258,7 @@ export const AnalyticsApp: React.FC = () => {
       {/* Top Filter Bar */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-[#0f1011] border-b border-[#23252a] shrink-0">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-[#ff69b4]" />
+          <BarChart3 className="w-4 h-4 text-[#fcfdff]" />
           <span className="font-semibold text-[#f7f8f8]">Delivery Metrics & Visual Telemetry</span>
           <span className="text-[10px] text-[#27a644] bg-[#27a644]/10 border border-[#27a644]/20 px-2 py-0.5 rounded-full font-mono flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-[#27a644] animate-pulse" />
@@ -296,7 +296,7 @@ export const AnalyticsApp: React.FC = () => {
           {/* White-Label Deliverability Audit Exporter Button */}
           <button
             onClick={() => setShowAuditModal(true)}
-            className="px-3 py-1.5 rounded-lg bg-[#ff69b4]/15 hover:bg-[#ff69b4]/25 text-[#ff69b4] border border-[#ff69b4]/30 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-white/[0.1] hover:bg-white/[0.15] text-[#fcfdff] border border-white/[0.2] font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             title="Generate white-labeled executive deliverability audit report (PDF / CSV)"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -347,10 +347,10 @@ export const AnalyticsApp: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
             <div className="flex items-center justify-between text-[#8a8f98] text-[11px]">
               <span className="flex items-center gap-1.5 font-medium text-[#d0d6e0]">
-                <Eye className="w-3.5 h-3.5 text-[#ff69b4]" />
+                <Eye className="w-3.5 h-3.5 text-[#fcfdff]" />
                 Unique Opens
               </span>
-              <span className="px-1.5 py-0.2 rounded text-[9px] bg-[#ff69b4]/15 text-[#ff69b4] font-mono">
+              <span className="px-1.5 py-0.2 rounded text-[9px] bg-white/[0.1] text-[#fcfdff] font-mono">
                 {openRate.toFixed(1)}%
               </span>
             </div>
@@ -401,7 +401,7 @@ export const AnalyticsApp: React.FC = () => {
         <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <LineChartIcon className="w-4 h-4 text-[#ff69b4]" />
+              <LineChartIcon className="w-4 h-4 text-[#fcfdff]" />
               <span className="font-semibold text-[#f7f8f8]">
                 Throughput Time-Series Horizon (24 Hours)
               </span>
@@ -416,11 +416,11 @@ export const AnalyticsApp: React.FC = () => {
                 onClick={() => setShowVolume(!showVolume)}
                 className={`flex items-center gap-1.5 px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                   showVolume
-                    ? "bg-[#ff69b4]/15 border-[#ff69b4]/40 text-[#ff69b4]"
+                    ? "bg-white/[0.1] border-white/[0.25] text-[#fcfdff]"
                     : "bg-[#141516] border-[#23252a] text-[#62666d]"
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-[#ff69b4]" />
+                <span className="w-2 h-2 rounded-full bg-[#fcfdff]" />
                 <span>Total Volume</span>
               </button>
 
@@ -458,8 +458,8 @@ export const AnalyticsApp: React.FC = () => {
             >
               <defs>
                 <linearGradient id="volumeGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ff69b4" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#ff69b4" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.0" />
                 </linearGradient>
                 <linearGradient id="deliveredGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#27a644" stopOpacity="0.2" />
@@ -503,7 +503,7 @@ export const AnalyticsApp: React.FC = () => {
                   />
                   <polyline
                     fill="none"
-                    stroke="#ff69b4"
+                    stroke="#fcfdff"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -547,7 +547,7 @@ export const AnalyticsApp: React.FC = () => {
                       cx={getX(i)}
                       cy={getY(d.volume)}
                       r={hoveredPoint === i ? 6 : 3.5}
-                      fill="#ff69b4"
+                      fill="#fcfdff"
                       className="cursor-pointer transition-all"
                       onMouseEnter={() => setHoveredPoint(i)}
                       onMouseLeave={() => setHoveredPoint(null)}
@@ -577,7 +577,7 @@ export const AnalyticsApp: React.FC = () => {
                 <div className="font-bold text-[#f7f8f8]">
                   Hour: {timelineData[hoveredPoint].hour}
                 </div>
-                <div className="text-[#ff69b4]">
+                <div className="text-[#fcfdff]">
                   Volume: {timelineData[hoveredPoint].volume.toLocaleString()}
                 </div>
                 <div className="text-[#27a644]">
@@ -599,7 +599,7 @@ export const AnalyticsApp: React.FC = () => {
           <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-[#f7f8f8] flex items-center gap-2">
-                <PieChartIcon className="w-4 h-4 text-[#ff69b4]" />
+                <PieChartIcon className="w-4 h-4 text-[#fcfdff]" />
                 Delivery Outcomes Breakdown (Pie / Donut)
               </span>
               <span className="text-[10px] text-[#27a644] font-mono">
@@ -839,7 +839,7 @@ export const AnalyticsApp: React.FC = () => {
             {/* Top Modal Controls (Hidden during print) */}
             <div className="px-5 py-3.5 bg-[#0f1118] border-b border-[#232734] flex items-center justify-between print:hidden">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#ff69b4]" />
+                <ShieldCheck className="w-4 h-4 text-[#fcfdff]" />
                 <span className="font-bold text-sm text-[#f7f8f8]">White-Label Client Deliverability Audit Exporter</span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   Ready for Presentation
@@ -859,7 +859,7 @@ export const AnalyticsApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-4 py-1.5 rounded-lg bg-[#ff69b4] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
+                  className="px-4 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-[#ff52a8] text-[#0a0a0c] font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print / Save PDF</span>
@@ -880,14 +880,14 @@ export const AnalyticsApp: React.FC = () => {
               {/* White-Label Customizable Header */}
               <div className="p-5 rounded-xl bg-[#12141d] border border-[#232736] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="space-y-1 flex-1">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#ff69b4] font-bold">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#fcfdff] font-bold">
                     Auditing Practice / Agency
                   </div>
                   <input
                     type="text"
                     value={clientAgencyName}
                     onChange={(e) => setClientAgencyName(e.target.value)}
-                    className="w-full text-base font-bold text-[#f7f8f8] bg-transparent border-b border-dashed border-[#3a4054] focus:border-[#ff69b4] focus:outline-none py-0.5 print:border-none"
+                    className="w-full text-base font-bold text-[#f7f8f8] bg-transparent border-b border-dashed border-[#3a4054] focus:border-white/40 focus:outline-none py-0.5 print:border-none"
                   />
                   <div className="text-[11px] text-[#8a8f98]">
                     Independent Technical Deliverability &amp; Protocol Verification Certificate
@@ -902,7 +902,7 @@ export const AnalyticsApp: React.FC = () => {
                     type="text"
                     value={clientAccountName}
                     onChange={(e) => setClientAccountName(e.target.value)}
-                    className="text-sm font-semibold text-[#ff69b4] bg-transparent border-b border-dashed border-[#3a4054] focus:border-[#ff69b4] focus:outline-none py-0.5 text-left md:text-right print:border-none"
+                    className="text-sm font-semibold text-[#fcfdff] bg-transparent border-b border-dashed border-[#3a4054] focus:border-white/40 focus:outline-none py-0.5 text-left md:text-right print:border-none"
                   />
                   <div className="text-[10px] text-[#62666d] font-mono">
                     Audit Ref: AUD-{new Date().getFullYear()}-{Math.floor(1000 + Math.random() * 9000)} &bull; {new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
@@ -971,7 +971,7 @@ export const AnalyticsApp: React.FC = () => {
               <div className="rounded-xl bg-[#10121a] border border-[#1f2433] p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-[#1f2433] pb-2">
                   <span className="font-bold text-xs text-[#f7f8f8] flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#ff69b4]" />
+                    <ShieldCheck className="w-4 h-4 text-[#fcfdff]" />
                     RFC Authentication &amp; Standards Compliance
                   </span>
                   <span className="text-[10px] text-[#27a644] font-mono font-bold">5 / 5 Checks Passed</span>

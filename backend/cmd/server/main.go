@@ -39,10 +39,13 @@ func main() {
 	workerPool := ingest.NewWorkerPool(redisCli, appStore)
 	workerPool.Start()
 
+	// Launch Autonomous 60-Second Workflow & Sequence Cadence Daemon
+	appStore.StartAutonomousWorkflowDaemon(context.Background(), 60*time.Second)
+
 	// Launch Autonomous Mailbox & IP Warmup Scheduler Daemon (evaluates daily ramp curves)
 	appStore.StartAutonomousWarmupWorker(context.Background(), 24*time.Hour)
 
-	// Launch Autonomous AI Conversational Warmup Peer Network Worker (exchanges simulated peer threads)
+	// Launch Autonomous AI Conversational Warmup Peer Network Worker (exchanges live peer ESMTP packets)
 	store.StartAIWarmupBackgroundWorker(context.Background(), appStore, 30*time.Minute)
 
 	// Launch Autonomous Drip Sequence Cadence Worker (evaluates follow-up delays and stops on reply)

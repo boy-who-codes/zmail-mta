@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useWindowManager } from "../../context/WindowManagerContext";
+import { getRoundcubeUrl } from "../../lib/roundcube";
 import { useTour } from "../../context/TourContext";
 import { APPS, APP_CATEGORIES } from "../../data/mockData";
 import {
@@ -56,6 +57,10 @@ export const Dock: React.FC = () => {
   const { startSystemTour, hasSeenAppTour, startAppTour } = useTour();
 
   const openApp = (appId: any) => {
+    if (appId === "webmail") {
+      window.open(getRoundcubeUrl(), "_blank");
+      return;
+    }
     rawOpenApp(appId);
     if (!hasSeenAppTour(appId)) {
       setTimeout(() => {
@@ -95,12 +100,7 @@ export const Dock: React.FC = () => {
               const cat = APP_CATEGORIES.find((c) => c.name === hoveredApp.category);
               return (
                 <span
-                  className="text-[9px] font-mono px-1.5 py-0.5 rounded uppercase shrink-0 font-bold"
-                  style={{
-                    backgroundColor: `${cat?.color || "#ff69b4"}20`,
-                    color: cat?.color || "#ff69b4",
-                    border: `1px solid ${cat?.color || "#ff69b4"}40`,
-                  }}
+                  className="text-[9px] font-mono px-1.5 py-0.5 rounded uppercase shrink-0 font-bold bg-white/10 text-white/90 border border-white/20"
                 >
                   {cat?.shortLabel || hoveredApp.category}
                 </span>
@@ -112,6 +112,14 @@ export const Dock: React.FC = () => {
           </p>
           <div className="flex items-center justify-between pt-1.5 mt-1.5 border-t border-[#1e2330] text-[9px] font-mono">
             {(() => {
+              if (hoveredApp.id === "webmail") {
+                return (
+                  <span className="text-white/90 flex items-center gap-1 font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white text-black" />
+                    Opens Roundcube in New Window ↗
+                  </span>
+                );
+              }
               const openInst = windows.find((w) => w.appId === hoveredApp.id);
               const isOpen = !!openInst && !openInst.isMinimized;
               return (
@@ -151,7 +159,7 @@ export const Dock: React.FC = () => {
                     onMouseLeave={handleMouseLeave}
                     className={`w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-200 hover:-translate-y-1.5 active:scale-95 cursor-pointer ${
                       isFocused
-                        ? "bg-[#1f2024] border border-[#ff69b4]/50 shadow-md shadow-[#ff69b4]/20"
+                        ? "bg-[#1f2024] border border-white/40 shadow-lg shadow-white/5"
                         : isOpen
                         ? "bg-[#18191a] border border-[#34343a]"
                         : "bg-[#141516] border border-[#23252a] hover:bg-[#1a1b1d]"
@@ -160,7 +168,7 @@ export const Dock: React.FC = () => {
                     <Icon
                       className={`w-4.5 h-4.5 sm:w-5 sm:h-5 md:w-5.5 md:h-5.5 lg:w-6 lg:h-6 transition-colors ${
                         isFocused
-                          ? "text-[#ff69b4]"
+                          ? "text-white"
                           : isOpen
                           ? "text-[#f7f8f8]"
                           : "text-[#8a8f98] hover:text-[#d0d6e0]"
@@ -174,7 +182,7 @@ export const Dock: React.FC = () => {
                       <div
                         className={`rounded-full transition-all ${
                           isFocused
-                            ? "bg-[#ff69b4] w-1.5 sm:w-2 h-1 sm:h-1.5"
+                            ? "bg-[#ff2e88] w-1.5 sm:w-2 h-1 sm:h-1.5 shadow-[0_0_8px_rgba(255,46,136,0.85)]"
                             : openInstance.isMinimized
                             ? "bg-[#3e3e44] w-1 sm:w-1.5 h-1 sm:h-1.5"
                             : "bg-[#8a8f98] w-1 sm:w-1.5 h-1 sm:h-1.5"
@@ -200,17 +208,17 @@ export const Dock: React.FC = () => {
                     id: "action-tour",
                     title: "System Guided Tour (i)",
                     category: "Help & Overview",
-                    description: "Restart the comprehensive interactive tour of MailOps at any time.",
+                    description: "Restart the comprehensive interactive tour of HawkMTA at any time.",
                     shortTitle: "Tour",
                   },
                   e
                 )
               }
               onMouseLeave={handleMouseLeave}
-              className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-gradient-to-tr from-[#141516] to-[#1c1d25] border border-[#ff69b4]/50 hover:bg-[#ff69b4]/15 hover:border-[#ff69b4] shadow-md transition-all duration-200 hover:-translate-y-1.5 active:scale-95 cursor-pointer group"
-              title="Start MailOps Guided Tour"
+              className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-[#141516] border border-white/20 hover:bg-white/10 hover:border-white/40 shadow-md transition-all duration-200 hover:-translate-y-1.5 active:scale-95 cursor-pointer group"
+              title="Start HawkMTA Guided Tour"
             >
-              <Info className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#ff69b4] group-hover:scale-110 transition-transform" />
+              <Info className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white/70 group-hover:text-white group-hover:scale-110 transition-transform" />
             </button>
             <div className="h-1.5 mt-0.5 sm:mt-1" />
           </div>
@@ -225,17 +233,17 @@ export const Dock: React.FC = () => {
                     id: "action-lock",
                     title: "Lock Session",
                     category: "Security",
-                    description: "Immediately lock the desktop and return to the secure GNOME login panel.",
+                    description: "Immediately lock the desktop and return to the secure HawkMTA login panel.",
                     shortTitle: "Lock",
                   },
                   e
                 )
               }
               onMouseLeave={handleMouseLeave}
-              className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-[#141516] border border-[#ff69b4]/30 hover:bg-[#ff69b4]/10 hover:border-[#ff69b4] transition-all duration-200 hover:-translate-y-1.5 active:scale-95 cursor-pointer"
+              className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-[#141516] border border-white/20 hover:bg-white/10 hover:border-white/40 transition-all duration-200 hover:-translate-y-1.5 active:scale-95 cursor-pointer"
               title="Lock Screen"
             >
-              <Lock className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#ff69b4]" />
+              <Lock className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white/70 hover:text-white" />
             </button>
             <div className="h-1.5 mt-0.5 sm:mt-1" />
           </div>

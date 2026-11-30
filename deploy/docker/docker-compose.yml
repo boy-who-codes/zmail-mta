@@ -20,7 +20,7 @@ services:
   # 1. High-Speed Inbound & Outbound MTA Daemon
   kumomta:
     container_name: mailops-mta
-    hostname: mta.mailops.local
+    hostname: ${SMTP_HOSTNAME:-mta.local}
     image: ghcr.io/kumocorp/kumomta:latest
     restart: unless-stopped
     command: ["/opt/kumomta/sbin/kumod", "--policy", "/opt/kumomta/etc/policy/init.lua", "--user", "kumod"]
@@ -28,7 +28,7 @@ services:
       - "${SMTP_PORT:-25}:2525"             # Public SMTP Inbound (Port 25)
       - "${SMTP_ALT_PORT:-2525}:2525"       # Alternate unprivileged SMTP (Port 2525)
       - "${SMTP_SUBMISSION_PORT:-587}:2525" # Secure submission (Port 587)
-      - "8000:8000"                         # Internal HTTP Management & Injection API
+      - "127.0.0.1:8000:8000"               # Internal HTTP Management & Injection API (loopback only)
     volumes:
       - ./policy:/opt/kumomta/etc/policy:ro
       - ./spool:/var/spool/kumomta
@@ -65,7 +65,7 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis-data:/data
     networks:
@@ -80,7 +80,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - "${API_PORT:-8080}:8080"
+      - "127.0.0.1:${API_PORT:-8080}:8080"
     volumes:
       - ../../backend/data:/app/data
       - ../../cred.txt:/app/cred.txt:ro
@@ -111,7 +111,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
     environment:
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
     depends_on:
@@ -122,7 +122,7 @@ services:
   # 6. Self-Hosted IMAP Server (Dovecot for Outlook / Thunderbird / Apple Mail)
   dovecot:
     container_name: mailops-dovecot
-    hostname: imap.mailops.local
+    hostname: ${IMAP_HOSTNAME:-imap.local}
     image: docker-dovecot:latest
     build:
       context: ./dovecot
@@ -137,6 +137,32 @@ services:
       - ./policy/tls.crt:/etc/dovecot/tls.crt:ro
       - ./policy/tls.key:/etc/dovecot/tls.key:ro
       - ./spool/mail:/var/mail
+    networks:
+      - mailops-net
+
+  # 7. Official Roundcube Webmail Client
+  roundcube:
+    container_name: mailops-roundcube
+    image: roundcube/roundcubemail:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ROUNDCUBE_PORT:-8085}:80"
+    volumes:
+      - ./roundcube/roundcube-alias.conf:/etc/apache2/conf-enabled/roundcube-alias.conf:ro
+      - ./roundcube/custom.inc.php:/var/roundcube/config/custom.inc.php:ro
+      - ./roundcube/entrypoint-custom.sh:/entrypoint-tasks/post-setup/10-custom.sh:ro
+      - ./roundcube/styles.min.css:/tmp/custom-roundcube/styles.min.css:ro
+      - ./roundcube/logo.svg:/tmp/custom-roundcube/logo.svg:ro
+    environment:
+      - ROUNDCUBEMAIL_DEFAULT_HOST=dovecot
+      - ROUNDCUBEMAIL_DEFAULT_PORT=143
+      - ROUNDCUBEMAIL_SMTP_SERVER=kumomta
+      - ROUNDCUBEMAIL_SMTP_PORT=2525
+      - ROUNDCUBEMAIL_SKIN=elastic
+      - ROUNDCUBEMAIL_REQUEST_PATH=/roundcube/
+    depends_on:
+      - dovecot
+      - kumomta
     networks:
       - mailops-net
 

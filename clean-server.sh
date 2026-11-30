@@ -22,8 +22,8 @@ if [ ! -f "cred.txt" ]; then
         MAILOS ENTERPRISE MASTER CREDENTIALS
 ==================================================
 
-Master Email / Username: zekea.me
-Master Password:         zekea@mta#kumo
+Master Email / Username: admin
+Master Password:         hawkmta@admin#2026
 Role:                    master_admin
 Authority:               Full System Control & Exclusive Tenant Creation
 
@@ -159,7 +159,7 @@ cat <<'EOF' > backend/data/mailops-state.json
     "require_verified_domain": true,
     "one_click_unsubscribe": true,
     "custom_legal_footer": "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
-    "company_address": "MailOS Infrastructure Group",
+    "company_address": "HawkMTA Infrastructure Group",
     "branding_enabled": true
   },
   "playbooks": [],

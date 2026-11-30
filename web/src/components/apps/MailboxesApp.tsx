@@ -33,6 +33,9 @@ import {
   Inbox,
   SendHorizontal,
   ThumbsUp,
+  ExternalLink,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {
   Mailbox,
@@ -66,6 +69,7 @@ import {
   triggerAIWarmupRound,
 } from "../../lib/api";
 import { copyToClipboardSafe } from "../../lib/clipboard";
+import { getRoundcubeUrl } from "../../lib/roundcube";
 
 export const MailboxesApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"pools" | "mailboxes" | "warmup" | "ai_network" | "simulator">("pools");
@@ -108,7 +112,7 @@ export const MailboxesApp: React.FC = () => {
   const [mbFirstName, setMbFirstName] = useState("");
   const [mbLastName, setMbLastName] = useState("");
   const [mbDepartment, setMbDepartment] = useState("Growth Outbound");
-  const [mbDomain, setMbDomain] = useState("zmail.local");
+  const [mbDomain, setMbDomain] = useState("hawkmta.local");
   const [mbIPPool, setMbIPPool] = useState("default");
   const [mbDailyLimit, setMbDailyLimit] = useState(400);
   const [mbHourlyLimit, setMbHourlyLimit] = useState(50);
@@ -118,6 +122,10 @@ export const MailboxesApp: React.FC = () => {
   const [mbSMTPPort, setMbSMTPPort] = useState(2525);
   const [mbSMTPUser, setMbSMTPUser] = useState("");
   const [mbSMTPPass, setMbSMTPPass] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [credentialsModalMailbox, setCredentialsModalMailbox] = useState<Mailbox | null>(null);
+  const [showCredPassword, setShowCredPassword] = useState(false);
+  const [credCopied, setCredCopied] = useState(false);
   const [mbTLSMode, setMbTLSMode] = useState("starttls");
   const [mbSignature, setMbSignature] = useState("");
   const [mbWarmup, setMbWarmup] = useState(true);
@@ -158,7 +166,7 @@ export const MailboxesApp: React.FC = () => {
         .map((d: any) => d.domain || d.DomainName || d.domain_name)
         .filter(Boolean);
       setAvailableDomains(domNames);
-      if (domNames.length > 0 && mbDomain === "zmail.local") {
+      if (domNames.length > 0 && (mbDomain === "hawkmta.local" || mbDomain === "zmail.local")) {
         setMbDomain(domNames[0]);
       }
       if (domNames.length > 0 && bulkSelectedDomains.length === 0) {
@@ -307,13 +315,22 @@ export const MailboxesApp: React.FC = () => {
     }
   };
 
+  const generateSecurePassword = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*";
+    let pwd = "Hawk_";
+    for (let i = 0; i < 10; i++) {
+      pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return pwd;
+  };
+
   const resetMailboxForm = () => {
     setMbEmail("");
     setMbDisplayName("");
     setMbFirstName("");
     setMbLastName("");
     setMbDepartment("Growth Outbound");
-    setMbDomain("zmail.local");
+    setMbDomain(availableDomains[0] || "hawkmta.local");
     setMbIPPool("default");
     setMbDailyLimit(400);
     setMbHourlyLimit(50);
@@ -322,7 +339,8 @@ export const MailboxesApp: React.FC = () => {
     setMbSMTPHost("127.0.0.1");
     setMbSMTPPort(2525);
     setMbSMTPUser("");
-    setMbSMTPPass("");
+    setMbSMTPPass(generateSecurePassword());
+    setShowPassword(false);
     setMbTLSMode("starttls");
     setMbSignature("");
     setMbWarmup(true);
@@ -347,7 +365,8 @@ export const MailboxesApp: React.FC = () => {
     setMbSMTPHost("127.0.0.1");
     setMbSMTPPort(2525);
     setMbSMTPUser(mb.email);
-    setMbSMTPPass("");
+    setMbSMTPPass(mb.password || "");
+    setShowPassword(false);
     setTestResult(null);
     setShowAddMailboxModal(true);
   };
@@ -489,7 +508,7 @@ export const MailboxesApp: React.FC = () => {
       {/* TOP HEADER */}
       <div className="flex items-center justify-between px-6 py-4 bg-[#0c0d12] border-b border-[#20242e] shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff69b4] to-[#c71585] flex items-center justify-center shadow-lg shadow-[#ff69b4]/20">
+          <div className="w-9 h-9 rounded-xl bg-[#14151c] border border-white/20 flex items-center justify-center shadow-lg shadow-black/70">
             <MailboxIcon className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -511,7 +530,7 @@ export const MailboxesApp: React.FC = () => {
             disabled={loading}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1b1f2b] border border-[#262c3b] text-xs text-[#d0d6e0] transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#ff69b4]" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#fcfdff]" : ""}`} />
             <span>Sync Live</span>
           </button>
           {activeTab === "pools" && (
@@ -523,7 +542,7 @@ export const MailboxesApp: React.FC = () => {
                 setPoolSelectedMailboxes(mailboxes.map((m) => m.id));
                 setShowAddPoolModal(true);
               }}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-[#ff69b4]/20"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-black/70"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Mailbox Pool</span>
@@ -547,7 +566,7 @@ export const MailboxesApp: React.FC = () => {
                   resetMailboxForm();
                   setShowAddMailboxModal(true);
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-[#ff69b4]/20 cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-black/70 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Sender Mailbox</span>
@@ -559,7 +578,7 @@ export const MailboxesApp: React.FC = () => {
 
       {/* NOTIFICATION BANNER */}
       {notice && (
-        <div className="bg-[#1a1420] border-b border-[#ff69b4]/40 px-6 py-2 text-xs text-[#ff69b4] flex items-center justify-between animate-fadeIn">
+        <div className="bg-[#1a1420] border-b border-white/[0.25] px-6 py-2 text-xs text-[#fcfdff] flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <Zap className="w-3.5 h-3.5" />
             <span>{notice}</span>
@@ -573,7 +592,7 @@ export const MailboxesApp: React.FC = () => {
       {/* METRIC STRIP */}
       <div className="grid grid-cols-4 gap-4 px-6 py-3 bg-[#0a0b0e] border-b border-[#1b1e26] shrink-0 text-xs">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#141720] border border-[#222736] flex items-center justify-center text-[#ff69b4]">
+          <div className="w-8 h-8 rounded-lg bg-[#141720] border border-[#222736] flex items-center justify-center text-[#fcfdff]">
             <Layers className="w-4 h-4" />
           </div>
           <div>
@@ -621,7 +640,7 @@ export const MailboxesApp: React.FC = () => {
           onClick={() => setActiveTab("pools")}
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all ${
             activeTab === "pools"
-              ? "border-[#ff69b4] text-[#ff69b4]"
+              ? "border-white/40 text-[#fcfdff]"
               : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
           }`}
         >
@@ -633,7 +652,7 @@ export const MailboxesApp: React.FC = () => {
           onClick={() => setActiveTab("mailboxes")}
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all ${
             activeTab === "mailboxes"
-              ? "border-[#ff69b4] text-[#ff69b4]"
+              ? "border-white/40 text-[#fcfdff]"
               : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
           }`}
         >
@@ -645,7 +664,7 @@ export const MailboxesApp: React.FC = () => {
           onClick={() => setActiveTab("warmup")}
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all ${
             activeTab === "warmup"
-              ? "border-[#ff69b4] text-[#ff69b4]"
+              ? "border-white/40 text-[#fcfdff]"
               : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
           }`}
         >
@@ -660,7 +679,7 @@ export const MailboxesApp: React.FC = () => {
           }}
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all ${
             activeTab === "ai_network"
-              ? "border-[#ff69b4] text-[#ff69b4]"
+              ? "border-white/40 text-[#fcfdff]"
               : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
           }`}
         >
@@ -678,7 +697,7 @@ export const MailboxesApp: React.FC = () => {
           }}
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all ${
             activeTab === "simulator"
-              ? "border-[#ff69b4] text-[#ff69b4]"
+              ? "border-white/40 text-[#fcfdff]"
               : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
           }`}
         >
@@ -707,7 +726,7 @@ export const MailboxesApp: React.FC = () => {
                 return (
                   <div
                     key={p.id}
-                    className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] hover:border-[#ff69b4]/40 transition-all flex flex-col justify-between space-y-4"
+                    className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] hover:border-white/[0.25] transition-all flex flex-col justify-between space-y-4"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -758,7 +777,7 @@ export const MailboxesApp: React.FC = () => {
                       <div className="mt-4">
                         <div className="text-[11px] font-semibold text-[#8a8f98] mb-2 flex items-center justify-between">
                           <span>Assigned Mailboxes ({assignedCount})</span>
-                          <span className="text-[10px] text-[#ff69b4]">Multi-sender rotation</span>
+                          <span className="text-[10px] text-[#fcfdff]">Multi-sender rotation</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
                           {p.mailbox_ids && p.mailbox_ids.length > 0 ? (
@@ -790,7 +809,7 @@ export const MailboxesApp: React.FC = () => {
                           setActiveTab("simulator");
                           setTimeout(runSimulation, 50);
                         }}
-                        className="text-[#ff69b4] hover:underline flex items-center gap-1 font-semibold"
+                        className="text-[#fcfdff] hover:underline flex items-center gap-1 font-semibold"
                       >
                         Simulate Rotation <ArrowRight className="w-3 h-3" />
                       </button>
@@ -835,7 +854,7 @@ export const MailboxesApp: React.FC = () => {
                       <tr key={mb.id} className="hover:bg-[#131620] transition-colors">
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-[#ff69b4]/10 border border-[#ff69b4]/30 text-[#ff69b4] flex items-center justify-center font-bold text-xs">
+                            <div className="w-7 h-7 rounded-full bg-white/[0.08] border border-white/[0.2] text-[#fcfdff] flex items-center justify-center font-bold text-xs">
                               {mb.display_name ? mb.display_name[0] : "M"}
                             </div>
                             <div>
@@ -909,6 +928,24 @@ export const MailboxesApp: React.FC = () => {
                         <td className="py-3.5 px-4 text-right">
                           <div className="flex items-center justify-end gap-1">
                             <button
+                              onClick={() => {
+                                setCredentialsModalMailbox(mb);
+                                setShowCredPassword(false);
+                                setCredCopied(false);
+                              }}
+                              className="p-1.5 rounded-lg bg-[#141720] hover:bg-white/[0.12] text-[#8a8f98] hover:text-[#fcfdff] transition-colors cursor-pointer"
+                              title={`View Credentials & Inbox Settings for ${mb.email}`}
+                            >
+                              <Key className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => window.open(getRoundcubeUrl(), "_blank")}
+                              className="p-1.5 rounded-lg bg-[#141720] hover:bg-white/10 text-[#8a8f98] hover:text-white/90 transition-colors cursor-pointer"
+                              title={`Open Roundcube Webmail for ${mb.email}`}
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </button>
+                            <button
                               onClick={() => openEditMailbox(mb)}
                               className="p-1.5 rounded-lg bg-[#141720] hover:bg-[#1f2433] text-[#8a8f98] hover:text-white transition-colors"
                               title="Edit Mailbox"
@@ -950,7 +987,7 @@ export const MailboxesApp: React.FC = () => {
                   <select
                     value={simPoolId}
                     onChange={(e) => setSimPoolId(e.target.value)}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
                   >
                     {pools.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -965,7 +1002,7 @@ export const MailboxesApp: React.FC = () => {
                   <select
                     value={simStrategy}
                     onChange={(e) => setSimStrategy(e.target.value)}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
                   >
                     <option value="least_utilized">Least Utilized (% of Daily Quota)</option>
                     <option value="round_robin">Pure Round Robin</option>
@@ -978,7 +1015,7 @@ export const MailboxesApp: React.FC = () => {
                   <button
                     onClick={runSimulation}
                     disabled={simRunning}
-                    className="w-full py-2 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-[#ff69b4]/20 flex items-center justify-center gap-1.5"
+                    className="w-full py-2 rounded-xl bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-black/70 flex items-center justify-center gap-1.5"
                   >
                     <Zap className={`w-3.5 h-3.5 ${simRunning ? "animate-spin" : ""}`} />
                     <span>Run Simulation</span>
@@ -1002,13 +1039,13 @@ export const MailboxesApp: React.FC = () => {
                         <div key={email} className="space-y-1">
                           <div className="flex justify-between text-xs font-mono">
                             <span className="text-[#f7f8f8]">{email}</span>
-                            <span className="text-[#ff69b4] font-bold">
+                            <span className="text-[#fcfdff] font-bold">
                               {count} messages ({sharePct}%)
                             </span>
                           </div>
                           <div className="w-full h-2 rounded-full bg-[#181b24] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#ff69b4] to-[#a855f7]"
+                              className="h-full rounded-full bg-[#fcfdff] text-black font-semibold hover:bg-white"
                               style={{ width: `${sharePct}%` }}
                             />
                           </div>
@@ -1036,7 +1073,7 @@ export const MailboxesApp: React.FC = () => {
                           <span className="text-white">{item.recipient}</span>
                         </div>
                         <div className="flex items-center gap-2 text-[11px]">
-                          <ArrowRight className="w-3 h-3 text-[#ff69b4]" />
+                          <ArrowRight className="w-3 h-3 text-[#fcfdff]" />
                           <span className="text-[#3b9eff] font-semibold">{item.sender_name}</span>
                           <span className="text-[#8a8f98]">({item.sender_email})</span>
                         </div>
@@ -1298,7 +1335,7 @@ export const MailboxesApp: React.FC = () => {
 
                           <div className="flex items-center justify-between mt-2 text-[10px] font-mono text-[#8a8f98]">
                             <span className="text-[#3b9eff] truncate max-w-[140px]">{thread.sender_mailbox}</span>
-                            <ArrowRight className="w-3 h-3 text-[#ff69b4] shrink-0" />
+                            <ArrowRight className="w-3 h-3 text-[#fcfdff] shrink-0" />
                             <span className="text-amber-300 truncate max-w-[140px]">{thread.peer_mailbox}</span>
                           </div>
 
@@ -1452,8 +1489,8 @@ export const MailboxesApp: React.FC = () => {
                     disabled={!!editingMailbox}
                     value={mbEmail}
                     onChange={(e) => setMbEmail(e.target.value)}
-                    placeholder="sarah@growth.zmail.local"
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none disabled:opacity-50"
+                    placeholder="sarah@growth.hawkmta.local"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none disabled:opacity-50"
                   />
                 </div>
                 <div>
@@ -1464,7 +1501,7 @@ export const MailboxesApp: React.FC = () => {
                     value={mbDisplayName}
                     onChange={(e) => setMbDisplayName(e.target.value)}
                     placeholder="Sarah Jenkins"
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1477,7 +1514,7 @@ export const MailboxesApp: React.FC = () => {
                     value={mbFirstName}
                     onChange={(e) => setMbFirstName(e.target.value)}
                     placeholder="Sarah"
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1487,7 +1524,7 @@ export const MailboxesApp: React.FC = () => {
                     value={mbLastName}
                     onChange={(e) => setMbLastName(e.target.value)}
                     placeholder="Jenkins"
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1497,9 +1534,52 @@ export const MailboxesApp: React.FC = () => {
                     value={mbDepartment}
                     onChange={(e) => setMbDepartment(e.target.value)}
                     placeholder="Outbound"
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
+              </div>
+
+              {/* Dedicated Inbox & Webmail Password */}
+              <div className="p-3.5 rounded-xl bg-[#141724] border border-[#262d40] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                    <Key className="w-3.5 h-3.5 text-[#fcfdff]" />
+                    <span>Inbox &amp; Webmail Password *</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMbSMTPPass(generateSecurePassword())}
+                    className="text-[10px] text-[#fcfdff] hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Generate Strong Password</span>
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required={!editingMailbox}
+                    value={mbSMTPPass}
+                    onChange={(e) => setMbSMTPPass(e.target.value)}
+                    placeholder={editingMailbox ? "Leave blank to keep existing password" : "Enter or generate mailbox password..."}
+                    className="w-full bg-[#0d0f17] border border-[#2a3145] rounded-xl pl-3 pr-20 py-2.5 text-xs text-white font-mono focus:border-white/40 focus:ring-1 focus:ring-white/[0.15] focus:outline-none"
+                  />
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="px-2 py-1 text-[10px] text-[#8a8f98] hover:text-white bg-[#1a1f2e] rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                    >
+                      {showPassword ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      <span>{showPassword ? "Hide" : "Show"}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-[10px] text-[#8a8f98] leading-relaxed">
+                  Used by this mailbox to log into <strong>Roundcube Webmail</strong>, <strong>Dovecot IMAP (:143 / :993)</strong>, and <strong>HawkMTA SMTP (:2525 / :587)</strong>.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1508,7 +1588,7 @@ export const MailboxesApp: React.FC = () => {
                   <select
                     value={mbIPPool}
                     onChange={(e) => setMbIPPool(e.target.value)}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                   >
                     <option value="default">default</option>
                     {ipPools.map((p) => (
@@ -1526,7 +1606,7 @@ export const MailboxesApp: React.FC = () => {
                     max={100}
                     value={mbWeight}
                     onChange={(e) => setMbWeight(Number(e.target.value))}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1538,7 +1618,7 @@ export const MailboxesApp: React.FC = () => {
                     type="number"
                     value={mbDailyLimit}
                     onChange={(e) => setMbDailyLimit(Number(e.target.value))}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1547,7 +1627,7 @@ export const MailboxesApp: React.FC = () => {
                     type="number"
                     value={mbHourlyLimit}
                     onChange={(e) => setMbHourlyLimit(Number(e.target.value))}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1556,7 +1636,7 @@ export const MailboxesApp: React.FC = () => {
                     type="number"
                     value={mbMinInterval}
                     onChange={(e) => setMbMinInterval(Number(e.target.value))}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1568,95 +1648,8 @@ export const MailboxesApp: React.FC = () => {
                   value={mbSignature}
                   onChange={(e) => setMbSignature(e.target.value)}
                   placeholder="<p>--<br><strong>Sarah Jenkins</strong><br>VP Growth Engineering</p>"
-                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl p-2.5 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none resize-none"
+                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl p-2.5 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none resize-none"
                 />
-              </div>
-
-              {/* SMTP Connection & Live Handshake Tester */}
-              <div className="p-3.5 rounded-xl bg-[#12141c] border border-[#202534] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                    <Server className="w-3.5 h-3.5 text-[#ff69b4]" />
-                    <span>SMTP Handshake &amp; Credentials</span>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#8a8f98]">Port 2525 / 587 ESMTP</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[10px] font-semibold text-[#8a8f98]">SMTP Server Host</label>
-                    <input
-                      type="text"
-                      value={mbSMTPHost}
-                      onChange={(e) => setMbSMTPHost(e.target.value)}
-                      placeholder="127.0.0.1 or mail.domain.com"
-                      className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-semibold text-[#8a8f98]">SMTP Port</label>
-                    <input
-                      type="number"
-                      value={mbSMTPPort}
-                      onChange={(e) => setMbSMTPPort(Number(e.target.value))}
-                      className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[10px] font-semibold text-[#8a8f98]">SMTP Username</label>
-                    <input
-                      type="text"
-                      value={mbSMTPUser}
-                      onChange={(e) => setMbSMTPUser(e.target.value)}
-                      placeholder={mbEmail || "username"}
-                      className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-semibold text-[#8a8f98]">SMTP Password / Token</label>
-                    <input
-                      type="password"
-                      value={mbSMTPPass}
-                      onChange={(e) => setMbSMTPPass(e.target.value)}
-                      placeholder="••••••••••••"
-                      className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  <button
-                    type="button"
-                    onClick={handleTestConnection}
-                    disabled={testingConnection}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1c2230] hover:bg-[#252d40] border border-[#30384f] text-[11px] text-white transition-all cursor-pointer"
-                  >
-                    <Zap className={`w-3 h-3 text-[#ff69b4] ${testingConnection ? "animate-spin" : ""}`} />
-                    <span>{testingConnection ? "Testing Handshake..." : "⚡ Test SMTP Handshake"}</span>
-                  </button>
-                  {testResult && (
-                    <div className="flex items-center gap-1.5 text-[11px]">
-                      {testResult.success ? (
-                        <span className="text-[#27a644] flex items-center gap-1 font-mono">
-                          <Check className="w-3.5 h-3.5" /> Handshake OK ({testResult.latency_ms}ms)
-                        </span>
-                      ) : (
-                        <span className="text-rose-400 flex items-center gap-1 font-mono">
-                          <XCircle className="w-3.5 h-3.5" /> Handshake failed
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {testResult && !testResult.success && (
-                  <div className="p-2 rounded-lg bg-rose-950/30 border border-rose-500/30 text-rose-300 text-[10px] font-mono break-all">
-                    {testResult.message}
-                  </div>
-                )}
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-[#20242e]">
@@ -1665,7 +1658,7 @@ export const MailboxesApp: React.FC = () => {
                     type="checkbox"
                     checked={mbWarmup}
                     onChange={(e) => setMbWarmup(e.target.checked)}
-                    className="accent-[#ff69b4]"
+                    className="accent-white"
                   />
                   <span className="text-xs text-[#d0d6e0]">Enable automated warmup ramp-up</span>
                 </label>
@@ -1682,7 +1675,7 @@ export const MailboxesApp: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-[#ff69b4]/20"
+                    className="px-4 py-2 rounded-xl bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-black/70"
                   >
                     {editingMailbox ? "Save Changes" : "Create Mailbox"}
                   </button>
@@ -1724,7 +1717,7 @@ export const MailboxesApp: React.FC = () => {
                   value={poolName}
                   onChange={(e) => setPoolName(e.target.value)}
                   placeholder="e.g. Growth Outbound Tier-1"
-                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-[#ff69b4]/60 focus:outline-none"
+                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-white/40/60 focus:outline-none"
                 />
               </div>
 
@@ -1735,7 +1728,7 @@ export const MailboxesApp: React.FC = () => {
                   value={poolDesc}
                   onChange={(e) => setPoolDesc(e.target.value)}
                   placeholder="High-reputation verified sender pool for customer acquisition"
-                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-[#ff69b4]/60 focus:outline-none"
+                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white focus:border-white/40/60 focus:outline-none"
                 />
               </div>
 
@@ -1744,7 +1737,7 @@ export const MailboxesApp: React.FC = () => {
                 <select
                   value={poolStrategy}
                   onChange={(e: any) => setPoolStrategy(e.target.value)}
-                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-[#ff69b4]/60 focus:outline-none"
+                  className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                 >
                   <option value="least_utilized">Least Utilized (% of Daily Quota)</option>
                   <option value="round_robin">Pure Round Robin</option>
@@ -1776,7 +1769,7 @@ export const MailboxesApp: React.FC = () => {
                                 setPoolSelectedMailboxes(poolSelectedMailboxes.filter((id) => id !== mb.id));
                               }
                             }}
-                            className="accent-[#ff69b4]"
+                            className="accent-white"
                           />
                           <span className="font-semibold text-white">{mb.display_name}</span>
                           <span className="text-[11px] font-mono text-[#8a8f98]">({mb.email})</span>
@@ -1801,7 +1794,7 @@ export const MailboxesApp: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-[#ff69b4]/20"
+                  className="px-4 py-2 rounded-xl bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-black/70"
                 >
                   {editingPool ? "Save Changes" : "Create Pool"}
                 </button>
@@ -1919,7 +1912,7 @@ export const MailboxesApp: React.FC = () => {
                           }}
                           className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-[#ff69b4]/20 border-[#ff69b4]/50 text-[#ff69b4] font-bold"
+                              ? "bg-white/[0.12] border-white/[0.35] text-[#fcfdff] font-bold"
                               : "bg-[#141720] border-[#262c3b] text-[#8a8f98] hover:text-white"
                           }`}
                         >
@@ -2021,7 +2014,7 @@ export const MailboxesApp: React.FC = () => {
                       {bulkCreatedList.map((mb) => (
                         <tr key={mb.id} className="hover:bg-[#181b24]">
                           <td className="py-2 px-3 text-white font-medium">{mb.email}</td>
-                          <td className="py-2 px-3 text-[#ff69b4]">{mb.password}</td>
+                          <td className="py-2 px-3 text-[#fcfdff]">{mb.password}</td>
                           <td className="py-2 px-3 text-[#8a8f98]">mail.{mb.domain}</td>
                           <td className="py-2 px-3 text-[#27a644]">Active (Pool: {mb.ip_pool_id})</td>
                         </tr>
@@ -2040,13 +2033,149 @@ export const MailboxesApp: React.FC = () => {
                       setShowBulkModal(false);
                       setBulkCreatedList([]);
                     }}
-                    className="px-5 py-2 rounded-xl bg-[#ff69b4] hover:bg-[#ff52a5] text-black font-semibold text-xs cursor-pointer shadow-md shadow-[#ff69b4]/20"
+                    className="px-5 py-2 rounded-xl bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs cursor-pointer shadow-md shadow-black/70"
                   >
                     Done
                   </button>
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: MAILBOX CONNECTION & INBOX CREDENTIALS */}
+      {credentialsModalMailbox && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[#0f1117] border border-[#262c3b] shadow-2xl p-6 space-y-4 animate-scaleUp">
+            <div className="flex items-center justify-between pb-3 border-b border-[#20242e]">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-xl bg-white/[0.08] border border-white/[0.2] text-[#fcfdff]">
+                  <Key className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-white">Mailbox Inbox &amp; Client Credentials</h3>
+                  <p className="text-[11px] text-[#8a8f98]">
+                    Connection settings for Roundcube, Outlook, and IMAP/SMTP clients.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setCredentialsModalMailbox(null)}
+                className="text-[#8a8f98] hover:text-white text-sm cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              {/* Email / Username */}
+              <div>
+                <label className="text-[10px] uppercase font-bold text-[#8a8f98] block mb-1">
+                  Mailbox User / Username
+                </label>
+                <div className="flex items-center gap-2 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 font-mono text-white">
+                  <span className="flex-1 truncate">{credentialsModalMailbox.email}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      copyToClipboardSafe(credentialsModalMailbox.email);
+                      showToast("Username copied to clipboard.");
+                    }}
+                    className="p-1 hover:text-[#fcfdff] text-[#8a8f98] transition-colors cursor-pointer"
+                    title="Copy Username"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[10px] uppercase font-bold text-[#8a8f98]">
+                    Inbox / Webmail Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowCredPassword(!showCredPassword)}
+                    className="text-[10px] text-[#fcfdff] hover:underline cursor-pointer"
+                  >
+                    {showCredPassword ? "Hide" : "Reveal Password"}
+                  </button>
+                </div>
+                <div className="flex items-center gap-2 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 font-mono text-white">
+                  <span className="flex-1 tracking-wider truncate">
+                    {showCredPassword
+                      ? credentialsModalMailbox.password || "(Password hidden in hash)"
+                      : "••••••••••••••••"}
+                  </span>
+                  {credentialsModalMailbox.password && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        copyToClipboardSafe(credentialsModalMailbox.password || "");
+                        setCredCopied(true);
+                        showToast("Mailbox password copied to clipboard.");
+                        setTimeout(() => setCredCopied(false), 2000);
+                      }}
+                      className="p-1 hover:text-[#fcfdff] text-[#8a8f98] transition-colors cursor-pointer"
+                      title="Copy Password"
+                    >
+                      {credCopied ? <Check className="w-3.5 h-3.5 text-[#27a644]" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Connection Specs Table */}
+              <div className="p-3 rounded-xl bg-[#141720] border border-[#222736] space-y-2">
+                <span className="text-[10px] font-bold text-[#8a8f98] uppercase tracking-wider block">
+                  Wire Ports &amp; Host Configuration
+                </span>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-[#0e1017] border border-[#1f2433] text-[11px] font-mono">
+                  <span className="text-[#8a8f98] font-sans text-[10px]">Server Host:</span>
+                  <span className="text-[#3b9eff] font-bold select-all">{typeof window !== "undefined" ? window.location.hostname : "your-server-ip"}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="p-2 rounded-lg bg-[#0e1017] border border-[#1f2433]">
+                    <span className="text-[#8a8f98] block text-[9px] uppercase font-sans">Incoming IMAP</span>
+                    <span className="text-white font-bold">Port 143</span> <span className="text-[#8a8f98] text-[9px]">(STARTTLS)</span>
+                    <div className="text-[10px] text-[#27a644]">SSL: 993</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0e1017] border border-[#1f2433]">
+                    <span className="text-[#8a8f98] block text-[9px] uppercase font-sans">Outgoing SMTP</span>
+                    <span className="text-white font-bold">Port 2525</span> <span className="text-[#8a8f98] text-[9px]">(Submission)</span>
+                    <div className="text-[10px] text-[#3b9eff]">Port 587 ESMTP</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="pt-2 flex items-center justify-between border-t border-[#20242e]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mb = credentialsModalMailbox;
+                    setCredentialsModalMailbox(null);
+                    openEditMailbox(mb);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#1a1f2e] hover:bg-[#252c40] text-white text-[11px] font-medium border border-[#30384f] transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  <Edit2 className="w-3 h-3" />
+                  <span>Change Password</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.open(getRoundcubeUrl(), "_blank");
+                  }}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-[11px] transition-all shadow-md shadow-black/70 cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>Launch Roundcube ↗</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

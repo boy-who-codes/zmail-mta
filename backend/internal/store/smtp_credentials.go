@@ -27,7 +27,7 @@ func hashPassword(p string) string {
 func generateSecureToken(length int) string {
 	bytes := make([]byte, length)
 	if _, err := rand.Read(bytes); err != nil {
-		return fmt.Sprintf("zmail_%d", time.Now().UnixNano())
+		return fmt.Sprintf("hawkmta_%d", time.Now().UnixNano())
 	}
 	return hex.EncodeToString(bytes)
 }
@@ -66,7 +66,7 @@ func (s *Store) AddSMTPCredential(username, password, description, poolID string
 
 	rawPass := strings.TrimSpace(password)
 	if rawPass == "" {
-		rawPass = "zm_" + generateSecureToken(12)
+		rawPass = "hm_" + generateSecureToken(12)
 	}
 
 	if poolID == "" {
@@ -128,7 +128,7 @@ func (s *Store) ToggleSMTPCredential(id string, enabled bool) error {
 // AuthenticateSMTP verifies SMTP AUTH LOGIN or AUTH PLAIN credentials
 // Supports:
 // 1. Direct SMTP Credentials (username + password)
-// 2. API Key Authentication (any active API key can be used as password with username 'api' or 'zmail')
+// 2. API Key Authentication (any active API key can be used as password with username 'api' or 'hawkmta')
 func (s *Store) AuthenticateSMTP(username, password string) (bool, string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -158,8 +158,8 @@ func (s *Store) AuthenticateSMTP(username, password string) (bool, string, error
 		}
 	}
 
-	// 2. Check API Key fallback (Username "api" or "zmail" or matching KeyPrefix)
-	if strings.EqualFold(cleanUser, "api") || strings.EqualFold(cleanUser, "zmail") || strings.HasPrefix(cleanUser, "mops_") {
+	// 2. Check API Key fallback (Username "api" or "hawkmta" or matching KeyPrefix)
+	if strings.EqualFold(cleanUser, "api") || strings.EqualFold(cleanUser, "hawkmta") || strings.HasPrefix(cleanUser, "mops_") {
 		for _, key := range s.apiKeys {
 			if key.Status == "active" && key.Key == cleanPass {
 				return true, "default", nil

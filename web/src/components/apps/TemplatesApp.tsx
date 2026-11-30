@@ -45,10 +45,10 @@ const STARTER_TEMPLATES: Array<Partial<Template>> = [
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0b0c0e; color: #e5e7eb; margin: 0; padding: 32px 16px; }
     .card { max-width: 580px; margin: 0 auto; background: #14161b; border: 1px solid #282b34; border-radius: 12px; padding: 36px 32px; }
-    .logo { color: #ff69b4; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 24px; }
+    .logo { color: #fcfdff; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 24px; }
     h1 { font-size: 24px; font-weight: 600; color: #ffffff; margin: 0 0 16px; }
     p { font-size: 15px; line-height: 1.6; color: #9ca3af; margin: 0 0 20px; }
-    .button { display: inline-block; background: #ff69b4; color: #000000; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 24px; border-radius: 8px; margin: 12px 0 24px; }
+    .button { display: inline-block; background: #fcfdff; color: #000000; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 24px; border-radius: 8px; margin: 12px 0 24px; }
     .footer { font-size: 12px; color: #6b7280; border-top: 1px solid #23262f; padding-top: 20px; margin-top: 24px; }
     .footer a { color: #9ca3af; text-decoration: underline; }
   </style>
@@ -165,7 +165,7 @@ export const TemplatesApp: React.FC = () => {
     setHtmlBody(`<div style="font-family: sans-serif; padding: 24px; background: #0c0d10; color: #fff;">
   <h2>Hello {{first_name | 'there'}},</h2>
   <p>Here is your delivery update from {{company | 'MailOps'}}.</p>
-  <p><a href="{{cta_url | '#'}}" style="color: #ff69b4;">Confirm Email &rarr;</a></p>
+  <p><a href="{{cta_url | '#'}}" style="color: #fcfdff;">Confirm Email &rarr;</a></p>
 </div>`);
     setTextBody("Hello {{first_name | 'there'}},\n\nHere is your update from {{company | 'MailOps'}}.\nConfirm: {{cta_url | '#'}}");
   };
@@ -312,7 +312,7 @@ export const TemplatesApp: React.FC = () => {
       {/* Top Header / App Navigation */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-[#101217] border-b border-[#21242d] shrink-0">
         <div className="flex items-center gap-3">
-          <div className="p-1.5 rounded-lg bg-[#ff69b4]/10 text-[#ff69b4] border border-[#ff69b4]/20">
+          <div className="p-1.5 rounded-lg bg-white/[0.08] text-[#fcfdff] border border-white/[0.15]">
             <FileCode2 className="w-5 h-5" />
           </div>
           <div>
@@ -334,7 +334,7 @@ export const TemplatesApp: React.FC = () => {
             onClick={() => setActiveTab("editor")}
             className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium transition-all ${
               activeTab === "editor"
-                ? "bg-[#ff69b4] text-black font-semibold shadow-sm"
+                ? "bg-[#fcfdff] text-black font-semibold shadow-sm"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -348,7 +348,7 @@ export const TemplatesApp: React.FC = () => {
             }}
             className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium transition-all ${
               activeTab === "radar"
-                ? "bg-[#ff69b4] text-black font-semibold shadow-sm"
+                ? "bg-[#fcfdff] text-black font-semibold shadow-sm"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -382,13 +382,13 @@ export const TemplatesApp: React.FC = () => {
                   placeholder="Filter templates..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-2 py-1.5 bg-[#14161d] border border-[#262a35] rounded-md text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#ff69b4]"
+                  className="w-full pl-8 pr-2 py-1.5 bg-[#14161d] border border-[#262a35] rounded-md text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/40"
                 />
               </div>
               <button
                 onClick={handleNewTemplate}
                 title="Create New Template"
-                className="p-1.5 rounded-md bg-[#ff69b4]/10 text-[#ff69b4] hover:bg-[#ff69b4]/20 border border-[#ff69b4]/30 transition-colors"
+                className="p-1.5 rounded-md bg-white/[0.08] text-[#fcfdff] hover:bg-white/[0.12] border border-white/[0.2] transition-colors"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -408,7 +408,7 @@ export const TemplatesApp: React.FC = () => {
                   </p>
                   <button
                     onClick={() => handleLoadStarter(STARTER_TEMPLATES[0])}
-                    className="w-full py-1.5 px-2 bg-[#1b1e27] hover:bg-[#252936] text-[11px] text-[#ff69b4] rounded border border-[#2f3444] transition-all flex items-center justify-center gap-1.5"
+                    className="w-full py-1.5 px-2 bg-[#1b1e27] hover:bg-[#252936] text-[11px] text-[#fcfdff] rounded border border-[#2f3444] transition-all flex items-center justify-center gap-1.5"
                   >
                     <Sparkles className="w-3 h-3" />
                     Load Starter Boilerplate
@@ -424,7 +424,7 @@ export const TemplatesApp: React.FC = () => {
                       onClick={() => selectTemplate(t)}
                       className={`w-full text-left p-2.5 rounded-lg transition-all ${
                         isSelected
-                          ? "bg-[#181b24] border border-[#ff69b4]/30 shadow-sm"
+                          ? "bg-[#181b24] border border-white/[0.2] shadow-sm"
                           : "hover:bg-[#12141a] border border-transparent"
                       }`}
                     >
@@ -458,7 +458,7 @@ export const TemplatesApp: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Template Name"
-                  className="bg-[#171a23] border border-[#2b303e] rounded px-3 py-1 text-xs font-semibold text-white focus:outline-none focus:border-[#ff69b4] w-64"
+                  className="bg-[#171a23] border border-[#2b303e] rounded px-3 py-1 text-xs font-semibold text-white focus:outline-none focus:border-white/40 w-64"
                 />
                 {selectedTemplate && (
                   <span className="text-[10px] font-mono text-zinc-500 px-1.5 py-0.5 rounded bg-[#171a23]">
@@ -480,7 +480,7 @@ export const TemplatesApp: React.FC = () => {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#ff69b4] hover:bg-[#ff7ab8] text-black text-xs font-semibold rounded-md shadow-sm transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#fcfdff] hover:bg-[#ff7ab8] text-black text-xs font-semibold rounded-md shadow-sm transition-all"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? "Saving..." : "Save Template"}
@@ -497,14 +497,14 @@ export const TemplatesApp: React.FC = () => {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Subject line with {{first_name}} tags..."
-                  className="flex-1 bg-[#14161e] border border-[#262a36] rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#ff69b4]"
+                  className="flex-1 bg-[#14161e] border border-[#262a36] rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-white/40"
                 />
               </div>
 
               {/* Dynamic tag pills */}
               <div className="flex items-center gap-1.5 flex-wrap pt-1">
                 <span className="text-[10px] font-mono text-zinc-500 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-[#ff69b4]" /> Insert Tokens:
+                  <Sparkles className="w-3 h-3 text-[#fcfdff]" /> Insert Tokens:
                 </span>
                 {["first_name", "company", "account_id", "cta_url", "unsubscribe_url"].map((tag) => (
                   <button
@@ -530,7 +530,7 @@ export const TemplatesApp: React.FC = () => {
                   onClick={() => setBodyMode("html")}
                   className={`px-2.5 py-1 rounded text-xs font-mono transition-all ${
                     bodyMode === "html"
-                      ? "bg-[#1f232e] text-[#ff69b4] font-semibold"
+                      ? "bg-[#1f232e] text-[#fcfdff] font-semibold"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -540,7 +540,7 @@ export const TemplatesApp: React.FC = () => {
                   onClick={() => setBodyMode("text")}
                   className={`px-2.5 py-1 rounded text-xs font-mono transition-all ${
                     bodyMode === "text"
-                      ? "bg-[#1f232e] text-[#ff69b4] font-semibold"
+                      ? "bg-[#1f232e] text-[#fcfdff] font-semibold"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -560,7 +560,7 @@ export const TemplatesApp: React.FC = () => {
                   value={htmlBody}
                   onChange={(e) => setHtmlBody(e.target.value)}
                   placeholder="Paste or write responsive HTML email template with {{handlebars}} variables..."
-                  className="w-full h-full p-4 bg-transparent text-xs font-mono text-zinc-200 resize-none focus:outline-none leading-relaxed selection:bg-[#ff69b4]/30"
+                  className="w-full h-full p-4 bg-transparent text-xs font-mono text-zinc-200 resize-none focus:outline-none leading-relaxed selection:bg-white/[0.18]"
                   spellCheck={false}
                 />
               ) : (
@@ -568,7 +568,7 @@ export const TemplatesApp: React.FC = () => {
                   value={textBody}
                   onChange={(e) => setTextBody(e.target.value)}
                   placeholder="Plain text fallback email body..."
-                  className="w-full h-full p-4 bg-transparent text-xs font-mono text-zinc-200 resize-none focus:outline-none leading-relaxed selection:bg-[#ff69b4]/30"
+                  className="w-full h-full p-4 bg-transparent text-xs font-mono text-zinc-200 resize-none focus:outline-none leading-relaxed selection:bg-white/[0.18]"
                   spellCheck={false}
                 />
               )}
@@ -578,7 +578,7 @@ export const TemplatesApp: React.FC = () => {
             <div className="p-3 bg-[#0d0f14] border-t border-[#1f222b]">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-[#ff69b4]" /> Live Test Merge Variables
+                  <Zap className="w-3.5 h-3.5 text-[#fcfdff]" /> Live Test Merge Variables
                 </span>
                 <span className="text-[10px] text-zinc-500">Values replace tokens in preview in real-time</span>
               </div>
@@ -590,7 +590,7 @@ export const TemplatesApp: React.FC = () => {
                 ) : (
                   detectedVariables.map((v) => (
                     <div key={v} className="flex items-center gap-1.5 bg-[#14161e] px-2 py-1 rounded border border-[#242733]">
-                      <span className="text-[10px] font-mono text-[#ff69b4] shrink-0">{v}:</span>
+                      <span className="text-[10px] font-mono text-[#fcfdff] shrink-0">{v}:</span>
                       <input
                         type="text"
                         value={testVariables[v] || ""}
@@ -610,7 +610,7 @@ export const TemplatesApp: React.FC = () => {
             {/* Preview Toolbar */}
             <div className="p-3 bg-[#111319] border-b border-[#1f222b] flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-[#ff69b4]" />
+                <Eye className="w-4 h-4 text-[#fcfdff]" />
                 <span className="text-xs font-semibold text-white">Live Render Preview</span>
               </div>
 
@@ -620,7 +620,7 @@ export const TemplatesApp: React.FC = () => {
                   onClick={() => setPreviewDevice("desktop")}
                   className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
                     previewDevice === "desktop"
-                      ? "bg-[#ff69b4] text-black font-semibold"
+                      ? "bg-[#fcfdff] text-black font-semibold"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -630,7 +630,7 @@ export const TemplatesApp: React.FC = () => {
                   onClick={() => setPreviewDevice("mobile")}
                   className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
                     previewDevice === "mobile"
-                      ? "bg-[#ff69b4] text-black font-semibold"
+                      ? "bg-[#fcfdff] text-black font-semibold"
                       : "text-zinc-400 hover:text-white"
                   }`}
                 >
@@ -850,7 +850,7 @@ export const TemplatesApp: React.FC = () => {
           {/* Actionable Recommendations & Audit Checklist */}
           <div className="bg-[#111319] border border-[#21242e] rounded-xl p-5 shadow-xl">
             <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-[#ff69b4]" />
+              <ShieldAlert className="w-4 h-4 text-[#fcfdff]" />
               Automated Compliance Recommendations
             </h3>
             <div className="space-y-2.5">

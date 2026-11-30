@@ -35,19 +35,19 @@ export const TourOverlay: React.FC = () => {
 
     return (
       <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-        <div className="relative w-full max-w-lg bg-[#0d0e12] border border-[#ff69b4]/40 rounded-2xl shadow-2xl overflow-hidden shadow-[#ff69b4]/10">
+        <div className="relative w-full max-w-lg bg-[#0d0e12] border border-white/[0.25] rounded-2xl shadow-2xl overflow-hidden shadow-black/50">
           {/* Top Header Glow */}
-          <div className="h-1 bg-gradient-to-r from-[#ff69b4] via-[#a855f7] to-[#3b82f6]" />
+          <div className="h-1 bg-gradient-to-r from-white/30 via-white/10 to-transparent" />
 
           {/* Modal Header */}
           <div className="p-6 pb-4 flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#ff69b4]/10 border border-[#ff69b4]/30 flex items-center justify-center">
-                <Compass className="w-5 h-5 text-[#ff69b4]" />
+              <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center">
+                <Compass className="w-5 h-5 text-[#fcfdff]" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#ff69b4]/15 text-[#ff69b4] border border-[#ff69b4]/30 uppercase tracking-wider font-semibold">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.1] text-[#fcfdff] border border-white/[0.2] uppercase tracking-wider font-semibold">
                     {activeAppTour.appName} Tour
                   </span>
                   <span className="text-xs text-slate-400 font-mono">
@@ -70,7 +70,7 @@ export const TourOverlay: React.FC = () => {
           {/* Modal Content */}
           <div className="px-6 py-2 space-y-4">
             {step.tagline && (
-              <p className="text-xs font-medium text-[#ff69b4]/90 flex items-center gap-1.5">
+              <p className="text-xs font-medium text-white/90 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 {step.tagline}
               </p>
@@ -104,7 +104,7 @@ export const TourOverlay: React.FC = () => {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === appTourStep
-                      ? "w-6 bg-[#ff69b4]"
+                      ? "w-6 bg-[#fcfdff]"
                       : "w-1.5 bg-slate-700 hover:bg-slate-500"
                   }`}
                 />
@@ -124,7 +124,7 @@ export const TourOverlay: React.FC = () => {
 
               <button
                 onClick={nextAppTourStep}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-[#ff69b4] to-[#a855f7] hover:brightness-110 rounded-lg shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#fcfdff] text-black font-semibold hover:bg-white hover:brightness-110 rounded-lg shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 {isLast ? "Got It!" : "Next"}
                 {!isLast && <ChevronRight className="w-3.5 h-3.5" />}
@@ -144,19 +144,19 @@ export const TourOverlay: React.FC = () => {
 
     return (
       <div className="fixed inset-0 z-[99999] bg-black/65 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-        <div className="relative w-full max-w-lg bg-[#0b0c10] border border-[#ff69b4]/50 rounded-2xl shadow-2xl overflow-hidden shadow-[#ff69b4]/20">
+        <div className="relative w-full max-w-lg bg-[#0b0c10] border border-white/[0.35] rounded-2xl shadow-2xl overflow-hidden shadow-black/70">
           {/* Top Gradient Stripe */}
-          <div className="h-1.5 bg-gradient-to-r from-[#ff69b4] via-[#c084fc] to-[#38bdf8]" />
+          <div className="h-1.5 bg-gradient-to-r from-white/30 via-white/10 to-transparent" />
 
           {/* Modal Header */}
           <div className="p-6 pb-4 flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#ff69b4]/15 border border-[#ff69b4]/40 flex items-center justify-center shadow-inner">
-                <Laptop className="w-5 h-5 text-[#ff69b4]" />
+              <div className="w-11 h-11 rounded-2xl bg-white/[0.1] border border-white/[0.25] flex items-center justify-center shadow-inner">
+                <Laptop className="w-5 h-5 text-[#fcfdff]" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#ff69b4]/20 text-[#ff69b4] border border-[#ff69b4]/30 uppercase tracking-wider font-bold">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.12] text-[#fcfdff] border border-white/[0.2] uppercase tracking-wider font-bold">
                     {step.badge || "System Tour"}
                   </span>
                   <span className="text-xs text-slate-400 font-mono">
@@ -179,7 +179,7 @@ export const TourOverlay: React.FC = () => {
           {/* Modal Content */}
           <div className="px-6 py-2 space-y-4">
             {step.tagline && (
-              <p className="text-xs font-semibold text-[#ff69b4] flex items-center gap-1.5">
+              <p className="text-xs font-semibold text-[#fcfdff] flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 {step.tagline}
               </p>
@@ -213,7 +213,7 @@ export const TourOverlay: React.FC = () => {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === systemTourStep
-                      ? "w-7 bg-[#ff69b4]"
+                      ? "w-7 bg-[#fcfdff]"
                       : "w-1.5 bg-slate-700 hover:bg-slate-500"
                   }`}
                 />
@@ -240,7 +240,7 @@ export const TourOverlay: React.FC = () => {
 
               <button
                 onClick={nextSystemTourStep}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-[#ff69b4] to-[#a855f7] hover:brightness-110 rounded-lg shadow-lg shadow-[#ff69b4]/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#fcfdff] text-black font-semibold hover:bg-white hover:brightness-110 rounded-lg shadow-lg shadow-black/70 transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 {isLast ? "Explore MailOps" : "Next"}
                 {!isLast && <ChevronRight className="w-3.5 h-3.5" />}
