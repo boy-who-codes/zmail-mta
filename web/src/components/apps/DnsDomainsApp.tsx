@@ -234,7 +234,7 @@ export const DnsDomainsApp: React.FC = () => {
   const [cfSyncStatus, setCfSyncStatus] = useState<string>("");
   const [cfSyncError, setCfSyncError] = useState<string>("");
   const [cfServerStatus, setCfServerStatus] = useState<{ configured: boolean; auth_type?: string; email?: string } | null>(null);
-  const [cfTab, setCfTab] = useState<"domainconnect" | "auto" | "api" | "bind" | "script">("domainconnect");
+  const [cfTab, setCfTab] = useState<"domainconnect" | "auto" | "api" | "bind" | "script">("auto");
   const [dcData, setDcData] = useState<{
     apply_url: string;
     selector: string;
@@ -1441,20 +1441,6 @@ _dmarc 3600 IN TXT "${dmarcValue}"
             <div className="flex items-center gap-1.5 bg-[#14151a] p-1 rounded-lg border border-[#232734]">
               <button
                 type="button"
-                onClick={() => {
-                  setCfTab("domainconnect");
-                  loadDomainConnect(selectedDomain);
-                }}
-                className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
-                  cfTab === "domainconnect"
-                    ? "bg-[#f38020] text-white shadow-sm font-semibold"
-                    : "text-[#8a8f98] hover:text-white"
-                }`}
-              >
-                🌐 Domain Connect (Zero-Key)
-              </button>
-              <button
-                type="button"
                 onClick={() => setCfTab("auto")}
                 className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                   cfTab === "auto"
@@ -1466,7 +1452,9 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </button>
               <button
                 type="button"
-                onClick={() => setCfTab("bind")}
+                onClick={() => {
+                  setCfTab("bind");
+                }}
                 className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                   cfTab === "bind"
                     ? "bg-[#f38020] text-white shadow-sm font-semibold"
@@ -1486,6 +1474,20 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               >
                 💻 Session Script
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCfTab("domainconnect");
+                  loadDomainConnect(selectedDomain);
+                }}
+                className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
+                  cfTab === "domainconnect"
+                    ? "bg-[#f38020] text-white shadow-sm font-semibold"
+                    : "text-[#8a8f98] hover:text-white"
+                }`}
+              >
+                🌐 Domain Connect (Registry)
+              </button>
             </div>
           </div>
 
@@ -1498,12 +1500,12 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                   <div>
                     <h3 className="font-bold text-sm text-white flex items-center gap-2">
                       <span>Cloudflare Domain Connect</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 uppercase font-mono font-semibold">
-                        Zero-Key Approval
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase font-mono font-semibold">
+                        Requires Registry Approval
                       </span>
                     </h3>
                     <p className="text-[11px] text-[#8a8f98]">
-                      Publish all 5 authentication records directly in Cloudflare with 1-click authorization. Zero API keys or tokens needed.
+                      Requires <code className="text-[#f7f8f8]">hawkmta.com</code> to be approved in <code className="text-[#f7f8f8]">Domain-Connect/Templates</code>; otherwise Cloudflare returns 404. Use <strong>⚡ API Auto Sync</strong> for instant zero-approval publishing.
                     </p>
                   </div>
                 </div>
