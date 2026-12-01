@@ -46,7 +46,6 @@ import {
   syncCloudflareDNS,
   fetchCloudflareStatus,
   saveCloudflareCredentials,
-  fetchCloudflareDomainConnect,
   fetchDomainBindExport,
   fetchInfrastructureDetection,
   detectInfrastructureNow,
@@ -234,27 +233,7 @@ export const DnsDomainsApp: React.FC = () => {
   const [cfSyncStatus, setCfSyncStatus] = useState<string>("");
   const [cfSyncError, setCfSyncError] = useState<string>("");
   const [cfServerStatus, setCfServerStatus] = useState<{ configured: boolean; auth_type?: string; email?: string } | null>(null);
-  const [cfTab, setCfTab] = useState<"domainconnect" | "auto" | "api" | "bind" | "script">("auto");
-  const [dcData, setDcData] = useState<{
-    apply_url: string;
-    selector: string;
-    records: Array<{ type: string; name: string; content: string; ttl: number; description: string }>;
-    manual_zone_cf: string;
-  } | null>(null);
-  const [dcLoading, setDcLoading] = useState<boolean>(false);
-
-  const loadDomainConnect = async (domain: string) => {
-    if (!domain) return;
-    setDcLoading(true);
-    try {
-      const data = await fetchCloudflareDomainConnect(domain);
-      setDcData(data);
-    } catch (e) {
-      console.error("Domain connect error:", e);
-    } finally {
-      setDcLoading(false);
-    }
-  };
+  const [cfTab, setCfTab] = useState<"auto" | "api" | "bind" | "script">("auto");
 
   // Infrastructure auto-detection state
   const [infraInfo, setInfraInfo] = useState<InfrastructureInfo | null>(null);
@@ -683,7 +662,6 @@ _dmarc 3600 IN TXT "${dmarcValue}"
           <button
             onClick={() => {
               setSubScreen("cloudflare");
-              loadDomainConnect(selectedDomain);
             }}
             className={`px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer text-xs ${
               subScreen === "cloudflare"
@@ -940,10 +918,9 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                     setSubScreen("cloudflare");
                     setCfSyncError("");
                     setCfSyncStatus("");
-                    loadDomainConnect(selectedDomain);
                   }}
                   className="px-3.5 py-1.5 rounded bg-[#f38020] hover:bg-[#fa8b2c] text-white font-medium flex items-center gap-1.5 transition-colors shadow-sm text-xs cursor-pointer"
-                  title="Automatically publish DNS records to Cloudflare via API or Domain Connect"
+                  title="Automatically publish DNS records to Cloudflare via API or BIND Zone import"
                 >
                   <Cloud className="w-3.5 h-3.5" />
                   <span>Sync Cloudflare</span>
@@ -1474,105 +1451,10 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               >
                 💻 Session Script
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCfTab("domainconnect");
-                  loadDomainConnect(selectedDomain);
-                }}
-                className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
-                  cfTab === "domainconnect"
-                    ? "bg-[#f38020] text-white shadow-sm font-semibold"
-                    : "text-[#8a8f98] hover:text-white"
-                }`}
-              >
-                🌐 Domain Connect (Registry)
-              </button>
             </div>
           </div>
 
           <div className="max-w-2xl mx-auto w-full p-6">
-            {/* TAB 0: OFFICIAL CLOUDFLARE DOMAIN CONNECT (ZERO API KEYS) */}
-            {cfTab === "domainconnect" && (
-              <div className="space-y-4 bg-[#121316] border border-[#23252a] rounded-xl p-6 shadow-2xl">
-                <div className="flex items-center gap-2 pb-3 border-b border-[#23252a]">
-                  <Globe className="w-5 h-5 text-[#f38020]" />
-                  <div>
-                    <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                      <span>Cloudflare Domain Connect</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase font-mono font-semibold">
-                        Requires Registry Approval
-                      </span>
-                    </h3>
-                    <p className="text-[11px] text-[#8a8f98]">
-                      Requires <code className="text-[#f7f8f8]">hawkmta.com</code> to be approved in <code className="text-[#f7f8f8]">Domain-Connect/Templates</code>; otherwise Cloudflare returns 404. Use <strong>⚡ API Auto Sync</strong> for instant zero-approval publishing.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#0a0a0c] border border-[#1e2330] space-y-3 text-xs text-[#8a8f98]">
-                  <div className="flex items-center justify-between text-white font-medium">
-                    <span>Target Sending Domain:</span>
-                    <span className="font-mono text-[#fcfdff] text-sm">{selectedDomain || "No domain selected"}</span>
-                  </div>
-                  <p className="text-[11px] leading-relaxed">
-                    Uses the official <strong>Domain Connect</strong> open standard supported by Cloudflare. When you click authorize, Cloudflare opens its native consent dialog showing the exact records. You click approve, and Cloudflare provisions the zone automatically.
-                  </p>
-
-                  <div className="pt-2 flex items-center gap-3">
-                    <button
-                      type="button"
-                      disabled={dcLoading || !selectedDomain}
-                      onClick={() => {
-                        if (dcData?.apply_url) {
-                          window.open(dcData.apply_url, "_blank");
-                        } else {
-                          loadDomainConnect(selectedDomain);
-                        }
-                      }}
-                      className="px-5 py-2.5 bg-[#f38020] hover:bg-[#fa8b2c] text-white font-bold rounded-lg text-xs flex items-center gap-2 shadow-lg shadow-[#f38020]/25 transition-all cursor-pointer disabled:opacity-50"
-                    >
-                      <Cloud className="w-4 h-4" />
-                      <span>{dcLoading ? "Generating Request..." : "Authorize with Cloudflare ↗"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => loadDomainConnect(selectedDomain)}
-                      disabled={dcLoading}
-                      className="p-2.5 rounded-lg bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[#8a8f98] hover:text-white transition-colors cursor-pointer"
-                      title="Refresh configuration"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${dcLoading ? "animate-spin" : ""}`} />
-                    </button>
-                  </div>
-                </div>
-
-                {dcData && (
-                  <div className="space-y-2">
-                    <div className="text-[11px] font-semibold text-[#8a8f98] uppercase font-mono tracking-wider">
-                      Records Auto-Configured by Cloudflare ({dcData.records.length}):
-                    </div>
-                    <div className="space-y-1.5 text-xs font-mono">
-                      {dcData.records.map((rec, i) => (
-                        <div key={i} className="flex items-center justify-between p-2.5 rounded bg-[#0a0a0c] border border-[#1e2330]">
-                          <div className="flex items-center gap-2">
-                            <span className="px-1.5 py-0.5 rounded bg-[#23252a] text-[#f7f8f8] text-[10px] font-bold">
-                              {rec.type}
-                            </span>
-                            <span className="text-white font-medium text-[11px]">{rec.name}</span>
-                          </div>
-                          <span className="text-[#8a8f98] text-[10px] font-sans truncate max-w-[240px]">
-                            {rec.description}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* TAB 1: 1-CLICK AUTO SYNC */}
             {cfTab === "auto" && (
               <div className="space-y-4 bg-[#121316] border border-[#23252a] rounded-xl p-6 shadow-2xl">
