@@ -100,7 +100,7 @@ func main() {
 		log.Fatalf("Server forced to shutdown: %v", err)
 	}
 	workerPool.Stop()
-	appStore.Flush()
+	appStore.Close()
 	redisCli.Close()
 	fmt.Println("MAILOPS backend stopped cleanly.")
 }

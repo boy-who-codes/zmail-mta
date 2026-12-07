@@ -1,0 +1,245 @@
+[
+  {
+    "id": "rep-1796677762798037612",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:09:22.798038528Z"
+  },
+  {
+    "id": "rep-1796677762795146702",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:09:22.795147693Z"
+  },
+  {
+    "id": "rep-1796677703172754619",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:08:23.172756445Z"
+  },
+  {
+    "id": "rep-1796677582875257563",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:06:22.875258495Z"
+  },
+  {
+    "id": "rep-1796677582866182571",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:06:22.866183519Z"
+  },
+  {
+    "id": "rep-1796677582851260091",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:06:22.851261051Z"
+  },
+  {
+    "id": "rep-1796677562805974699",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:06:02.805975721Z"
+  },
+  {
+    "id": "rep-1796677562803236190",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:06:02.803237083Z"
+  },
+  {
+    "id": "rep-1796677562800065843",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:06:02.800066966Z"
+  },
+  {
+    "id": "rep-1796677462785292327",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:04:22.78530996Z"
+  },
+  {
+    "id": "rep-1796677462781119866",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:04:22.781120736Z"
+  },
+  {
+    "id": "rep-1796677462779224816",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:04:22.779225956Z"
+  },
+  {
+    "id": "rep-1796677462777179537",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:04:22.777180587Z"
+  },
+  {
+    "id": "rep-1796677342792286643",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.792287546Z"
+  },
+  {
+    "id": "rep-1796677342788702241",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.78870307Z"
+  },
+  {
+    "id": "rep-1796677342787848425",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.787849226Z"
+  },
+  {
+    "id": "rep-1796677342786990815",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.786991576Z"
+  },
+  {
+    "id": "rep-1796677342785903066",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.785903985Z"
+  },
+  {
+    "id": "rep-1796677342784570745",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.784571666Z"
+  },
+  {
+    "id": "rep-1796677342782834591",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.78283552Z"
+  },
+  {
+    "id": "rep-1796677342781543214",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.781544188Z"
+  },
+  {
+    "id": "rep-1796677342778998256",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:02:22.779002088Z"
+  },
+  {
+    "id": "rep-1796677282996364575",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:01:22.996365864Z"
+  },
+  {
+    "id": "rep-1796677282968237814",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:01:22.968238909Z"
+  },
+  {
+    "id": "rep-1796677252806006187",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:00:52.806007213Z"
+  },
+  {
+    "id": "rep-1796677222919681353",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:00:22.919682328Z"
+  },
+  {
+    "id": "rep-1796677222909537524",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|corestack.net",
+    "message": "Error/deferral spike on default → corestack.net (EWMA 96.1%, failures=20)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-07T21:00:22.909539673Z"
+  }
+]

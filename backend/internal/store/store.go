@@ -26,6 +26,7 @@ import (
 
 	"mailops.io/backend/internal/arf"
 	"mailops.io/backend/internal/bounce"
+	"mailops.io/backend/internal/db"
 	"mailops.io/backend/internal/dkim"
 	"mailops.io/backend/internal/ipdetect"
 	"mailops.io/backend/internal/ipmanager"
@@ -96,6 +97,7 @@ type Store struct {
 	workflows            map[string]models.Workflow
 	smtpCredentials      map[string]models.SMTPCredential
 	kumoAdmin            *kumomta.AdminClient
+	pg                   *db.PostgresDB
 	saveDirty            bool
 	saveCh               chan struct{}
 }
@@ -170,13 +172,35 @@ func NewStore(dataFile string) *Store {
 	s.initDefaultMailboxesLocked()
 	s.initDefaultSMTPCredentialsLocked()
 
-	// Load existing persistent state if file exists, with automatic fallback to .bak if corrupted or empty
-	data, err := os.ReadFile(dataFile)
-	if err != nil || len(data) == 0 {
-		if bakData, bakErr := os.ReadFile(dataFile + ".bak"); bakErr == nil && len(bakData) > 0 {
-			data = bakData
-			err = nil
-			log.Printf("[STORE] Notice: Restored persistent state from safety backup (%s.bak)", dataFile)
+	// Initialize PostgreSQL if DATABASE_URL is configured
+	if pgConn, pgErr := db.ConnectFromEnv(); pgErr != nil {
+		log.Printf("[STORE] PostgreSQL unavailable (%v) — using JSON fallback", pgErr)
+	} else if pgConn != nil {
+		s.pg = pgConn
+		log.Printf("[STORE] Connected to PostgreSQL primary database (50 max conns)")
+	}
+
+	// Load existing persistent state from PostgreSQL snapshot first, or migrate from JSON file
+	var loadedFromPG bool
+	var pgState PersistentState
+	if s.pg != nil {
+		if ok, pgErr := s.pg.LoadSnapshot(&pgState); pgErr == nil && ok {
+			loadedFromPG = true
+		}
+	}
+
+	var data []byte
+	var err error
+	if loadedFromPG {
+		data, err = json.Marshal(pgState)
+	} else {
+		data, err = os.ReadFile(dataFile)
+		if err != nil || len(data) == 0 {
+			if bakData, bakErr := os.ReadFile(dataFile + ".bak"); bakErr == nil && len(bakData) > 0 {
+				data = bakData
+				err = nil
+				log.Printf("[STORE] Notice: Restored persistent state from safety backup (%s.bak)", dataFile)
+			}
 		}
 	}
 	if err == nil && len(data) > 0 {
@@ -304,7 +328,28 @@ func NewStore(dataFile string) *Store {
 	s.saveCh = make(chan struct{}, 1)
 	go s.backgroundSaveLoop()
 
+	if s.pg != nil && !loadedFromPG {
+		s.mu.Lock()
+		s.saveLocked()
+		for _, ct := range s.contacts {
+			_ = s.pg.UpsertContact(ct)
+		}
+		for _, sp := range s.suppressions {
+			_ = s.pg.UpsertSuppression(sp)
+		}
+		s.mu.Unlock()
+		log.Printf("[STORE] Backfilled existing state into PostgreSQL")
+	}
+
 	return s
+}
+
+// Close flushes pending state and closes PostgreSQL connections cleanly.
+func (s *Store) Close() {
+	s.Flush()
+	if s.pg != nil {
+		s.pg.Close()
+	}
 }
 
 func (s *Store) backgroundSaveLoop() {
@@ -431,6 +476,12 @@ func (s *Store) saveLocked() {
 	}
 	for _, sc := range s.smtpCredentials {
 		state.SMTPCredentials = append(state.SMTPCredentials, sc)
+	}
+
+	if s.pg != nil {
+		if pgErr := s.pg.SaveSnapshot(state); pgErr != nil {
+			log.Printf("[STORE] Postgres snapshot sync warning: %v", pgErr)
+		}
 	}
 
 	dir := filepath.Dir(s.filePath)
@@ -1566,6 +1617,11 @@ func (s *Store) AddInboundMessage(id, sender, recipient, subject, pool string) {
 		s.messages = append([]models.QueuedMessage{msg}, s.messages...)
 	}
 	ml.GetBandit().RecordOutcome(pool, destDomain, true)
+	if s.pg != nil {
+		go func(m models.QueuedMessage, pg *db.PostgresDB) {
+			_ = pg.InsertMessageLog(m)
+		}(msg, s.pg)
+	}
 	s.scheduleSaveLocked()
 
 	// Check if this incoming message is a reply from a lead in an active sequence cadence
@@ -1718,6 +1774,11 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		s.messages = append([]models.QueuedMessage{msg}, s.messages...)
 	}
 	ml.GetBandit().RecordOutcome(pool, destDomain, true)
+	if s.pg != nil {
+		go func(m models.QueuedMessage, pg *db.PostgresDB) {
+			_ = pg.InsertMessageLog(m)
+		}(msg, s.pg)
+	}
 	s.scheduleSaveLocked()
 
 	return &models.InjectResponse{
@@ -2145,6 +2206,9 @@ func (s *Store) addSuppressionLocked(email, reason, sourceCode, tenant string) (
 			sp.Reason = reason
 			sp.SourceCode = sourceCode
 			s.suppressions[sp.ID] = sp
+			if s.pg != nil {
+				_ = s.pg.UpsertSuppression(sp)
+			}
 			s.saveLocked()
 			s.syncSuppressionListLocked()
 			return &sp, nil
@@ -3263,6 +3327,9 @@ func (s *Store) AddContact(c models.Contact) (*models.Contact, error) {
 	}
 	if c.CreatedAt.IsZero() {
 		c.CreatedAt = time.Now().UTC()
+	}
+	if s.pg != nil {
+		_ = s.pg.UpsertContact(c)
 	}
 	if c.LastActive == "" {
 		c.LastActive = "Never"
