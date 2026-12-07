@@ -30,7 +30,8 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
   const dragStart = useRef({ mouseX: 0, mouseY: 0, winX: 0, winY: 0 });
 
   const isResizing = useRef(false);
-  const resizeStart = useRef({ mouseX: 0, mouseY: 0, width: 0, height: 0 });
+  const resizeDir = useRef<"n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw">("se");
+  const resizeStart = useRef({ mouseX: 0, mouseY: 0, x: 0, y: 0, width: 0, height: 0 });
 
   const handleMouseDown = () => {
     focusWindow(instance.id);
@@ -53,15 +54,18 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
     e.preventDefault();
   };
 
-  // Resize handle
-  const handleResizeMouseDown = (e: React.MouseEvent) => {
+  // Resize handle (supports all 8 edges and corners)
+  const handleResizeMouseDown = (dir: "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw") => (e: React.MouseEvent) => {
     if (instance.isMaximized) return;
 
     focusWindow(instance.id);
     isResizing.current = true;
+    resizeDir.current = dir;
     resizeStart.current = {
       mouseX: e.clientX,
       mouseY: e.clientY,
+      x: instance.x,
+      y: instance.y,
       width: instance.width,
       height: instance.height,
     };
@@ -85,11 +89,35 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
       if (isResizing.current) {
         const deltaX = e.clientX - resizeStart.current.mouseX;
         const deltaY = e.clientY - resizeStart.current.mouseY;
+        const dir = resizeDir.current;
+        const minW = 480;
+        const minH = 340;
 
-        const newWidth = Math.max(640, Math.min(window.innerWidth, resizeStart.current.width + deltaX));
-        const newHeight = Math.max(420, Math.min(window.innerHeight - 100, resizeStart.current.height + deltaY));
+        let newX = resizeStart.current.x;
+        let newY = resizeStart.current.y;
+        let newW = resizeStart.current.width;
+        let newH = resizeStart.current.height;
 
-        updateWindowBounds(instance.id, { width: newWidth, height: newHeight });
+        if (dir.includes("e")) {
+          newW = Math.max(minW, Math.min(window.innerWidth - newX, resizeStart.current.width + deltaX));
+        }
+        if (dir.includes("s")) {
+          newH = Math.max(minH, Math.min(window.innerHeight - newY - 12, resizeStart.current.height + deltaY));
+        }
+        if (dir.includes("w")) {
+          const maxDelta = resizeStart.current.width - minW;
+          const clampedDelta = Math.min(maxDelta, Math.max(-resizeStart.current.x, deltaX));
+          newX = resizeStart.current.x + clampedDelta;
+          newW = resizeStart.current.width - clampedDelta;
+        }
+        if (dir.includes("n")) {
+          const maxDelta = resizeStart.current.height - minH;
+          const clampedDelta = Math.min(maxDelta, Math.max(36 - resizeStart.current.y, deltaY));
+          newY = resizeStart.current.y + clampedDelta;
+          newH = resizeStart.current.height - clampedDelta;
+        }
+
+        updateWindowBounds(instance.id, { x: newX, y: newY, width: newW, height: newH });
       }
     },
     [instance.id, instance.width, updateWindowBounds]
@@ -137,7 +165,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
         instance.isMaximized
           ? "fixed top-9 left-0 w-screen h-[calc(100vh-36px)] rounded-none border-x-0 border-b-0 border-t"
           : "absolute top-0 left-0 rounded-xl border"
-      } flex flex-col overflow-hidden shadow-2xl transition-all duration-150 ${
+      } flex flex-col overflow-hidden shadow-2xl transition-colors duration-150 ${
         isFocused
           ? accessibility?.enhancedFocus
             ? "border-[#ff2e88]/60 shadow-black/90 ring-2 ring-[#ff2e88]/30"
@@ -272,14 +300,24 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
         {children}
       </div>
 
-      {/* Resize Handle (bottom-right) */}
+      {/* 8-Way Resize Handles (Edges + Corners) */}
       {!instance.isMaximized && (
-        <div
-          onMouseDown={handleResizeMouseDown}
-          className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize flex items-center justify-center group"
-        >
-          <div className="w-1.5 h-1.5 border-r border-b border-[#3e3e44] group-hover:border-white/40 transition-colors" />
-        </div>
+        <>
+          <div onMouseDown={handleResizeMouseDown("n")} className="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
+          <div onMouseDown={handleResizeMouseDown("s")} className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
+          <div onMouseDown={handleResizeMouseDown("w")} className="absolute top-3 bottom-3 left-0 w-1.5 cursor-ew-resize z-30" />
+          <div onMouseDown={handleResizeMouseDown("e")} className="absolute top-3 bottom-3 right-0 w-1.5 cursor-ew-resize z-30" />
+          <div onMouseDown={handleResizeMouseDown("nw")} className="absolute top-0 left-0 w-3 h-3 cursor-nwse-resize z-40" />
+          <div onMouseDown={handleResizeMouseDown("ne")} className="absolute top-0 right-0 w-3 h-3 cursor-nesw-resize z-40" />
+          <div onMouseDown={handleResizeMouseDown("sw")} className="absolute bottom-0 left-0 w-3 h-3 cursor-nesw-resize z-40" />
+          <div
+            onMouseDown={handleResizeMouseDown("se")}
+            title="Drag to resize"
+            className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize z-40 flex items-center justify-center group"
+          >
+            <div className="w-2 h-2 border-r-2 border-b-2 border-[#4a4b55] group-hover:border-[#ff2e88] transition-colors" />
+          </div>
+        </>
       )}
     </div>
   );
