@@ -20,9 +20,19 @@ import {
   Mailbox,
   Lock,
   Save,
+  UserPlus,
+  Trash2,
 } from "lucide-react";
 import { useWindowManager, WallpaperId } from "../../context/WindowManagerContext";
-import { fetchSystemSettings, updateSystemSettings, SystemSettings } from "../../lib/api";
+import {
+  fetchSystemSettings,
+  updateSystemSettings,
+  SystemSettings,
+  fetchAdmins,
+  createAdmin,
+  deleteAdmin,
+  AdminUserRecord,
+} from "../../lib/api";
 
 const WALLPAPERS: { id: WallpaperId; name: string; desc: string; previewBg: string; borderAccent: string }[] = [
   {
@@ -71,8 +81,15 @@ const WALLPAPERS: { id: WallpaperId; name: string; desc: string; previewBg: stri
 
 export const SystemSettingsApp: React.FC = () => {
   const [selectedSection, setSelectedSection] = useState<
-    "wallpaper" | "accessibility" | "appearance" | "security" | "api" | "rotation" | "about"
+    "wallpaper" | "accessibility" | "appearance" | "security" | "admins" | "api" | "rotation" | "about"
   >("wallpaper");
+
+  const [primaryAdmin, setPrimaryAdmin] = useState<string>("");
+  const [adminUsers, setAdminUsers] = useState<AdminUserRecord[]>([]);
+  const [newAdminUsername, setNewAdminUsername] = useState("");
+  const [newAdminName, setNewAdminName] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
+  const [adminStatusMsg, setAdminStatusMsg] = useState<string | null>(null);
 
   const [sysSettings, setSysSettings] = useState<SystemSettings>({
     mailbox_rotation_enabled: true,
@@ -92,7 +109,41 @@ export const SystemSettingsApp: React.FC = () => {
     fetchSystemSettings()
       .then((s) => setSysSettings(s))
       .catch(() => {});
+    fetchAdmins()
+      .then((res) => {
+        setPrimaryAdmin(res.primary_admin || "");
+        setAdminUsers(res.admins || []);
+      })
+      .catch(() => {});
   }, []);
+
+  const handleCreateAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const created = await createAdmin({
+        username: newAdminUsername.trim(),
+        name: newAdminName.trim(),
+        password: newAdminPassword,
+      });
+      setAdminUsers((prev) => [...prev, created]);
+      setNewAdminUsername("");
+      setNewAdminName("");
+      setNewAdminPassword("");
+      setAdminStatusMsg(`Created system admin "${created.username}"`);
+      setTimeout(() => setAdminStatusMsg(null), 3500);
+    } catch (err: any) {
+      alert(err?.message || "Failed to create system admin");
+    }
+  };
+
+  const handleDeleteAdmin = async (id: string) => {
+    try {
+      await deleteAdmin(id);
+      setAdminUsers((prev) => prev.filter((a) => a.id !== id));
+    } catch (err: any) {
+      alert(err?.message || "Failed to delete system admin");
+    }
+  };
 
   const handleSaveSettings = async () => {
     try {
@@ -155,6 +206,16 @@ export const SystemSettingsApp: React.FC = () => {
         >
           <Shield className="w-3.5 h-3.5 text-[#fcfdff]" />
           <span>Organization & Access</span>
+        </button>
+
+        <button
+          onClick={() => setSelectedSection("admins")}
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors ${
+            selectedSection === "admins" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
+          }`}
+        >
+          <UserPlus className="w-3.5 h-3.5 text-[#ff2e88]" />
+          <span>System Admins</span>
         </button>
 
         <button
@@ -639,6 +700,95 @@ export const SystemSettingsApp: React.FC = () => {
               <Save className="w-3.5 h-3.5" />
               <span>Save Cluster Sending Policies</span>
             </button>
+          </div>
+        )}
+
+        {/* SYSTEM ADMINS SECTION */}
+        {selectedSection === "admins" && (
+          <div className="space-y-4 max-w-2xl">
+            <div>
+              <h3 className="text-sm font-bold text-[#f7f8f8]">System Administrators (Master Admin)</h3>
+              <p className="text-[11px] text-[#8a8f98]">
+                Create additional Master Administrator accounts. Tenants cannot view or access this panel.
+              </p>
+            </div>
+
+            {adminStatusMsg && (
+              <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#27a644] text-xs">
+                {adminStatusMsg}
+              </div>
+            )}
+
+            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#8a8f98]">Primary Root Admin</div>
+              <div className="flex items-center justify-between text-xs text-[#f7f8f8]">
+                <span className="font-mono">{primaryAdmin || "Configured via environment / cred.txt"}</span>
+                <span className="px-2 py-0.5 rounded bg-[#ff2e88]/15 border border-[#ff2e88]/30 text-[#ff2e88] text-[10px] font-mono">
+                  master_admin
+                </span>
+              </div>
+            </div>
+
+            <form onSubmit={handleCreateAdmin} className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+              <div className="text-xs font-semibold text-[#f7f8f8]">Add Additional Master Admin</div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={newAdminUsername}
+                  onChange={(e) => setNewAdminUsername(e.target.value)}
+                  placeholder="Username or email"
+                  className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={newAdminName}
+                  onChange={(e) => setNewAdminName(e.target.value)}
+                  placeholder="Display name"
+                  className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newAdminPassword}
+                  onChange={(e) => setNewAdminPassword(e.target.value)}
+                  placeholder="Password (min 8 chars)"
+                  className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-white hover:bg-[#e4e4e7] text-black font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Create System Admin</span>
+              </button>
+            </form>
+
+            <div className="space-y-2">
+              {adminUsers.map((adm) => (
+                <div
+                  key={adm.id}
+                  className="p-3 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between"
+                >
+                  <div>
+                    <div className="text-xs font-semibold text-[#f7f8f8]">{adm.name}</div>
+                    <div className="text-[11px] font-mono text-[#8a8f98]">
+                      {adm.username} &bull; created by {adm.created_by}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteAdmin(adm.id)}
+                    className="p-1.5 rounded-lg bg-[#ef4444]/10 hover:bg-[#ef4444]/20 text-[#ef4444] cursor-pointer"
+                    title="Remove admin"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

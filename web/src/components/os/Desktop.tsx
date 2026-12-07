@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useWindowManager, WallpaperId } from "../../context/WindowManagerContext";
+import { useWindowManager, WallpaperId, isAppAllowedForUser } from "../../context/WindowManagerContext";
 import { getRoundcubeUrl } from "../../lib/roundcube";
 import { APPS, APP_CATEGORIES } from "../../data/mockData";
 import { TopMenuBar } from "./TopMenuBar";
@@ -153,7 +153,8 @@ const WALLPAPER_PRESETS: Record<WallpaperId, { containerBg: string; overlay: Rea
 };
 
 export const Desktop: React.FC = () => {
-  const { windows, openApp: rawOpenApp, wallpaper, accessibility, isLocked } = useWindowManager();
+  const { windows, openApp: rawOpenApp, wallpaper, accessibility, isLocked, currentUser } = useWindowManager();
+  const visibleApps = APPS.filter((a) => isAppAllowedForUser(a.id, currentUser));
   const { hasSeenAppTour, startAppTour } = useTour();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [desktopViewMode, setDesktopViewMode] = useState<"sections" | "compact">("sections");
@@ -218,12 +219,13 @@ export const Desktop: React.FC = () => {
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>All Apps</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${selectedCategory === "all" ? "bg-black/20 text-black font-bold" : "bg-white/10 text-slate-400"}`}>
-                  {APPS.length}
+                  {visibleApps.length}
                 </span>
               </button>
 
               {APP_CATEGORIES.map((cat) => {
-                const count = APPS.filter((a) => a.category === cat.name).length;
+                const count = visibleApps.filter((a) => a.category === cat.name).length;
+                if (count === 0) return null;
                 const isSelected = selectedCategory === cat.id;
                 const CatIcon = ICON_MAP[cat.iconName] || Server;
 
@@ -291,7 +293,7 @@ export const Desktop: React.FC = () => {
               /* CATEGORIZED SECTIONS VIEW (WITH PROMINENT TOP LABELS) */
               <div className="space-y-6 max-w-7xl mx-auto pointer-events-auto">
                 {displayedCategories.map((cat) => {
-                  const categoryApps = APPS.filter((a) => a.category === cat.name);
+                  const categoryApps = visibleApps.filter((a) => a.category === cat.name);
                   if (categoryApps.length === 0) return null;
                   const CatIcon = ICON_MAP[cat.iconName] || Server;
 
@@ -385,7 +387,7 @@ export const Desktop: React.FC = () => {
             ) : (
               /* COMPACT GRID VIEW (WITH CATEGORY BADGES) */
               <div className="flex flex-col flex-wrap max-h-[calc(100vh-140px)] gap-2 z-0 pointer-events-auto content-start">
-                {APPS.map((app) => {
+                {visibleApps.map((app) => {
                   const Icon = ICON_MAP[app.iconName] || Server;
                   const cat = APP_CATEGORIES.find((c) => c.name === app.category);
                   const openInstance = windows.find((w) => w.appId === app.id);

@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useWindowManager } from "../../context/WindowManagerContext";
+import { useWindowManager, isAppAllowedForUser } from "../../context/WindowManagerContext";
 import { APPS, APP_CATEGORIES } from "../../data/mockData";
 import { Search, Server, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export const CommandPalette: React.FC = () => {
-  const { isCommandPaletteOpen, toggleCommandPalette, openApp } = useWindowManager();
+  const { isCommandPaletteOpen, toggleCommandPalette, openApp, currentUser } = useWindowManager();
   const [query, setQuery] = useState("");
 
   if (!isCommandPaletteOpen) return null;
@@ -18,9 +18,10 @@ export const CommandPalette: React.FC = () => {
 
   const filteredApps = APPS.filter(
     (app) =>
-      app.title.toLowerCase().includes(query.toLowerCase()) ||
-      app.shortTitle.toLowerCase().includes(query.toLowerCase()) ||
-      app.description.toLowerCase().includes(query.toLowerCase())
+      isAppAllowedForUser(app.id, currentUser) &&
+      (app.title.toLowerCase().includes(query.toLowerCase()) ||
+        app.shortTitle.toLowerCase().includes(query.toLowerCase()) ||
+        app.description.toLowerCase().includes(query.toLowerCase()))
   );
 
   return (

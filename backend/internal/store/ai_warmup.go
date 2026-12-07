@@ -2,16 +2,25 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math/rand"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
 	"mailops.io/backend/internal/models"
 )
 
+type aiWarmupStateFile struct {
+	Settings models.AIWarmupSettings `json:"settings"`
+	Threads  []models.AIWarmupThread `json:"threads"`
+}
+
 var (
 	aiWarmupMu       sync.RWMutex
+	aiWarmupLoaded   bool
 	aiWarmupThreads  = make([]models.AIWarmupThread, 0)
 	aiWarmupSettings = models.AIWarmupSettings{
 		Enabled:              true,
@@ -67,14 +76,56 @@ func init() {
 	// Clean production initialization
 }
 
+func resolveAIWarmupPath() string {
+	for _, dir := range []string{"/app/data", "data"} {
+		if st, err := os.Stat(dir); err == nil && st.IsDir() {
+			return filepath.Join(dir, "ai-warmup.json")
+		}
+	}
+	return filepath.Join("data", "ai-warmup.json")
+}
+
+func ensureAIWarmupLoadedLocked() {
+	if aiWarmupLoaded {
+		return
+	}
+	aiWarmupLoaded = true
+	data, err := os.ReadFile(resolveAIWarmupPath())
+	if err != nil {
+		return
+	}
+	var st aiWarmupStateFile
+	if json.Unmarshal(data, &st) == nil {
+		if len(st.Threads) > 0 {
+			aiWarmupThreads = st.Threads
+		}
+		if st.Settings.DailyExchangeTarget > 0 || len(st.Settings.SelectedTopics) > 0 {
+			aiWarmupSettings = st.Settings
+		}
+	}
+}
+
+func saveAIWarmupLocked() {
+	path := resolveAIWarmupPath()
+	_ = os.MkdirAll(filepath.Dir(path), 0755)
+	payload, err := json.MarshalIndent(aiWarmupStateFile{
+		Settings: aiWarmupSettings,
+		Threads:  aiWarmupThreads,
+	}, "", "  ")
+	if err == nil {
+		_ = os.WriteFile(path, payload, 0644)
+	}
+}
+
 func seedInitialThreads() {
 	// Clean production initialization - no mock threads
 }
 
 // GetAIWarmupStats returns overall health of the peer network
 func (s *Store) GetAIWarmupStats() models.AIWarmupNetworkStats {
-	aiWarmupMu.RLock()
-	defer aiWarmupMu.RUnlock()
+	aiWarmupMu.Lock()
+	defer aiWarmupMu.Unlock()
+	ensureAIWarmupLoadedLocked()
 
 	activeThreads := len(aiWarmupThreads)
 	totalMessages := 0
@@ -96,8 +147,9 @@ func (s *Store) GetAIWarmupStats() models.AIWarmupNetworkStats {
 
 // GetAIWarmupThreads returns all recorded conversational exchange threads
 func (s *Store) GetAIWarmupThreads() []models.AIWarmupThread {
-	aiWarmupMu.RLock()
-	defer aiWarmupMu.RUnlock()
+	aiWarmupMu.Lock()
+	defer aiWarmupMu.Unlock()
+	ensureAIWarmupLoadedLocked()
 
 	threadsCopy := make([]models.AIWarmupThread, len(aiWarmupThreads))
 	copy(threadsCopy, aiWarmupThreads)
@@ -106,8 +158,9 @@ func (s *Store) GetAIWarmupThreads() []models.AIWarmupThread {
 
 // GetAIWarmupSettings returns the peer exchange configuration
 func (s *Store) GetAIWarmupSettings() models.AIWarmupSettings {
-	aiWarmupMu.RLock()
-	defer aiWarmupMu.RUnlock()
+	aiWarmupMu.Lock()
+	defer aiWarmupMu.Unlock()
+	ensureAIWarmupLoadedLocked()
 	return aiWarmupSettings
 }
 
@@ -115,7 +168,9 @@ func (s *Store) GetAIWarmupSettings() models.AIWarmupSettings {
 func (s *Store) UpdateAIWarmupSettings(settings models.AIWarmupSettings) models.AIWarmupSettings {
 	aiWarmupMu.Lock()
 	defer aiWarmupMu.Unlock()
+	ensureAIWarmupLoadedLocked()
 	aiWarmupSettings = settings
+	saveAIWarmupLocked()
 	return aiWarmupSettings
 }
 
@@ -199,12 +254,14 @@ func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
 
 	aiWarmupMu.Lock()
 	defer aiWarmupMu.Unlock()
+	ensureAIWarmupLoadedLocked()
 
 	// Prepend to show latest first
 	aiWarmupThreads = append([]models.AIWarmupThread{newThread}, aiWarmupThreads...)
 	if len(aiWarmupThreads) > 50 {
 		aiWarmupThreads = aiWarmupThreads[:50]
 	}
+	saveAIWarmupLocked()
 
 	return &newThread, nil
 }

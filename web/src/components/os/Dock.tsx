@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useWindowManager } from "../../context/WindowManagerContext";
+import { useWindowManager, isAppAllowedForUser } from "../../context/WindowManagerContext";
 import { getRoundcubeUrl } from "../../lib/roundcube";
 import { useTour } from "../../context/TourContext";
 import { APPS, APP_CATEGORIES } from "../../data/mockData";
@@ -54,6 +54,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 
 export const Dock: React.FC = () => {
   const { windows, activeWindowId, openApp: rawOpenApp, lockScreen, logout, currentUser } = useWindowManager();
+  const visibleApps = APPS.filter((a) => isAppAllowedForUser(a.id, currentUser));
   const { startSystemTour, hasSeenAppTour, startAppTour } = useTour();
 
   const openApp = (appId: any) => {
@@ -139,12 +140,12 @@ export const Dock: React.FC = () => {
       {/* Dock Container */}
       <div className="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-[9999] select-none pointer-events-auto max-w-[96vw]">
         <div className="flex items-end gap-1 sm:gap-1.5 md:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-[#0f1011]/90 backdrop-blur-xl border border-[#23252a] shadow-2xl shadow-black/80 max-w-full overflow-x-auto scrollbar-none">
-          {APPS.map((app, index) => {
+          {visibleApps.map((app, index) => {
             const Icon = ICON_MAP[app.iconName] || Server;
             const openInstance = windows.find((w) => w.appId === app.id);
             const isOpen = !!openInstance && !openInstance.isMinimized;
             const isFocused = isOpen && activeWindowId === openInstance?.id;
-            const isNewCategory = index > 0 && app.category !== APPS[index - 1].category;
+            const isNewCategory = index > 0 && app.category !== visibleApps[index - 1].category;
 
             return (
               <React.Fragment key={app.id}>

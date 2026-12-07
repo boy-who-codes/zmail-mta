@@ -12,6 +12,7 @@ import {
   deleteWorkflow,
   executeWorkflow,
   triggerWorkflowEvent,
+  testWorkflowStep,
   WorkflowExecutionLogResult,
 } from "../../lib/api";
 import { Template } from "../../types/os";
@@ -2107,8 +2108,20 @@ export const WorkflowsApp: React.FC = () => {
                 {/* Inspector Actions */}
                 <div className="p-4 border-t border-[#1f232d] space-y-2">
                   <button
-                    onClick={() => {
-                      alert(`Test run for node "${selectedNode.title}" succeeded (250 OK)!`);
+                    onClick={async () => {
+                      try {
+                        const res = await testWorkflowStep({
+                          workflow_id: activeWorkflow?.id,
+                          node_id: selectedNode.id,
+                          node_type: selectedNode.type,
+                          title: selectedNode.title,
+                          config: selectedNode.config,
+                        });
+                        const warnText = res.warnings?.length ? `\nWarnings: ${res.warnings.join("; ")}` : "";
+                        alert(`${res.message}${warnText}`);
+                      } catch (err: any) {
+                        alert(err?.message || "Step test failed");
+                      }
                     }}
                     className="w-full py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#f7f8f8] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >

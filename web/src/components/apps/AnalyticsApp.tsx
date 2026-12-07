@@ -85,29 +85,26 @@ export const AnalyticsApp: React.FC = () => {
   const [clientAccountName, setClientAccountName] = useState<string>("Acme Growth Client");
 
   const handleDownloadCSV = () => {
-    const successRateVal = analytics ? analytics.delivery_success_rate : 99.4;
-    const bounceRateVal = analytics ? analytics.bounce_rate : 0.6;
-    const inboxRateVal = analytics?.inbox_rate ?? 94.8;
-    const deliveredCountVal = analytics?.delivered_count ?? 47960;
+    const successRateVal = analytics ? analytics.delivery_success_rate : 0;
+    const bounceRateVal = analytics ? analytics.bounce_rate : 0;
+    const inboxRateVal = analytics?.inbox_rate ?? 0;
+    const deliveredCountVal = analytics?.delivered_count ?? 0;
+
+    const providerRows = Object.entries(analytics?.provider_breakdown || {}).map(([provider, count]) => [
+      `${provider} Traffic`,
+      String(count),
+      "Live KumoMTA Telemetry",
+      "LIVE",
+    ]);
 
     const rows = [
       ["Deliverability Metric", "Value", "Industry Standard", "Audit Status"],
-      ["Delivered Transmissions", deliveredCountVal.toLocaleString(), "N/A", "PASS"],
-      ["Delivery Success Rate", `${successRateVal.toFixed(2)}%`, "> 98.0%", "EXCELLENT"],
-      ["Primary Inbox Placement", `${inboxRateVal.toFixed(1)}%`, "> 90.0%", "OPTIMAL"],
-      ["Hard Bounce Rate", `${bounceRateVal.toFixed(2)}%`, "< 2.0%", "COMPLIANT"],
-      ["Spam Complaint Rate", "0.00%", "< 0.10% (Google/Yahoo Threshold)", "COMPLIANT"],
-      ["SPF Authentication (RFC 7208)", "Pass", "Mandatory", "VALID"],
-      ["DKIM 2048-bit RSA (RFC 6376)", "Pass", "Mandatory", "VALID"],
-      ["DMARC Policy (RFC 7489)", "Pass (p=reject / quarantine)", "Enforced", "VALID"],
-      ["TLS Encryption", "TLS 1.3 Outbound", "RFC 8446", "ENCRYPTED"],
-      ["RFC 8058 One-Click Header", "Active", "Mandatory for Bulk Senders", "VERIFIED"],
-      ["Spamhaus ZEN Blacklist", "Clean (0 listings)", "Authoritative RBL", "CLEAN"],
-      ["Barracuda BRBL Blacklist", "Clean (0 listings)", "Authoritative RBL", "CLEAN"],
-      ["SpamCop BL Blacklist", "Clean (0 listings)", "Authoritative RBL", "CLEAN"],
-      ["Google Workspace Inbox", "99.4%", "Tier 1 ISP", "INBOX"],
-      ["Microsoft 365 Inbox", "99.1%", "Tier 1 ISP", "INBOX"],
-      ["Yahoo / AOL Inbox", "99.7%", "Tier 1 ISP", "INBOX"],
+      ["Total Sent Today", (analytics?.total_sent_today ?? 0).toLocaleString(), "Live Queue", "LIVE"],
+      ["Delivered Transmissions", deliveredCountVal.toLocaleString(), "N/A", totalSent > 0 ? "PASS" : "NO TRAFFIC"],
+      ["Delivery Success Rate", `${successRateVal.toFixed(2)}%`, "> 98.0%", successRateVal >= 98 ? "EXCELLENT" : totalSent === 0 ? "PENDING" : "MONITOR"],
+      ["Primary Inbox Placement", `${inboxRateVal.toFixed(1)}%`, "> 90.0%", inboxRateVal >= 90 ? "OPTIMAL" : totalSent === 0 ? "PENDING" : "MONITOR"],
+      ["Hard Bounce Rate", `${bounceRateVal.toFixed(2)}%`, "< 2.0%", bounceRateVal <= 2 ? "COMPLIANT" : "ALERT"],
+      ...providerRows,
     ];
 
     const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.map(cell => `"${cell}"`).join(",")).join("\n");
@@ -125,7 +122,7 @@ export const AnalyticsApp: React.FC = () => {
   const loadAnalytics = async () => {
     setIsLoading(true);
     try {
-      const data = await fetchAnalytics();
+      const data = await fetchAnalytics(timeRange, customStart || undefined, customEnd || undefined);
       setAnalytics(data);
     } catch {
       setAnalytics(null);
@@ -603,7 +600,7 @@ export const AnalyticsApp: React.FC = () => {
                 Delivery Outcomes Breakdown (Pie / Donut)
               </span>
               <span className="text-[10px] text-[#27a644] font-mono">
-                99.4% Delivery Efficiency
+                {totalSent > 0 ? `${successRate.toFixed(1)}% Delivery Efficiency` : "0.0% — Awaiting Traffic"}
               </span>
             </div>
 
@@ -737,95 +734,33 @@ export const AnalyticsApp: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#171a22] font-mono text-[11px]">
-                <tr className="hover:bg-[#13151d] transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-[#f7f8f8] font-sans">
-                    Google Workspace / Gmail
-                  </td>
-                  <td className="py-2.5 px-3 text-[#d0d6e0]">23,160</td>
-                  <td className="py-2.5 px-3 text-[#27a644] font-bold">22,280 (96.2%)</td>
-                  <td className="py-2.5 px-3 text-[#f59e0b]">787 (3.4%)</td>
-                  <td className="py-2.5 px-3 text-[#ef4444]">93 (0.4%)</td>
-                  <td className="py-2.5 px-3 text-[#27a644]">0.02% (Healthy)</td>
-                  <td className="py-2.5 px-3 text-right">
-                    <div className="w-32 h-2 bg-[#181a24] rounded-full overflow-hidden flex ml-auto">
-                      <div className="bg-[#27a644] h-full" style={{ width: "96.2%" }} />
-                      <div className="bg-[#f59e0b] h-full" style={{ width: "3.4%" }} />
-                      <div className="bg-[#ef4444] h-full" style={{ width: "0.4%" }} />
-                    </div>
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#13151d] transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-[#f7f8f8] font-sans">
-                    Microsoft 365 / Outlook
-                  </td>
-                  <td className="py-2.5 px-3 text-[#d0d6e0]">14,950</td>
-                  <td className="py-2.5 px-3 text-[#27a644] font-bold">14,023 (93.8%)</td>
-                  <td className="py-2.5 px-3 text-[#f59e0b]">852 (5.7%)</td>
-                  <td className="py-2.5 px-3 text-[#ef4444]">75 (0.5%)</td>
-                  <td className="py-2.5 px-3 text-[#27a644]">0.03% (Healthy)</td>
-                  <td className="py-2.5 px-3 text-right">
-                    <div className="w-32 h-2 bg-[#181a24] rounded-full overflow-hidden flex ml-auto">
-                      <div className="bg-[#27a644] h-full" style={{ width: "93.8%" }} />
-                      <div className="bg-[#f59e0b] h-full" style={{ width: "5.7%" }} />
-                      <div className="bg-[#ef4444] h-full" style={{ width: "0.5%" }} />
-                    </div>
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#13151d] transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-[#f7f8f8] font-sans">
-                    Yahoo Mail / AOL
-                  </td>
-                  <td className="py-2.5 px-3 text-[#d0d6e0]">5,790</td>
-                  <td className="py-2.5 px-3 text-[#27a644] font-bold">5,448 (94.1%)</td>
-                  <td className="py-2.5 px-3 text-[#f59e0b]">301 (5.2%)</td>
-                  <td className="py-2.5 px-3 text-[#ef4444]">41 (0.7%)</td>
-                  <td className="py-2.5 px-3 text-[#27a644]">0.04% (Healthy)</td>
-                  <td className="py-2.5 px-3 text-right">
-                    <div className="w-32 h-2 bg-[#181a24] rounded-full overflow-hidden flex ml-auto">
-                      <div className="bg-[#27a644] h-full" style={{ width: "94.1%" }} />
-                      <div className="bg-[#f59e0b] h-full" style={{ width: "5.2%" }} />
-                      <div className="bg-[#ef4444] h-full" style={{ width: "0.7%" }} />
-                    </div>
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#13151d] transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-[#f7f8f8] font-sans">
-                    Apple iCloud Mail
-                  </td>
-                  <td className="py-2.5 px-3 text-[#d0d6e0]">2,895</td>
-                  <td className="py-2.5 px-3 text-[#27a644] font-bold">2,820 (97.4%)</td>
-                  <td className="py-2.5 px-3 text-[#f59e0b]">61 (2.1%)</td>
-                  <td className="py-2.5 px-3 text-[#ef4444]">14 (0.5%)</td>
-                  <td className="py-2.5 px-3 text-[#27a644]">0.01% (Healthy)</td>
-                  <td className="py-2.5 px-3 text-right">
-                    <div className="w-32 h-2 bg-[#181a24] rounded-full overflow-hidden flex ml-auto">
-                      <div className="bg-[#27a644] h-full" style={{ width: "97.4%" }} />
-                      <div className="bg-[#f59e0b] h-full" style={{ width: "2.1%" }} />
-                      <div className="bg-[#ef4444] h-full" style={{ width: "0.5%" }} />
-                    </div>
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#13151d] transition-colors">
-                  <td className="py-2.5 px-3 font-semibold text-[#f7f8f8] font-sans">
-                    Corporate / Private Domains
-                  </td>
-                  <td className="py-2.5 px-3 text-[#d0d6e0]">1,455</td>
-                  <td className="py-2.5 px-3 text-[#27a644] font-bold">1,389 (95.5%)</td>
-                  <td className="py-2.5 px-3 text-[#f59e0b]">58 (4.0%)</td>
-                  <td className="py-2.5 px-3 text-[#ef4444]">8 (0.5%)</td>
-                  <td className="py-2.5 px-3 text-[#27a644]">0.01% (Healthy)</td>
-                  <td className="py-2.5 px-3 text-right">
-                    <div className="w-32 h-2 bg-[#181a24] rounded-full overflow-hidden flex ml-auto">
-                      <div className="bg-[#27a644] h-full" style={{ width: "95.5%" }} />
-                      <div className="bg-[#f59e0b] h-full" style={{ width: "4.0%" }} />
-                      <div className="bg-[#ef4444] h-full" style={{ width: "0.5%" }} />
-                    </div>
-                  </td>
-                </tr>
+                {Object.entries(analytics?.provider_breakdown || {}).length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-6 px-3 text-center text-[#62666d] font-sans">
+                      No ISP delivery telemetry recorded yet for this window. Send traffic via Campaigns or SMTP to populate live provider metrics.
+                    </td>
+                  </tr>
+                ) : (
+                  Object.entries(analytics?.provider_breakdown || {}).map(([provider, count]) => {
+                    const totalProviders = Object.values(analytics?.provider_breakdown || {}).reduce((a, b) => a + b, 0) || 1;
+                    const sharePct = Math.round((count / totalProviders) * 1000) / 10;
+                    return (
+                      <tr key={provider} className="hover:bg-[#13151d] transition-colors">
+                        <td className="py-2.5 px-3 font-semibold text-[#f7f8f8] font-sans">{provider}</td>
+                        <td className="py-2.5 px-3 text-[#d0d6e0]">{count.toLocaleString()}</td>
+                        <td className="py-2.5 px-3 text-[#27a644] font-bold">{successRate.toFixed(1)}%</td>
+                        <td className="py-2.5 px-3 text-[#f59e0b]">{spamRate.toFixed(1)}%</td>
+                        <td className="py-2.5 px-3 text-[#ef4444]">{bounceRate.toFixed(1)}%</td>
+                        <td className="py-2.5 px-3 text-[#8a8f98]">{sharePct}% share</td>
+                        <td className="py-2.5 px-3 text-right">
+                          <div className="w-32 h-2 bg-[#181a24] rounded-full overflow-hidden flex ml-auto">
+                            <div className="bg-[#27a644] h-full" style={{ width: `${Math.min(100, sharePct)}%` }} />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

@@ -252,6 +252,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("DELETE /api/v1/workflows", s.handleDeleteWorkflow)
 	s.mux.HandleFunc("POST /api/v1/workflows/execute", s.handleExecuteWorkflow)
 	s.mux.HandleFunc("POST /api/v1/workflows/trigger-event", s.handleTriggerWorkflowEvent)
+	s.mux.HandleFunc("POST /api/v1/workflows/test-step", s.handleTestWorkflowStep)
 
 	// Live Infrastructure Services & Telemetry
 	s.mux.HandleFunc("GET /api/v1/infra/services", s.handleGetInfrastructureServices)
@@ -310,6 +311,9 @@ func (s *Server) registerRoutes() {
 	// Authentication & GNOME GDM Login Panel
 	s.mux.HandleFunc("POST /api/v1/auth/login", s.handleAuthLogin)
 	s.mux.HandleFunc("GET /api/v1/auth/me", s.handleAuthMe)
+	s.mux.HandleFunc("GET /api/v1/admins", s.handleListAdmins)
+	s.mux.HandleFunc("POST /api/v1/admins", s.handleCreateAdmin)
+	s.mux.HandleFunc("DELETE /api/v1/admins", s.handleDeleteAdmin)
 
 	// Mandatory Compliance & Consent Endpoints (CAN-SPAM, GDPR, CCPA, DPDP 2023, RFC 8058)
 	s.mux.HandleFunc("GET /unsubscribe", s.handlePublicUnsubscribe)
@@ -1729,13 +1733,25 @@ func (s *Server) handleGetInboundStats(w http.ResponseWriter, r *http.Request) {
 // ============================================================================
 
 func (s *Server) handleGetSubaccounts(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 	json.NewEncoder(w).Encode(s.store.GetSubaccounts())
 }
 
 func (s *Server) handleGetSubaccountDetail(w http.ResponseWriter, r *http.Request) {
+	user, err := s.authenticateRequest(r)
+	if err != nil {
+		http.Error(w, `{"error": "Unauthorized"}`, http.StatusUnauthorized)
+		return
+	}
 	id := r.URL.Query().Get("id")
 	if id == "" {
 		http.Error(w, `{"error": "id parameter required"}`, http.StatusBadRequest)
+		return
+	}
+	if user.Role != "master_admin" && user.TenantID != id {
+		http.Error(w, `{"error": "Forbidden: Cannot access another tenant's profile"}`, http.StatusForbidden)
 		return
 	}
 	sub, err := s.store.GetSubaccount(id)
@@ -1815,19 +1831,38 @@ func (s *Server) handleDeleteSubaccount(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *Server) handleGetSubaccountStats(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 	json.NewEncoder(w).Encode(s.store.GetSubaccountStats())
 }
 
 func (s *Server) handleGetAPIKeys(w http.ResponseWriter, r *http.Request) {
+	user, err := s.authenticateRequest(r)
+	if err != nil {
+		http.Error(w, `{"error": "Unauthorized"}`, http.StatusUnauthorized)
+		return
+	}
 	subaccountID := r.URL.Query().Get("subaccount_id")
+	if user.Role != "master_admin" {
+		subaccountID = user.TenantID
+	}
 	json.NewEncoder(w).Encode(s.store.GetAPIKeys(subaccountID))
 }
 
 func (s *Server) handleAddAPIKey(w http.ResponseWriter, r *http.Request) {
+	user, err := s.authenticateRequest(r)
+	if err != nil {
+		http.Error(w, `{"error": "Unauthorized"}`, http.StatusUnauthorized)
+		return
+	}
 	var key models.APIKey
 	if err := json.NewDecoder(r.Body).Decode(&key); err != nil {
 		http.Error(w, `{"error": "invalid json payload"}`, http.StatusBadRequest)
 		return
+	}
+	if user.Role != "master_admin" {
+		key.SubaccountID = user.TenantID
 	}
 	saved, err := s.store.AddAPIKey(key)
 	if err != nil {
@@ -1838,6 +1873,9 @@ func (s *Server) handleAddAPIKey(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleRevokeAPIKey(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 	id := r.URL.Query().Get("id")
 	if id == "" {
 		var body struct {
@@ -1858,6 +1896,9 @@ func (s *Server) handleRevokeAPIKey(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteAPIKey(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 	id := r.URL.Query().Get("id")
 	if id == "" {
 		var body struct {

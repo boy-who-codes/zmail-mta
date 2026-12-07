@@ -252,6 +252,9 @@ func (s *Server) handleGetComplianceConfig(w http.ResponseWriter, r *http.Reques
 
 // handleUpdateComplianceConfig updates compliance rules, labels, and compulsion flags dynamically
 func (s *Server) handleUpdateComplianceConfig(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 	var cfg store.ComplianceConfig
 	if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
 		http.Error(w, `{"error": "invalid compliance config payload"}`, http.StatusBadRequest)

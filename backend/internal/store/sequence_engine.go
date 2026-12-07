@@ -2,7 +2,10 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -11,9 +14,43 @@ import (
 )
 
 var (
-	sequenceMu    sync.RWMutex
-	sequenceLeads = make(map[string]models.SequenceLead) // key: lead.ID
+	sequenceMu     sync.RWMutex
+	sequenceLoaded bool
+	sequenceLeads  = make(map[string]models.SequenceLead) // key: lead.ID
 )
+
+func resolveSequenceLeadsPath() string {
+	for _, dir := range []string{"/app/data", "data"} {
+		if st, err := os.Stat(dir); err == nil && st.IsDir() {
+			return filepath.Join(dir, "sequence-leads.json")
+		}
+	}
+	return filepath.Join("data", "sequence-leads.json")
+}
+
+func ensureSequenceLoadedLocked() {
+	if sequenceLoaded {
+		return
+	}
+	sequenceLoaded = true
+	data, err := os.ReadFile(resolveSequenceLeadsPath())
+	if err != nil {
+		return
+	}
+	var loaded map[string]models.SequenceLead
+	if json.Unmarshal(data, &loaded) == nil && loaded != nil {
+		sequenceLeads = loaded
+	}
+}
+
+func saveSequenceLeadsLocked() {
+	path := resolveSequenceLeadsPath()
+	_ = os.MkdirAll(filepath.Dir(path), 0755)
+	payload, err := json.MarshalIndent(sequenceLeads, "", "  ")
+	if err == nil {
+		_ = os.WriteFile(path, payload, 0644)
+	}
+}
 
 func init() {
 	// Clean production initialization - no mock demo leads
@@ -23,6 +60,7 @@ func init() {
 func (s *Store) EnrollLeadInSequence(campaignID string, lead models.SequenceLead) error {
 	sequenceMu.Lock()
 	defer sequenceMu.Unlock()
+	ensureSequenceLoadedLocked()
 
 	lead.CampaignID = campaignID
 	if lead.ID == "" {
@@ -37,6 +75,7 @@ func (s *Store) EnrollLeadInSequence(campaignID string, lead models.SequenceLead
 	lead.NextStepDueAt = time.Now().UTC().Add(72 * time.Hour)
 
 	sequenceLeads[lead.ID] = lead
+	saveSequenceLeadsLocked()
 	return nil
 }
 
@@ -44,6 +83,7 @@ func (s *Store) EnrollLeadInSequence(campaignID string, lead models.SequenceLead
 func (s *Store) ImportAndEnrollLeads(campaignID string, leads []models.SequenceLead) (int, int, error) {
 	sequenceMu.Lock()
 	defer sequenceMu.Unlock()
+	ensureSequenceLoadedLocked()
 
 	enrolled := 0
 	skipped := 0
@@ -81,14 +121,18 @@ func (s *Store) ImportAndEnrollLeads(campaignID string, leads []models.SequenceL
 		existingEmails[cleanEmail] = true
 		enrolled++
 	}
+	if enrolled > 0 {
+		saveSequenceLeadsLocked()
+	}
 
 	return enrolled, skipped, nil
 }
 
 // GetSequenceLeads returns all leads enrolled in a campaign cadence
 func (s *Store) GetSequenceLeads(campaignID string) []models.SequenceLead {
-	sequenceMu.RLock()
-	defer sequenceMu.RUnlock()
+	sequenceMu.Lock()
+	defer sequenceMu.Unlock()
+	ensureSequenceLoadedLocked()
 
 	res := make([]models.SequenceLead, 0)
 	for _, l := range sequenceLeads {
@@ -101,8 +145,9 @@ func (s *Store) GetSequenceLeads(campaignID string) []models.SequenceLead {
 
 // GetSequenceStats returns cadence funnel performance metrics
 func (s *Store) GetSequenceStats(campaignID string) models.SequenceEngineStats {
-	sequenceMu.RLock()
-	defer sequenceMu.RUnlock()
+	sequenceMu.Lock()
+	defer sequenceMu.Unlock()
+	ensureSequenceLoadedLocked()
 
 	total := 0
 	active := 0
@@ -148,6 +193,7 @@ func (s *Store) GetSequenceStats(campaignID string) models.SequenceEngineStats {
 func (s *Store) RecordReplyForLead(incomingSender string) (bool, string) {
 	sequenceMu.Lock()
 	defer sequenceMu.Unlock()
+	ensureSequenceLoadedLocked()
 
 	cleanSender := strings.TrimSpace(strings.ToLower(incomingSender))
 	now := time.Now().UTC()
@@ -158,6 +204,7 @@ func (s *Store) RecordReplyForLead(incomingSender string) (bool, string) {
 				l.Status = "replied"
 				l.RepliedAt = now
 				sequenceLeads[id] = l
+				saveSequenceLeadsLocked()
 				return true, fmt.Sprintf("Lead %s marked as REPLIED. Auto-stopped future sequence follow-ups.", cleanSender)
 			}
 			return true, fmt.Sprintf("Lead %s already recorded as %s", cleanSender, l.Status)
@@ -171,9 +218,11 @@ func (s *Store) RecordReplyForLead(incomingSender string) (bool, string) {
 func (s *Store) TickSequenceCadence() (int, error) {
 	sequenceMu.Lock()
 	defer sequenceMu.Unlock()
+	ensureSequenceLoadedLocked()
 
 	now := time.Now().UTC()
 	dispatchedFollowups := 0
+	dirty := false
 
 	for id, lead := range sequenceLeads {
 		if lead.Status != "active" {
@@ -192,10 +241,15 @@ func (s *Store) TickSequenceCadence() (int, error) {
 			}
 			sequenceLeads[id] = lead
 			dispatchedFollowups++
+			dirty = true
 		} else {
 			lead.Status = "completed"
 			sequenceLeads[id] = lead
+			dirty = true
 		}
+	}
+	if dirty {
+		saveSequenceLeadsLocked()
 	}
 
 	return dispatchedFollowups, nil

@@ -231,6 +231,41 @@ func (s *Server) handleAuthLogin(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// 1b. Check Persisted Additional Master Admin Accounts
+	if adm, ok := s.store.VerifyAdminLogin(cleanUser, req.Password); ok && adm != nil {
+		authUser := models.AuthUser{
+			Role:             "master_admin",
+			Username:         adm.Username,
+			Name:             adm.Name,
+			CanManageTenants: true,
+			ExpiresAt:        time.Now().Add(7 * 24 * time.Hour).Unix(),
+		}
+
+		token, err := GenerateAuthToken(authUser)
+		if err != nil {
+			http.Error(w, `{"error": "Failed to generate session token"}`, http.StatusInternalServerError)
+			return
+		}
+
+		http.SetCookie(w, &http.Cookie{
+			Name:     "mailops_session",
+			Value:    token,
+			Path:     "/",
+			HttpOnly: true,
+			SameSite: http.SameSiteLaxMode,
+			MaxAge:   7 * 24 * 3600,
+		})
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(models.AuthResponse{
+			Token:            token,
+			Role:             authUser.Role,
+			Username:         authUser.Username,
+			Name:             authUser.Name,
+			CanManageTenants: authUser.CanManageTenants,
+		})
+		return
+	}
+
 	// 2. Check Tenant Credentials
 	sub, err := s.store.VerifyTenantLogin(req.Username, req.Password)
 	if err == nil && sub != nil {
@@ -287,4 +322,75 @@ func (s *Server) handleAuthMe(w http.ResponseWriter, r *http.Request) {
 		AllowedDomains:   user.AllowedDomains,
 		CanManageTenants: user.CanManageTenants,
 	})
+}
+
+// requireMasterAdmin enforces that the caller is authenticated with role == "master_admin".
+func (s *Server) requireMasterAdmin(w http.ResponseWriter, r *http.Request) (*models.AuthUser, bool) {
+	user, err := s.authenticateRequest(r)
+	if err != nil {
+		http.Error(w, `{"error": "Unauthorized"}`, http.StatusUnauthorized)
+		return nil, false
+	}
+	if user.Role != "master_admin" {
+		http.Error(w, `{"error": "Forbidden: Master Administrator access required"}`, http.StatusForbidden)
+		return nil, false
+	}
+	return user, true
+}
+
+func (s *Server) handleListAdmins(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
+	masterUser, _ := GetMasterAdminCredentials()
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"primary_admin": masterUser,
+		"admins":        s.store.ListAdminUsers(),
+	})
+}
+
+func (s *Server) handleCreateAdmin(w http.ResponseWriter, r *http.Request) {
+	caller, ok := s.requireMasterAdmin(w, r)
+	if !ok {
+		return
+	}
+	var req struct {
+		Username string `json:"username"`
+		Name     string `json:"name"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, `{"error": "Invalid JSON payload"}`, http.StatusBadRequest)
+		return
+	}
+	masterUser, _ := GetMasterAdminCredentials()
+	if strings.EqualFold(strings.TrimSpace(req.Username), masterUser) {
+		http.Error(w, `{"error": "Cannot overwrite primary master admin"}`, http.StatusBadRequest)
+		return
+	}
+	created, err := s.store.CreateAdminUser(req.Username, req.Name, req.Password, caller.Username)
+	if err != nil {
+		http.Error(w, fmt.Sprintf(`{"error": %q}`, err.Error()), http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(created)
+}
+
+func (s *Server) handleDeleteAdmin(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	if id == "" {
+		http.Error(w, `{"error": "id parameter required"}`, http.StatusBadRequest)
+		return
+	}
+	if err := s.store.DeleteAdminUser(id); err != nil {
+		http.Error(w, fmt.Sprintf(`{"error": %q}`, err.Error()), http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]bool{"deleted": true})
 }

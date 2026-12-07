@@ -1,11 +1,11 @@
 ==================================================
-        MAILOS ENTERPRISE MASTER CREDENTIALS
+        HAWKMTA ENTERPRISE MASTER CREDENTIALS
 ==================================================
 
-Master Email / Username: zekea.me
+Master Email / Username: admin
 Master Password:         zekea@mta#kumo
 Role:                    master_admin
-Authority:               Full System Control & Exclusive Tenant Creation
+Authority:               Full System Control & Cluster Admin
 
 ==================================================
 Dashboard URL: http://localhost:3000

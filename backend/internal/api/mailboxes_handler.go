@@ -155,6 +155,9 @@ func (s *Server) handleGetSystemSettings(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) handleUpdateSystemSettings(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 	var settings models.SystemSettings
 	if err := json.NewDecoder(r.Body).Decode(&settings); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)

@@ -2411,6 +2411,58 @@ export async function updateComplianceConfig(cfg: ComplianceConfig): Promise<Com
   return res.json();
 }
 
+export async function testWorkflowStep(payload: {
+  workflow_id?: string;
+  node_id: string;
+  node_type: string;
+  title: string;
+  config?: Record<string, any>;
+}): Promise<{ ok: boolean; status_code: number; message: string; checks?: string[]; warnings?: string[] }> {
+  const res = await fetch(`${API_BASE}/api/v1/workflows/test-step`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Step test failed");
+  return data;
+}
+
+export interface AdminUserRecord {
+  id: string;
+  username: string;
+  name: string;
+  created_by: string;
+  created_at: string;
+}
+
+export async function fetchAdmins(): Promise<{ primary_admin: string; admins: AdminUserRecord[] }> {
+  const res = await fetch(`${API_BASE}/api/v1/admins`);
+  if (!res.ok) throw new Error("Failed to fetch admin accounts");
+  return res.json();
+}
+
+export async function createAdmin(payload: { username: string; name: string; password: string }): Promise<AdminUserRecord> {
+  const res = await fetch(`${API_BASE}/api/v1/admins`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Failed to create admin account");
+  return data;
+}
+
+export async function deleteAdmin(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/v1/admins?id=${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "Failed to delete admin account");
+  }
+}
+
 
 
 

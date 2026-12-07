@@ -28,6 +28,9 @@ func (s *Server) handleTerminalExec(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error": "Method not allowed"}`, http.StatusMethodNotAllowed)
 		return
 	}
+	if _, ok := s.requireMasterAdmin(w, r); !ok {
+		return
+	}
 
 	var req TerminalExecRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

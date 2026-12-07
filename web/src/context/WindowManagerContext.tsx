@@ -49,6 +49,21 @@ interface WindowManagerContextType {
   markAllNotificationsRead: () => void;
 }
 
+export const ADMIN_ONLY_APPS = new Set<string>([
+  "subaccounts",
+  "terminal",
+  "system-settings",
+  "infrastructure",
+  "kumomta",
+  "ip-pools",
+  "dns-domains",
+]);
+
+export function isAppAllowedForUser(appId: string, user: AuthUser | null | undefined): boolean {
+  if (!user || user.role === "master_admin") return true;
+  return !ADMIN_ONLY_APPS.has(appId);
+}
+
 const WindowManagerContext = createContext<WindowManagerContextType | null>(null);
 
 export function WindowManagerProvider({ children }: { children: React.ReactNode }) {
@@ -212,6 +227,9 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const openApp = (appId: AppId) => {
+    if (!isAppAllowedForUser(appId, currentUser)) {
+      return;
+    }
     if (appId === "webmail") {
       if (typeof window !== "undefined") {
         window.open(getRoundcubeUrl(), "_blank");
