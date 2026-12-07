@@ -66,6 +66,84 @@ func (s *Server) handleGetDocs(w http.ResponseWriter, r *http.Request) {
 				"GET /api/v1/apikeys",
 				"POST /api/v1/apikeys",
 				"POST /api/v1/subaccounts",
+				"GET /api/v1/admins",
+				"POST /api/v1/admins",
+			},
+		},
+		{
+			ID:          "compliance-engine",
+			Title:       "Updatable Compliance Engine (CAN-SPAM / GDPR / CCPA / DPDP 2023)",
+			Category:    "Compliance",
+			ReadTime:    "4 min",
+			Description: "Dynamic compliance rules, RFC 8058 one-click headers, and public opt-in/out portals.",
+			Content: "HawkMTA injects mandatory legal footers and RFC 8058 List-Unsubscribe-Post headers dynamically from compliance-config.json.\n\n" +
+				"Public endpoints (exempt from auth & gateway stealth 404):\n" +
+				"• GET/POST /unsubscribe — Instant one-click opt-out + auto-suppression\n" +
+				"• GET/POST /subscribe — Public double/opt-in subscription portal\n" +
+				"• GET/POST /privacy-preferences — CCPA/CPRA & India DPDP 2023 Do-Not-Sell / Consent Withdrawal portal\n\n" +
+				"Master Admins can edit rules, compulsory flags, footer labels, and grievance officer email live via Campaigns → Compliance Studio.",
+			Endpoints: []string{
+				"GET /api/v1/compliance/config",
+				"PUT /api/v1/compliance/config",
+				"GET /api/v1/compliance/status",
+				"POST /unsubscribe",
+				"POST /subscribe",
+				"POST /privacy-preferences",
+			},
+		},
+		{
+			ID:          "million-scale-ingest",
+			Title:       "Million-Scale Bulk Ingestion & Redis Worker Pool",
+			Category:    "Performance",
+			ReadTime:    "4 min",
+			Description: "Pipelined Redis Stream ingestion, 32+ parallel workers, and debounced atomic persistence.",
+			Content: "For 100k–1M+ emails/day, use POST /api/v1/ingest/bulk instead of single synchronous sends.\n\n" +
+				"• Redis Stream Bus pipelines up to 500 XADD commands per TCP flush.\n" +
+				"• Coordinated Worker Pool runs 32 workers by default (tunable up to 256 via INGEST_WORKERS env var).\n" +
+				"• Debounced background snapshotting + bounded 2,000-entry in-memory ring prevents disk I/O bottlenecks during bursts.",
+			Endpoints: []string{
+				"POST /api/v1/ingest/bulk",
+				"GET /api/v1/ingest/stats",
+				"POST /api/v1/inject",
+			},
+		},
+		{
+			ID:          "webhooks-events",
+			Title:       "HMAC-SHA256 Real-Time Event Webhooks",
+			Category:    "Integrations",
+			ReadTime:    "3 min",
+			Description: "Stream delivered, bounced, opened, and unsubscribe events to external CRMs.",
+			Content: "Every outbound webhook payload is signed with HMAC-SHA256 using the subscription secret so receivers can verify authenticity.",
+			Endpoints: []string{
+				"GET /api/v1/webhooks/subscriptions",
+				"POST /api/v1/webhooks/subscriptions",
+				"POST /api/v1/webhooks/test-event",
+			},
+		},
+		{
+			ID:          "inbound-arf",
+			Title:       "Inbound MX Capture & RFC 5965 ARF Loop",
+			Category:    "Deliverability",
+			ReadTime:    "3 min",
+			Description: "Two-way reply attribution, auto-stop sequences, and abuse feedback suppression.",
+			Content: "Inbound replies automatically mark matching enrolled sequence leads as replied (stopping future follow-ups) and parse RFC 5965 ARF reports to auto-suppress complainants.",
+			Endpoints: []string{
+				"GET /api/v1/inbound/messages",
+				"POST /api/v1/inbound/simulate-arf",
+				"GET /api/v1/inbound/routes",
+			},
+		},
+		{
+			ID:          "smtp-relay",
+			Title:       "ESMTP Relay Credentials & IP Whitelist",
+			Category:    "MTA Configuration",
+			ReadTime:    "3 min",
+			Description: "Connect WordPress, CRMs, or custom apps via port 587 / 2525.",
+			Content: "Create per-app SMTP credentials or allow trusted IPs in SMTP Connect. All relayed traffic receives automatic DKIM signing and suppression checks.",
+			Endpoints: []string{
+				"GET /api/v1/smtp/credentials",
+				"POST /api/v1/smtp/credentials",
+				"POST /api/v1/smtp/test-connection",
 			},
 		},
 	}

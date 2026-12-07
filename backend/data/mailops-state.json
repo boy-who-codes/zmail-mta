@@ -3136,6 +3136,13 @@
   ],
   "rate_limits": [
     {
+      "domain": "icloud.com",
+      "connection_limit": 10,
+      "max_connection_rate": "25/s",
+      "max_deliveries_per_connection": 50,
+      "max_message_rate": "25/s"
+    },
+    {
       "domain": "default",
       "connection_limit": 10,
       "max_connection_rate": "100/min",
@@ -3162,13 +3169,6 @@
       "max_connection_rate": "40/s",
       "max_deliveries_per_connection": 80,
       "max_message_rate": "40/s"
-    },
-    {
-      "domain": "icloud.com",
-      "connection_limit": 10,
-      "max_connection_rate": "25/s",
-      "max_deliveries_per_connection": 50,
-      "max_message_rate": "25/s"
     }
   ],
   "whitelist": [
@@ -4186,6 +4186,59 @@
   },
   "playbooks": [
     {
+      "id": "playbook-saas-onboarding",
+      "name": "SaaS Product Onboarding \u0026 Activation Cadence",
+      "description": "4-step developer onboarding sequence ensuring new organizations configure SMTP, verify DKIM, and launch safely.",
+      "category": "saas_onboarding",
+      "target_audience": "New Trial Organizations \u0026 Platform Developers",
+      "estimated_days": 14,
+      "steps": [
+        {
+          "id": "ob-1",
+          "step_number": 1,
+          "title": "Step 1: Cluster Credentials \u0026 Quickstart",
+          "subject": "Welcome to HawkMTA — Your Dedicated SMTP Injection Endpoint",
+          "body_html": "\u003ch2\u003eWelcome aboard, {{first_name}}!\u003c/h2\u003e\u003cp\u003eYour dedicated organization tenant is provisioned and ready for injection.\u003c/p\u003e\u003cp\u003e\u003cstrong\u003eSMTP Host:\u003c/strong\u003e 127.0.0.1:2525 (or ports 25, 587)\u003cbr\u003e\u003cstrong\u003eREST Gateway:\u003c/strong\u003e http://localhost:8080/api/v1\u003c/p\u003e\u003cp\u003eNext step: verify your custom sending domain in the Domains \u0026amp; DNS app.\u003c/p\u003e",
+          "body_preview": "Your dedicated organization tenant is provisioned and ready for injection...",
+          "delay_days": 0,
+          "delay_hours": 0,
+          "send_days": "all_days",
+          "trigger_condition": "immediate",
+          "is_threaded_reply": false,
+          "created_at": "2026-11-24T19:53:00.05160628Z"
+        },
+        {
+          "id": "ob-2",
+          "step_number": 2,
+          "title": "Step 2: DNS \u0026 DKIM Verification Checklist",
+          "subject": "Action Required: Complete SPF \u0026 DKIM Alignment for {{company}}",
+          "body_html": "\u003cp\u003eHi {{first_name}},\u003c/p\u003e\u003cp\u003eWe noticed your domain verification is still pending. To guarantee your outbound messages bypass the spam box, add your generated 2048-bit DKIM TXT record to your DNS provider.\u003c/p\u003e\u003cp\u003eVisit your dashboard to copy your exact DNS records in one click.\u003c/p\u003e",
+          "body_preview": "We noticed your domain verification is still pending. To guarantee your outbound messages bypass spam...",
+          "delay_days": 2,
+          "delay_hours": 0,
+          "send_days": "all_days",
+          "trigger_condition": "no_reply",
+          "is_threaded_reply": true,
+          "created_at": "2026-11-24T19:53:00.051606379Z"
+        },
+        {
+          "id": "ob-3",
+          "step_number": 3,
+          "title": "Step 3: Dedicated IP Warmup Walkthrough",
+          "subject": "Best Practices: How to Safely Warm Up Your New Egress IPs",
+          "body_html": "\u003cp\u003eHi {{first_name}},\u003c/p\u003e\u003cp\u003eBefore ramping up to 50k+ daily volume, start with an automated IP warmup schedule. Our engine gradually doubles daily sending caps while monitoring real-time bounce and complaint feedback loops.\u003c/p\u003e",
+          "body_preview": "Before ramping up to 50k+ daily volume, start with an automated IP warmup schedule...",
+          "delay_days": 5,
+          "delay_hours": 0,
+          "send_days": "business_days",
+          "trigger_condition": "always",
+          "is_threaded_reply": true,
+          "created_at": "2026-11-24T19:53:00.051606459Z"
+        }
+      ],
+      "created_at": "2026-11-24T19:53:00.051606537Z"
+    },
+    {
       "id": "playbook-list-hygiene",
       "name": "Re-engagement \u0026 Automated List Hygiene Cadence",
       "description": "2-step opt-in verification that automatically purges dormant contacts to keep domain reputation spotless.",
@@ -4276,59 +4329,6 @@
         }
       ],
       "created_at": "2026-11-24T19:53:00.051594606Z"
-    },
-    {
-      "id": "playbook-saas-onboarding",
-      "name": "SaaS Product Onboarding \u0026 Activation Cadence",
-      "description": "4-step developer onboarding sequence ensuring new organizations configure SMTP, verify DKIM, and launch safely.",
-      "category": "saas_onboarding",
-      "target_audience": "New Trial Organizations \u0026 Platform Developers",
-      "estimated_days": 14,
-      "steps": [
-        {
-          "id": "ob-1",
-          "step_number": 1,
-          "title": "Step 1: Cluster Credentials \u0026 Quickstart",
-          "subject": "Welcome to HawkMTA — Your Dedicated SMTP Injection Endpoint",
-          "body_html": "\u003ch2\u003eWelcome aboard, {{first_name}}!\u003c/h2\u003e\u003cp\u003eYour dedicated organization tenant is provisioned and ready for injection.\u003c/p\u003e\u003cp\u003e\u003cstrong\u003eSMTP Host:\u003c/strong\u003e 127.0.0.1:2525 (or ports 25, 587)\u003cbr\u003e\u003cstrong\u003eREST Gateway:\u003c/strong\u003e http://localhost:8080/api/v1\u003c/p\u003e\u003cp\u003eNext step: verify your custom sending domain in the Domains \u0026amp; DNS app.\u003c/p\u003e",
-          "body_preview": "Your dedicated organization tenant is provisioned and ready for injection...",
-          "delay_days": 0,
-          "delay_hours": 0,
-          "send_days": "all_days",
-          "trigger_condition": "immediate",
-          "is_threaded_reply": false,
-          "created_at": "2026-11-24T19:53:00.05160628Z"
-        },
-        {
-          "id": "ob-2",
-          "step_number": 2,
-          "title": "Step 2: DNS \u0026 DKIM Verification Checklist",
-          "subject": "Action Required: Complete SPF \u0026 DKIM Alignment for {{company}}",
-          "body_html": "\u003cp\u003eHi {{first_name}},\u003c/p\u003e\u003cp\u003eWe noticed your domain verification is still pending. To guarantee your outbound messages bypass the spam box, add your generated 2048-bit DKIM TXT record to your DNS provider.\u003c/p\u003e\u003cp\u003eVisit your dashboard to copy your exact DNS records in one click.\u003c/p\u003e",
-          "body_preview": "We noticed your domain verification is still pending. To guarantee your outbound messages bypass spam...",
-          "delay_days": 2,
-          "delay_hours": 0,
-          "send_days": "all_days",
-          "trigger_condition": "no_reply",
-          "is_threaded_reply": true,
-          "created_at": "2026-11-24T19:53:00.051606379Z"
-        },
-        {
-          "id": "ob-3",
-          "step_number": 3,
-          "title": "Step 3: Dedicated IP Warmup Walkthrough",
-          "subject": "Best Practices: How to Safely Warm Up Your New Egress IPs",
-          "body_html": "\u003cp\u003eHi {{first_name}},\u003c/p\u003e\u003cp\u003eBefore ramping up to 50k+ daily volume, start with an automated IP warmup schedule. Our engine gradually doubles daily sending caps while monitoring real-time bounce and complaint feedback loops.\u003c/p\u003e",
-          "body_preview": "Before ramping up to 50k+ daily volume, start with an automated IP warmup schedule...",
-          "delay_days": 5,
-          "delay_hours": 0,
-          "send_days": "business_days",
-          "trigger_condition": "always",
-          "is_threaded_reply": true,
-          "created_at": "2026-11-24T19:53:00.051606459Z"
-        }
-      ],
-      "created_at": "2026-11-24T19:53:00.051606537Z"
     }
   ],
   "workflows": [
@@ -4436,7 +4436,7 @@
         }
       ],
       "created_at": "2026-11-24T20:51:32.637126921Z",
-      "updated_at": "2026-12-07T19:01:03.321143501Z"
+      "updated_at": "2026-12-07T19:16:03.320954427Z"
     }
   ],
   "smtp_credentials": []

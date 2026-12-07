@@ -397,6 +397,351 @@ const GUIDE_SECTIONS: GuideSection[] = [
       previewType: "terminal",
     },
   },
+  {
+    id: "compliance",
+    appId: "campaigns",
+    title: "Updatable Compliance Studio (CAN-SPAM, GDPR, CCPA, DPDP 2023)",
+    shortDesc: "Mandatory opt-in, one-click unsubscribe, and privacy rights portals editable at runtime",
+    icon: ShieldCheck,
+    category: "Deliverability",
+    badge: "Mandatory",
+    overview:
+      "Every outbound campaign automatically injects RFC 8058 List-Unsubscribe-Post headers and footer links for Unsubscribe (/unsubscribe), Subscribe (/subscribe), and Privacy Rights (/privacy-preferences). Rules and labels are stored in compliance-config.json so you can update them whenever laws change.",
+    howToUse: [
+      "1. Open 'Campaigns' and expand the 'Compliance Studio' section.",
+      "2. Toggle any built-in rule (CAN-SPAM, GDPR, CCPA/CPRA, India DPDP Act 2023, RFC 8058) Active or Compulsory.",
+      "3. Click '+ Add Rule' to define custom regional rules as regulations evolve.",
+      "4. Customize Unsubscribe, Subscribe, and Privacy Portal labels plus your Grievance / DPO Email, then click Save.",
+    ],
+    proTips: [
+      "Recipients clicking /unsubscribe or submitting /privacy-preferences are automatically added to Suppressions.",
+      "Public routes (/unsubscribe, /subscribe, /privacy-preferences) bypass the stealth 404 gate in Nginx automatically.",
+    ],
+    sampleCommand: "curl -s https://your-domain/subscribe",
+    uiMockup: {
+      header: "Compliance Compulsion Engine",
+      sub: "5 Active Rules • RFC 8058 + DPDP 2023 + CCPA Enabled",
+      stats: [
+        { label: "RFC 8058", value: "Enforced", color: "text-[#27a644]" },
+        { label: "Public Portals", value: "3 Live", color: "text-[#3b9eff]" },
+        { label: "Auto-Suppress", value: "Active", color: "text-[#ff2e88]" },
+      ],
+      previewType: "compliance",
+    },
+  },
+  {
+    id: "workflows",
+    appId: "workflows",
+    title: "Visual Workflow Sequences & DAG Automations",
+    shortDesc: "Drag-and-drop Trigger → Delay → Condition → Email automation builder",
+    icon: GitCommit,
+    category: "Outreach",
+    overview:
+      "Build visual multi-branch email automations triggered by contact imports, webhooks, opens, or replies. Validate individual nodes with backend dry-run checks before running live.",
+    howToUse: [
+      "1. Open 'Workflows' and choose a folder or starter playbook.",
+      "2. Drag or add Trigger, Delay, Condition, Email, or Webhook nodes onto the canvas.",
+      "3. Click any node to edit its subject, template, wait duration, or webhook URL in the Inspector.",
+      "4. Click 'Test This Step Execution' to run a real backend 250 OK validation before saving and executing.",
+    ],
+    proTips: [
+      "Use 'Save Workflow' before clicking 'Execute Workflow' so the backend runs your latest graph.",
+    ],
+    uiMockup: {
+      header: "Visual Automation DAG",
+      sub: "Trigger → 2d Delay → Condition → Follow-Up",
+      stats: [
+        { label: "Step Test", value: "250 OK", color: "text-[#27a644]" },
+        { label: "Auto-Stop", value: "Enabled", color: "text-white" },
+        { label: "Persistence", value: "Disk JSON", color: "text-[#3b9eff]" },
+      ],
+      previewType: "workflows",
+    },
+  },
+  {
+    id: "templates",
+    appId: "templates",
+    title: "Templates & Deliverability Radar",
+    shortDesc: "HTML + plain-text templates with variable tags and spam-trigger scanning",
+    icon: FileCode2,
+    category: "Outreach",
+    overview:
+      "Author reusable HTML and plain-text email templates with {{first_name}}, {{company}}, and spintax personalization while scanning for spam trigger phrases in real time.",
+    howToUse: [
+      "1. Open 'Templates & Radar' and click a starter template or '+ New Template'.",
+      "2. Click personalization tags to copy them into your subject or body.",
+      "3. Review the Deliverability Radar score and replace any flagged spam phrases.",
+      "4. Save the template and select it inside Campaigns.",
+    ],
+    proTips: [
+      "Always keep a clean plain-text fallback alongside HTML for higher primary inbox placement.",
+    ],
+    uiMockup: {
+      header: "Template Engine & Radar",
+      sub: "Spintax + Variable Tag Validation",
+      stats: [
+        { label: "Spam Score", value: "Low Risk", color: "text-[#27a644]" },
+        { label: "Plain Text", value: "Included", color: "text-white" },
+        { label: "Variables", value: "Valid", color: "text-[#3b9eff]" },
+      ],
+      previewType: "templates",
+    },
+  },
+  {
+    id: "sandbox",
+    appId: "sandbox",
+    title: "MailSandbox Seed & Pre-Flight Tester",
+    shortDesc: "Test inbox placement and SPF/DKIM/DMARC verdicts before bulk campaigns",
+    icon: Sparkles,
+    category: "Deliverability",
+    overview:
+      "Run pre-flight content audits and live seed probes across major providers before dispatching a campaign to thousands of recipients.",
+    howToUse: [
+      "1. Open 'MailSandbox' and select a verified sender mailbox.",
+      "2. Paste your campaign subject and HTML/text body.",
+      "3. Run Pre-Flight Check or Live Seed Dispatch to inspect SPF, DKIM, and inbox placement.",
+    ],
+    proTips: [
+      "Never launch a 50k+ campaign without running a 1-message MailSandbox check first.",
+    ],
+    uiMockup: {
+      header: "MailSandbox Pre-Flight",
+      sub: "Live Seed Mesh & Auth Audit",
+      stats: [
+        { label: "SPF", value: "PASS", color: "text-[#27a644]" },
+        { label: "DKIM 2048", value: "PASS", color: "text-[#27a644]" },
+        { label: "DMARC", value: "PASS", color: "text-[#27a644]" },
+      ],
+      previewType: "sandbox",
+    },
+  },
+  {
+    id: "suppressions",
+    appId: "suppressions",
+    title: "Global Suppressions & Bounce Shield",
+    shortDesc: "Automatic blocking for hard bounces, ARF complaints, and opt-outs",
+    icon: ShieldAlert,
+    category: "Deliverability",
+    overview:
+      "Every hard bounce, ARF abuse complaint, /unsubscribe click, and privacy opt-out is stored here and automatically blocked at ingestion and KumoMTA dispatch.",
+    howToUse: [
+      "1. Open 'Suppressions' to view blocked addresses or domains.",
+      "2. Use 'Import CSV' to migrate an existing Do-Not-Email list from another ESP.",
+      "3. Use the Bounce Classifier simulator to test how SMTP 5xx responses are categorized.",
+    ],
+    proTips: [
+      "You can suppress an entire domain (e.g. @competitor.com) as well as individual emails.",
+    ],
+    uiMockup: {
+      header: "Global Suppression Shield",
+      sub: "Zero-Leak Opt-Out & Hard Bounce Enforcement",
+      stats: [
+        { label: "Ingestion Guard", value: "Active", color: "text-[#27a644]" },
+        { label: "RFC 5965 ARF", value: "Auto-Block", color: "text-[#ff2e88]" },
+        { label: "CSV Sync", value: "Ready", color: "text-[#3b9eff]" },
+      ],
+      previewType: "suppressions",
+    },
+  },
+  {
+    id: "inbound",
+    appId: "inbound",
+    title: "Inbound MX Capture & RFC 5965 ARF",
+    shortDesc: "Inspect prospect replies, auto-stop sequences, and route inbound webhooks",
+    icon: Mail,
+    category: "Deliverability",
+    overview:
+      "Captures inbound replies and ISP Feedback Loop (ARF) complaints, verifies SPF/DKIM on incoming mail, and stops active outreach sequences when a prospect replies.",
+    howToUse: [
+      "1. Open 'Inbound & ARF' to read incoming messages and inspect raw RFC 5322 headers.",
+      "2. Add Inbound Routes to forward matching recipient patterns to external webhook URLs.",
+      "3. Use 'Simulate ARF Report' to verify abuse complaints auto-suppress the complainant.",
+    ],
+    proTips: [
+      "Ensure port 25 inbound MX DNS points to your mail hostname so replies reach HawkMTA.",
+    ],
+    uiMockup: {
+      header: "Inbound MX & ARF Processor",
+      sub: "Two-Way Reply Attribution",
+      stats: [
+        { label: "Reply Auto-Stop", value: "Active", color: "text-[#27a644]" },
+        { label: "ARF Parser", value: "RFC 5965", color: "text-white" },
+        { label: "MIME Inspector", value: "Live", color: "text-[#3b9eff]" },
+      ],
+      previewType: "inbound",
+    },
+  },
+  {
+    id: "smtp_connect",
+    appId: "smtp_connect",
+    title: "SMTP Connect & External App Relay",
+    shortDesc: "Relay mail from WordPress, CRMs, Node.js, or Python via port 587 / 2525",
+    icon: KeyRound,
+    category: "Infra",
+    overview:
+      "Generate per-application SMTP credentials or whitelist trusted server IPs so external software can send through HawkMTA with full DKIM signing and suppression protection.",
+    howToUse: [
+      "1. Open 'SMTP Connect' and click '+ Create SMTP Credential'.",
+      "2. Copy the generated host, port (587 or 2525), username, and password into your app.",
+      "3. Click 'Test Connection' to verify live ESMTP handshake and authentication.",
+    ],
+    proTips: [
+      "Create one SMTP credential per external app so you can revoke or toggle one without breaking others.",
+    ],
+    uiMockup: {
+      header: "ESMTP Relay Gateway",
+      sub: "Port 587 STARTTLS / 2525 • Live Connection Logs",
+      stats: [
+        { label: "STARTTLS", value: "Enabled", color: "text-[#27a644]" },
+        { label: "DKIM Signing", value: "Auto", color: "text-white" },
+        { label: "Auth Logs", value: "Live", color: "text-[#3b9eff]" },
+      ],
+      previewType: "smtp_connect",
+    },
+  },
+  {
+    id: "kumomta",
+    appId: "kumomta",
+    title: "KumoMTA Engine, Queue Control & Million-Scale Bus",
+    shortDesc: "Inspect live RocksDB queues, suspend/purge domains, and tune ISP shaping",
+    icon: Zap,
+    category: "Infra",
+    badge: "1M+ Scale",
+    overview:
+      "Manage KumoMTA's live RocksDB spool, destination queues, and per-ISP shaping rules. Paired with HawkMTA's 32+ worker pipelined Redis Stream bus (/api/v1/ingest/bulk), the stack handles 100k–1M+ emails/day.",
+    howToUse: [
+      "1. Open 'KumoMTA Engine' to inspect active destination queues and delivery rates.",
+      "2. Use Suspend / Resume if an ISP returns 421 rate-limits, or Bounce/Purge to clear unwanted test domains.",
+      "3. Tune per-ISP connection limits and max message rates under Traffic Shaping.",
+    ],
+    proTips: [
+      "Use POST /api/v1/ingest/bulk for large bursts; set INGEST_WORKERS=64 in docker-compose if scaling beyond 1M/day.",
+    ],
+    uiMockup: {
+      header: "KumoMTA Core & Redis Bus",
+      sub: "RocksDB Spool • 32+ Pipelined Ingest Workers",
+      stats: [
+        { label: "Ingest Workers", value: "32+", color: "text-[#27a644]" },
+        { label: "Spool", value: "RocksDB", color: "text-white" },
+        { label: "Shaping", value: "TSA Active", color: "text-[#3b9eff]" },
+      ],
+      previewType: "kumomta",
+    },
+  },
+  {
+    id: "webhooks",
+    appId: "webhooks",
+    title: "Real-Time HMAC Event Webhooks",
+    shortDesc: "Stream delivery, bounce, open, and unsubscribe events to your backend",
+    icon: Activity,
+    category: "Infra",
+    overview:
+      "Subscribe external endpoints to real-time HawkMTA events. Every webhook request includes an HMAC-SHA256 signature so your server can verify authenticity.",
+    howToUse: [
+      "1. Open 'Webhooks' and click '+ Add Subscription' with your HTTPS receiver URL.",
+      "2. Select events (delivered, bounced, opened, unsubscribed) and copy the signing secret.",
+      "3. Click 'Trigger Test Event' to verify a 200 OK response from your endpoint.",
+    ],
+    proTips: [
+      "Always verify the HMAC-SHA256 signature header before processing webhook payloads.",
+    ],
+    uiMockup: {
+      header: "Event Webhook Streamer",
+      sub: "HMAC-SHA256 Signed Delivery Bus",
+      stats: [
+        { label: "Signing", value: "HMAC-SHA256", color: "text-[#27a644]" },
+        { label: "Retries", value: "Automatic", color: "text-white" },
+        { label: "Test Probe", value: "1-Click", color: "text-[#3b9eff]" },
+      ],
+      previewType: "webhooks",
+    },
+  },
+  {
+    id: "subaccounts",
+    appId: "subaccounts",
+    title: "Multi-Tenant Subaccounts & Scoped API Keys",
+    shortDesc: "Isolate client accounts, daily quotas, allowed domains, and dedicated IP pools",
+    icon: Lock,
+    category: "Core",
+    badge: "Admin Only",
+    overview:
+      "Create isolated Tenant accounts for clients or teams. Tenants log into a restricted workspace (admin-only apps like Terminal, Subaccounts, DNS, and KumoMTA are hidden and 403-blocked) and send through their assigned IP pool.",
+    howToUse: [
+      "1. Open 'Subaccounts' (Master Admin only) and click '+ Create Subaccount'.",
+      "2. Set tenant email, password, daily quota, Allowed Domains, and Dedicated IP Pool.",
+      "3. Generate scoped API keys (mail:send, analytics:read) for programmatic tenant integration.",
+    ],
+    proTips: [
+      "Tenants cannot view other tenants, run terminal commands, or change global system/compliance settings.",
+    ],
+    uiMockup: {
+      header: "Multi-Tenant RBAC Control",
+      sub: "Strict Role Isolation • Dedicated Pools",
+      stats: [
+        { label: "Tenant RBAC", value: "Enforced", color: "text-[#27a644]" },
+        { label: "Admin Apps", value: "Hidden (403)", color: "text-[#ff2e88]" },
+        { label: "API Keys", value: "Scoped", color: "text-[#3b9eff]" },
+      ],
+      previewType: "subaccounts",
+    },
+  },
+  {
+    id: "infrastructure",
+    appId: "infrastructure",
+    title: "Cluster Infrastructure & Service Health",
+    shortDesc: "Live CPU, RAM, spool disk, and 8-container daemon status",
+    icon: Server,
+    category: "Infra",
+    badge: "Admin Only",
+    overview:
+      "Monitor live hardware utilization and daemon health across Nginx Gateway, Go Control Plane, KumoMTA, TSA, Redis, Dovecot, Roundcube, and Next.js.",
+    howToUse: [
+      "1. Open 'Infrastructure' to verify all 8 containers report healthy/online.",
+      "2. Watch CPU, RAM, and spool capacity before launching high-volume bursts.",
+    ],
+    proTips: [
+      "Keep at least 20% free disk space so KumoMTA's RocksDB spool never stalls during ISP deferrals.",
+    ],
+    uiMockup: {
+      header: "8-Container Cluster Telemetry",
+      sub: "Gateway • Backend • KumoMTA • TSA • Redis • Dovecot • Roundcube • Web",
+      stats: [
+        { label: "Services", value: "8 / 8 Up", color: "text-[#27a644]" },
+        { label: "TSA Daemon", value: "Healthy", color: "text-[#27a644]" },
+        { label: "Redis Bus", value: "Connected", color: "text-[#3b9eff]" },
+      ],
+      previewType: "infrastructure",
+    },
+  },
+  {
+    id: "settings",
+    appId: "settings",
+    title: "System Settings & Master Admin Management",
+    shortDesc: "Customize desktop appearance, cluster policies, and create additional Master Admins",
+    icon: ShieldCheck,
+    category: "Core",
+    badge: "Admin Only",
+    overview:
+      "Configure desktop wallpapers, accessibility options, cluster-wide mailbox rotation defaults, CAN-SPAM postal address, and secondary Master Administrator accounts.",
+    howToUse: [
+      "1. Open 'System Settings' to switch wallpapers or toggle High Contrast / Reduced Motion.",
+      "2. Open 'Mailbox Rotation & Policies' to set your default CAN-SPAM physical address.",
+      "3. Open 'System Admins' to add or remove additional Master Administrator logins.",
+    ],
+    proTips: [
+      "Secondary admin passwords are salted and SHA-256 hashed in admins.json and never stored in plaintext.",
+    ],
+    uiMockup: {
+      header: "System Settings & Admins",
+      sub: "Policies • Appearance • Master Admin RBAC",
+      stats: [
+        { label: "Admin Auth", value: "SHA-256 + Salt", color: "text-[#27a644]" },
+        { label: "Policies", value: "Persisted", color: "text-white" },
+        { label: "Access", value: "Master Admin", color: "text-[#ff2e88]" },
+      ],
+      previewType: "settings",
+    },
+  },
 ];
 
 export const DocsApp: React.FC = () => {
