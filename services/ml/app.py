@@ -9,15 +9,18 @@ app = FastAPI(title="HawkMTA ML Deliverability Engine", version="1.0.0")
 ENABLE_TRANSFORMERS = os.getenv("ML_ENABLE_TRANSFORMERS", "true").lower() == "true"
 SPAM_MODEL_ID = os.getenv("ML_SPAM_MODEL", "mrm8488/bert-tiny-finetuned-sms-spam-detection")
 INTENT_MODEL_ID = os.getenv("ML_INTENT_MODEL", "typeform/distilbert-base-uncased-mnli")
+TOXIC_MODEL_ID = os.getenv("ML_TOXIC_MODEL", "unitary/toxic-bert")
 
 _spam_pipe = None
 _intent_pipe = None
+_toxic_pipe = None
+_recent_fingerprints: List[set] = []
 _load_error = None
 
 
 def _ensure_models():
-    global _spam_pipe, _intent_pipe, _load_error
-    if not ENABLE_TRANSFORMERS or (_spam_pipe is not None and _intent_pipe is not None):
+    global _spam_pipe, _intent_pipe, _toxic_pipe, _load_error
+    if not ENABLE_TRANSFORMERS or (_spam_pipe is not None and _intent_pipe is not None and _toxic_pipe is not None):
         return
     try:
         from transformers import pipeline
@@ -25,6 +28,8 @@ def _ensure_models():
             _spam_pipe = pipeline("text-classification", model=SPAM_MODEL_ID, truncation=True, max_length=256)
         if _intent_pipe is None:
             _intent_pipe = pipeline("zero-shot-classification", model=INTENT_MODEL_ID)
+        if _toxic_pipe is None:
+            _toxic_pipe = pipeline("text-classification", model=TOXIC_MODEL_ID, truncation=True, max_length=256)
     except Exception as exc:
         _load_error = str(exc)
 
@@ -61,6 +66,7 @@ def health():
         "transformers_enabled": ENABLE_TRANSFORMERS,
         "spam_model_loaded": _spam_pipe is not None,
         "intent_model_loaded": _intent_pipe is not None,
+        "toxic_model_loaded": _toxic_pipe is not None,
         "load_error": _load_error,
     }
 
@@ -79,6 +85,17 @@ def score_outbound(payload: TextPayload):
             score = float(res.get("score", 0.5))
             spam_prob = score if ("SPAM" in label or label == "LABEL_1") else (1.0 - score)
             model_used = SPAM_MODEL_ID
+        except Exception:
+            pass
+
+    if _toxic_pipe is not None and text:
+        try:
+            tres = _toxic_pipe(text[:1000])[0]
+            tlabel = str(tres.get("label", "")).lower()
+            tscore = float(tres.get("score", 0.0))
+            if "toxic" in tlabel and tscore >= 0.6:
+                spam_prob = min(0.99, max(spam_prob, tscore))
+                signals.append(f"Abuse/toxicity risk detected ({tscore:.0%})")
         except Exception:
             pass
 
@@ -134,3 +151,27 @@ def classify_inbound(payload: TextPayload):
             pass
 
     return InboundIntentResponse(intent="interested", confidence=0.7, auto_suppress=False, model="fallback")
+
+
+@app.post("/check-similarity")
+def check_similarity(payload: TextPayload):
+    text = re.sub(r"<[^>]+>", " ", f"{payload.subject} {payload.body}").lower()
+    tokens = re.findall(r"[a-z0-9]{3,}", text)
+    shingles = {" ".join(tokens[i : i + 3]) for i in range(max(0, len(tokens) - 2))}
+    max_sim = 0.0
+    for prev in _recent_fingerprints:
+        if not shingles or not prev:
+            continue
+        inter = len(shingles & prev)
+        union = len(shingles | prev)
+        if union > 0:
+            max_sim = max(max_sim, inter / union)
+    if shingles:
+        _recent_fingerprints.append(shingles)
+        if len(_recent_fingerprints) > 200:
+            _recent_fingerprints.pop(0)
+    return {
+        "max_similarity": round(max_sim, 3),
+        "near_duplicate": max_sim >= 0.78,
+        "recommendation": "Add spintax/personalization to avoid ISP bulk fingerprinting" if max_sim >= 0.78 else "Unique content fingerprint",
+    }

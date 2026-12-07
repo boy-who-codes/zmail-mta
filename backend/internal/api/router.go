@@ -267,6 +267,8 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/ml/score-outbound", s.handleMLScoreOutbound)
 	s.mux.HandleFunc("POST /api/v1/ml/classify-inbound", s.handleMLClassifyInbound)
 	s.mux.HandleFunc("GET /api/v1/ml/insights", s.handleMLInsights)
+	s.mux.HandleFunc("GET /api/v1/ml/sto", s.handleMLSTO)
+	s.mux.HandleFunc("POST /api/v1/ml/lead-risk", s.handleMLLeadRisk)
 
 	// IP Reputation Shield, KumoMTA Live Event Hook & RBL Watchdog
 	s.mux.HandleFunc("POST /api/v1/kumo/events", s.handleKumoEventIngest)

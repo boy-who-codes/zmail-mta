@@ -3544,6 +3544,7 @@ func (s *Store) AddInboundEmail(msg models.InboundMessage) (*models.InboundMessa
 
 	// 1b. ML Reply Intent Classification (auto-suppress natural-language opt-outs & complaints)
 	if !msg.IsARF && msg.Sender != "" {
+		ml.GetSTO().RecordEngagement(msg.Sender, msg.ReceivedAt)
 		intentRes := ml.ClassifyInbound(msg.Subject, msg.BodyText)
 		if intentRes.AutoSuppress {
 			_, _ = s.addSuppressionLocked(
