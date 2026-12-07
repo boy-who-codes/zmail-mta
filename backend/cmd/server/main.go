@@ -54,6 +54,9 @@ func main() {
 	// Launch Periodic RBL Watchdog (auto-pauses any sending IP listed on Spamhaus/Barracuda/SpamCop)
 	store.StartReputationWatchdog(context.Background(), appStore, 30*time.Minute)
 
+	// Launch KumoMTA Log Tailer (feeds live Delivery/Bounce/421 events into Bandit & Circuit Breaker)
+	store.StartKumoLogTailer(context.Background(), appStore, 10*time.Second)
+
 	webhookStreamer := webhook.NewStreamer(appStore)
 
 	server := api.NewServer(appStore, workerPool, webhookStreamer)

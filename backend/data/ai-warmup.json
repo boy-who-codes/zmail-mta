@@ -1,0 +1,82 @@
+{
+  "settings": {
+    "enabled": true,
+    "daily_exchange_target": 15,
+    "reply_rate_target": 45,
+    "enable_spam_protection": true,
+    "enable_auto_star": true,
+    "selected_topics": [
+      "Cloud Architecture \u0026 Scaling",
+      "AI Agent Deployment Patterns",
+      "Database Migration Benchmarks",
+      "DevOps CI/CD Pipelines",
+      "Enterprise Security \u0026 SOC2"
+    ]
+  },
+  "threads": [
+    {
+      "id": "thread-ai-1796675969230739815",
+      "sender_mailbox": "sarah@zekea.me",
+      "peer_mailbox": "claire.dupuis@agileops.dev",
+      "subject": "API rate limiter token bucket tuning",
+      "topic": "Cloud \u0026 Infrastructure",
+      "status": "replied",
+      "inbox_placement": "primary",
+      "turns_count": 2,
+      "messages": [
+        {
+          "id": "msg-thread-ai-1796675969230739815-1",
+          "from": "sarah@zekea.me",
+          "to": "claire.dupuis@agileops.dev",
+          "subject": "API rate limiter token bucket tuning",
+          "body": "Hello, checking in on the Redis rate-limiting keys. When running concurrent batches of 500 requests, are you seeing any Redis connection pool exhaustion?",
+          "sent_at": "2026-12-07T20:35:29.230739741Z",
+          "is_reply": false
+        },
+        {
+          "id": "msg-thread-ai-1796675969230739815-2",
+          "from": "claire.dupuis@agileops.dev",
+          "to": "sarah@zekea.me",
+          "subject": "Re: API rate limiter token bucket tuning",
+          "body": "We were early on, but switching to pipelined multi-eval scripts eliminated the roundtrip overhead. Redis CPU is hovering below 3% now.",
+          "sent_at": "2026-12-07T20:39:29.230739741Z",
+          "is_reply": true
+        }
+      ],
+      "created_at": "2026-12-07T20:35:29.230739741Z",
+      "updated_at": "2026-12-07T20:39:29.230739741Z"
+    },
+    {
+      "id": "thread-ai-1796674169236820763",
+      "sender_mailbox": "sarah@zekea.me",
+      "peer_mailbox": "priya.patel@datascaletech.com",
+      "subject": "Sync regarding edge TLS termination",
+      "topic": "Cloud \u0026 Infrastructure",
+      "status": "replied",
+      "inbox_placement": "primary",
+      "turns_count": 2,
+      "messages": [
+        {
+          "id": "msg-thread-ai-1796674169236820763-1",
+          "from": "sarah@zekea.me",
+          "to": "priya.patel@datascaletech.com",
+          "subject": "Sync regarding edge TLS termination",
+          "body": "Hi team, looking at the TLS certificate renegotiation overhead on port 465 vs 587. Should we mandate session tickets to reduce the handshake RTT for our high-throughput outbound workers?",
+          "sent_at": "2026-12-07T20:05:29.236820631Z",
+          "is_reply": false
+        },
+        {
+          "id": "msg-thread-ai-1796674169236820763-2",
+          "from": "priya.patel@datascaletech.com",
+          "to": "sarah@zekea.me",
+          "subject": "Re: Sync regarding edge TLS termination",
+          "body": "Definitely. Session ticket caching shaved nearly 60ms off the initial STARTTLS greeting. I've updated the Lua policy hook to reuse session state where supported.",
+          "sent_at": "2026-12-07T20:09:29.236820631Z",
+          "is_reply": true
+        }
+      ],
+      "created_at": "2026-12-07T20:05:29.236820631Z",
+      "updated_at": "2026-12-07T20:09:29.236820631Z"
+    }
+  ]
+}

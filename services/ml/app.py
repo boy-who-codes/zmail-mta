@@ -1,5 +1,6 @@
 import os
 import re
+import threading
 from typing import List
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -36,7 +37,7 @@ def _ensure_models():
 
 @app.on_event("startup")
 def startup_event():
-    _ensure_models()
+    threading.Thread(target=_ensure_models, daemon=True).start()
 
 
 class TextPayload(BaseModel):

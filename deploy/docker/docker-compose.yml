@@ -177,11 +177,14 @@ services:
       - "8090"
     environment:
       - ML_ENABLE_TRANSFORMERS=${ML_ENABLE_TRANSFORMERS:-true}
+    volumes:
+      - ml-hf-cache:/root/.cache/huggingface
     networks:
       - mailops-net
 
 volumes:
   redis-data:
+  ml-hf-cache:
 
 networks:
   mailops-net:
