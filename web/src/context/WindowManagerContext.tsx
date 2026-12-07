@@ -52,11 +52,11 @@ interface WindowManagerContextType {
 export const ADMIN_ONLY_APPS = new Set<string>([
   "subaccounts",
   "terminal",
-  "system-settings",
+  "settings",
   "infrastructure",
   "kumomta",
-  "ip-pools",
-  "dns-domains",
+  "ippools",
+  "dns",
 ]);
 
 export function isAppAllowedForUser(appId: string, user: AuthUser | null | undefined): boolean {

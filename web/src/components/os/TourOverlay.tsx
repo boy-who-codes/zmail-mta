@@ -37,7 +37,7 @@ export const TourOverlay: React.FC = () => {
       <div className="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
         <div className="relative w-full max-w-lg bg-[#0d0e12] border border-white/[0.25] rounded-2xl shadow-2xl overflow-hidden shadow-black/50">
           {/* Top Header Glow */}
-          <div className="h-1 bg-gradient-to-r from-white/30 via-white/10 to-transparent" />
+          <div className="h-1 bg-gradient-to-r from-[#ff2e88] via-white/25 to-transparent" />
 
           {/* Modal Header */}
           <div className="p-6 pb-4 flex items-start justify-between">
@@ -81,7 +81,7 @@ export const TourOverlay: React.FC = () => {
             {step.highlights && step.highlights.length > 0 && (
               <div className="bg-[#14151b] border border-[#23252f] rounded-xl p-3.5 space-y-2">
                 <div className="text-[11px] font-semibold text-slate-200 uppercase tracking-wider font-mono">
-                  Key Capabilities
+                  How to Use &amp; Key Points
                 </div>
                 <ul className="space-y-1.5">
                   {step.highlights.map((highlight, idx) => (
