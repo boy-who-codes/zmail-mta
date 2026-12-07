@@ -31,6 +31,8 @@ import {
   deleteTemplate,
   renderTemplate,
   fetchDeliverabilityHealth,
+  scoreOutboundML,
+  OutboundMLScore,
 } from "../../lib/api";
 import { Template, DeliverabilityHealthReport } from "../../types/os";
 
@@ -113,6 +115,20 @@ export const TemplatesApp: React.FC = () => {
   // Deliverability Health Radar state
   const [radar, setRadar] = useState<DeliverabilityHealthReport | null>(null);
   const [radarLoading, setRadarLoading] = useState<boolean>(false);
+  const [mlScore, setMlScore] = useState<OutboundMLScore | null>(null);
+  const [mlScoring, setMlScoring] = useState<boolean>(false);
+
+  const handleRunMLScoring = async () => {
+    setMlScoring(true);
+    try {
+      const res = await scoreOutboundML(subject || "", htmlBody || textBody || "");
+      setMlScore(res);
+    } catch {
+      // keep existing
+    } finally {
+      setMlScoring(false);
+    }
+  };
 
   // Load templates on mount
   const loadTemplates = async () => {
@@ -736,6 +752,51 @@ export const TemplatesApp: React.FC = () => {
               <RefreshCw className={`w-3.5 h-3.5 ${radarLoading ? "animate-spin" : ""}`} />
               Run Continuous Audit
             </button>
+          </div>
+
+          {/* Pre-Trained ML Content & Inbox Placement Scorer */}
+          <div className="bg-[#111319] border border-[#242836] rounded-xl p-5 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#ff2e88]" />
+                  <h3 className="text-sm font-semibold text-white">Pre-Trained ML Inbox &amp; Spam Scorer</h3>
+                  {mlScore && (
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#ff2e88]/15 text-[#ff2e88] border border-[#ff2e88]/30">
+                      {mlScore.model}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Scores your active template&apos;s subject &amp; body using the BERT/statistical spam classifier before sending.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRunMLScoring}
+                disabled={mlScoring}
+                className="px-4 py-2 rounded-lg bg-white hover:bg-[#e4e4e7] text-black font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>{mlScoring ? "Scoring..." : "Score Active Template"}</span>
+              </button>
+            </div>
+            {mlScore && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#1e222e]">
+                <div className="p-3 rounded-lg bg-[#0b0c10] border border-[#1c202b]">
+                  <div className="text-[10px] font-mono uppercase text-zinc-400">Predicted Inbox Score</div>
+                  <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5">{mlScore.inbox_score}%</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[#0b0c10] border border-[#1c202b]">
+                  <div className="text-[10px] font-mono uppercase text-zinc-400">Spam Probability</div>
+                  <div className="text-xl font-bold font-mono text-white mt-0.5">{(mlScore.spam_probability * 100).toFixed(1)}% ({mlScore.risk_level})</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[#0b0c10] border border-[#1c202b]">
+                  <div className="text-[10px] font-mono uppercase text-zinc-400">ML Signals</div>
+                  <div className="text-[11px] text-zinc-300 mt-1">{mlScore.signals.join(" • ")}</div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 4 Core Pillars Grid */}

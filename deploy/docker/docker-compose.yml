@@ -89,6 +89,7 @@ services:
       - ./logs:/var/log/kumomta:ro
     environment:
       - PORT=8080
+      - ML_SERVICE_URL=http://ml:8090
       - MASTER_ADMIN_USER=${MASTER_ADMIN_USER:-}
       - MASTER_ADMIN_PASSWORD=${MASTER_ADMIN_PASSWORD:-}
       - PUBLIC_IP=${PUBLIC_IP:-}
@@ -163,6 +164,19 @@ services:
     depends_on:
       - dovecot
       - kumomta
+    networks:
+      - mailops-net
+
+  ml:
+    container_name: mailops-ml
+    build:
+      context: ../../services/ml
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "8090"
+    environment:
+      - ML_ENABLE_TRANSFORMERS=${ML_ENABLE_TRANSFORMERS:-true}
     networks:
       - mailops-net
 

@@ -30,6 +30,7 @@ import (
 	"mailops.io/backend/internal/ipdetect"
 	"mailops.io/backend/internal/ipmanager"
 	"mailops.io/backend/internal/kumomta"
+	"mailops.io/backend/internal/ml"
 	"mailops.io/backend/internal/models"
 )
 
@@ -1564,6 +1565,7 @@ func (s *Store) AddInboundMessage(id, sender, recipient, subject, pool string) {
 	} else {
 		s.messages = append([]models.QueuedMessage{msg}, s.messages...)
 	}
+	ml.GetBandit().RecordOutcome(pool, destDomain, true)
 	s.scheduleSaveLocked()
 
 	// Check if this incoming message is a reply from a lead in an active sequence cadence
@@ -1710,6 +1712,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 	} else {
 		s.messages = append([]models.QueuedMessage{msg}, s.messages...)
 	}
+	ml.GetBandit().RecordOutcome(pool, destDomain, true)
 	s.scheduleSaveLocked()
 
 	return &models.InjectResponse{
@@ -3531,6 +3534,19 @@ func (s *Store) AddInboundEmail(msg models.InboundMessage) (*models.InboundMessa
 				"global",
 			)
 			msg.ARFReport.AutoSuppressed = true
+		}
+	}
+
+	// 1b. ML Reply Intent Classification (auto-suppress natural-language opt-outs & complaints)
+	if !msg.IsARF && msg.Sender != "" {
+		intentRes := ml.ClassifyInbound(msg.Subject, msg.BodyText)
+		if intentRes.AutoSuppress {
+			_, _ = s.addSuppressionLocked(
+				msg.Sender,
+				intentRes.Intent,
+				fmt.Sprintf("ML Auto-Suppress (%s, conf=%.2f)", intentRes.Model, intentRes.Confidence),
+				"global",
+			)
 		}
 	}
 

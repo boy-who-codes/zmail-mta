@@ -2463,6 +2463,31 @@ export async function deleteAdmin(id: string): Promise<void> {
   }
 }
 
+export interface OutboundMLScore {
+  spam_probability: number;
+  inbox_score: number;
+  risk_level: string;
+  signals: string[];
+  model: string;
+  sidecar_used: boolean;
+}
+
+export async function scoreOutboundML(subject: string, body: string): Promise<OutboundMLScore> {
+  const res = await fetch(`${API_BASE}/api/v1/ml/score-outbound`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ subject, body }),
+  });
+  if (!res.ok) throw new Error("Failed to score content with ML engine");
+  return res.json();
+}
+
+export async function fetchMLInsights(): Promise<{ bandit_arms: any[]; algorithm: string }> {
+  const res = await fetch(`${API_BASE}/api/v1/ml/insights`);
+  if (!res.ok) throw new Error("Failed to fetch ML insights");
+  return res.json();
+}
+
 
 
 

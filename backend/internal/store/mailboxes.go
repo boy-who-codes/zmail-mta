@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"mailops.io/backend/internal/ml"
 	"mailops.io/backend/internal/models"
 )
 
@@ -739,6 +740,24 @@ func (s *Store) selectMailboxForRecipientLocked(poolID, campaignID, recipient st
 	}
 
 	switch strategy {
+	case "ml_bandit":
+		ispDomain := "global"
+		if parts := strings.SplitN(recipient, "@", 2); len(parts) == 2 {
+			ispDomain = strings.ToLower(strings.TrimSpace(parts[1]))
+		}
+		arms := make([]string, 0, len(candidates))
+		byEmail := make(map[string]models.Mailbox, len(candidates))
+		for _, c := range candidates {
+			arms = append(arms, c.mb.Email)
+			byEmail[c.mb.Email] = c.mb
+		}
+		pickedEmail := ml.GetBandit().SelectBestArm(arms, ispDomain)
+		if mb, ok := byEmail[pickedEmail]; ok {
+			selected = mb
+		} else {
+			selected = candidates[0].mb
+		}
+
 	case "round_robin":
 		idx := s.mailboxRotationIndex[poolID]
 		selected = candidates[idx%len(candidates)].mb

@@ -263,6 +263,11 @@ func (s *Server) registerRoutes() {
 	// System Blueprints & Live Documentation
 	s.mux.HandleFunc("GET /api/v1/docs", s.handleGetDocs)
 
+	// ML Deliverability Engine (Thompson Sampling, EWMA Anomaly & Pre-Trained NLP)
+	s.mux.HandleFunc("POST /api/v1/ml/score-outbound", s.handleMLScoreOutbound)
+	s.mux.HandleFunc("POST /api/v1/ml/classify-inbound", s.handleMLClassifyInbound)
+	s.mux.HandleFunc("GET /api/v1/ml/insights", s.handleMLInsights)
+
 	// 1-Click Cloudflare DNS Provisioning Endpoint
 	s.mux.HandleFunc("POST /api/v1/dns/cloudflare/sync", s.handleCloudflareSync)
 
