@@ -3136,20 +3136,6 @@
   ],
   "rate_limits": [
     {
-      "domain": "gmail.com",
-      "connection_limit": 20,
-      "max_connection_rate": "50/s",
-      "max_deliveries_per_connection": 100,
-      "max_message_rate": "50/s"
-    },
-    {
-      "domain": "yahoo.com",
-      "connection_limit": 15,
-      "max_connection_rate": "30/s",
-      "max_deliveries_per_connection": 50,
-      "max_message_rate": "30/s"
-    },
-    {
       "domain": "outlook.com",
       "connection_limit": 20,
       "max_connection_rate": "40/s",
@@ -3169,9 +3155,30 @@
       "max_connection_rate": "100/min",
       "max_deliveries_per_connection": 100,
       "max_message_rate": "100/s"
+    },
+    {
+      "domain": "gmail.com",
+      "connection_limit": 20,
+      "max_connection_rate": "50/s",
+      "max_deliveries_per_connection": 100,
+      "max_message_rate": "50/s"
+    },
+    {
+      "domain": "yahoo.com",
+      "connection_limit": 15,
+      "max_connection_rate": "30/s",
+      "max_deliveries_per_connection": 50,
+      "max_message_rate": "30/s"
     }
   ],
   "whitelist": [
+    {
+      "id": "wl-2",
+      "cidr": "10.0.0.0/8",
+      "description": "Private Cloud VPC (10.0.0.0/8)",
+      "created_at": "2026-11-19T00:00:00Z",
+      "last_seen": "0001-01-01T00:00:00Z"
+    },
     {
       "id": "wl-3",
       "cidr": "172.16.0.0/12",
@@ -3190,13 +3197,6 @@
       "id": "wl-1",
       "cidr": "127.0.0.1/32",
       "description": "Local Loopback Interface",
-      "created_at": "2026-11-19T00:00:00Z",
-      "last_seen": "0001-01-01T00:00:00Z"
-    },
-    {
-      "id": "wl-2",
-      "cidr": "10.0.0.0/8",
-      "description": "Private Cloud VPC (10.0.0.0/8)",
       "created_at": "2026-11-19T00:00:00Z",
       "last_seen": "0001-01-01T00:00:00Z"
     }
@@ -4436,7 +4436,7 @@
         }
       ],
       "created_at": "2026-11-24T20:51:32.637126921Z",
-      "updated_at": "2026-12-07T19:27:50.550165988Z"
+      "updated_at": "2026-12-07T19:34:41.853236882Z"
     }
   ],
   "smtp_credentials": []

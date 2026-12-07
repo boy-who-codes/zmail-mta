@@ -51,6 +51,9 @@ func main() {
 	// Launch Autonomous Drip Sequence Cadence Worker (evaluates follow-up delays and stops on reply)
 	store.StartAutonomousSequenceWorker(context.Background(), appStore, 15*time.Minute)
 
+	// Launch Periodic RBL Watchdog (auto-pauses any sending IP listed on Spamhaus/Barracuda/SpamCop)
+	store.StartReputationWatchdog(context.Background(), appStore, 30*time.Minute)
+
 	webhookStreamer := webhook.NewStreamer(appStore)
 
 	server := api.NewServer(appStore, workerPool, webhookStreamer)

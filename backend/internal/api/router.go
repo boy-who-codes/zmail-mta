@@ -61,7 +61,7 @@ func (s *Server) isAuthorizedRequest(r *http.Request) bool {
 	}
 
 	// Internal KumoMTA policy hooks (allowed from internal Docker/RFC1918 network only)
-	if path == "/api/v1/smtp/auth" || path == "/api/v1/dkim/key" || path == "/api/v1/domains/check-local" || path == "/api/v1/inbound/receive" {
+	if path == "/api/v1/smtp/auth" || path == "/api/v1/dkim/key" || path == "/api/v1/domains/check-local" || path == "/api/v1/inbound/receive" || path == "/api/v1/kumo/events" {
 		if isPrivateNetworkIP(r.RemoteAddr) {
 			return true
 		}
@@ -267,6 +267,11 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/ml/score-outbound", s.handleMLScoreOutbound)
 	s.mux.HandleFunc("POST /api/v1/ml/classify-inbound", s.handleMLClassifyInbound)
 	s.mux.HandleFunc("GET /api/v1/ml/insights", s.handleMLInsights)
+
+	// IP Reputation Shield, KumoMTA Live Event Hook & RBL Watchdog
+	s.mux.HandleFunc("POST /api/v1/kumo/events", s.handleKumoEventIngest)
+	s.mux.HandleFunc("GET /api/v1/reputation/shield", s.handleGetReputationShield)
+	s.mux.HandleFunc("POST /api/v1/reputation/rbl-scan", s.handleRunRBLWatchdogScan)
 
 	// 1-Click Cloudflare DNS Provisioning Endpoint
 	s.mux.HandleFunc("POST /api/v1/dns/cloudflare/sync", s.handleCloudflareSync)

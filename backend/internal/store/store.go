@@ -1603,6 +1603,10 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		}
 	}
 
+	if err := ValidateOutboundHygiene(req.Subject, req.HTML, req.Text); err != nil {
+		return nil, err
+	}
+
 	b := make([]byte, 4)
 	rand.Read(b)
 	msgID := hex.EncodeToString(b)
@@ -1675,6 +1679,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		msgBuf.WriteString(fmt.Sprintf("To: %s\r\n", t))
 		msgBuf.WriteString(fmt.Sprintf("Subject: %s\r\n", subj))
 		msgBuf.WriteString(fmt.Sprintf("X-Pool: %s\r\n", p))
+		msgBuf.WriteString(fmt.Sprintf("Feedback-ID: %s:global:hawkmta:1\r\n", p))
 		msgBuf.WriteString(fmt.Sprintf("Message-ID: <%s@mailops.local>\r\n", mid))
 		msgBuf.WriteString("MIME-Version: 1.0\r\n")
 		msgBuf.WriteString("Content-Type: text/plain; charset=utf-8\r\n\r\n")
