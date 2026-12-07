@@ -33,6 +33,9 @@ import {
   runPreflightSeedTest,
   fetchSeedMesh,
   dispatchLiveSeedTest,
+  fetchDomains,
+  fetchSendingIPs,
+  scoreOutboundML,
   SeedInboxNode,
   LiveSeedDispatchResponse,
 } from "../../lib/api";
@@ -98,51 +101,24 @@ export const MailSandboxApp: React.FC = () => {
   };
 
   // Pre-flight test parameters
-  const [testSender, setTestSender] = useState("outreach@hawkmta.local");
-  const [testSubject, setTestSubject] = useState("Q4 Security Infrastructure Benchmark for {first_name}");
-  const [testBody, setTestBody] = useState(
-    "Hi {first_name},\n\nWe wanted to share our latest 2026 Deliverability Index report. Across 40M inspected messages, custom reverse DNS delegation yielded a 99.4% inbox acceptance rate.\n\nTo unsubscribe: click here"
-  );
+  const [testSender, setTestSender] = useState("");
+  const [testSubject, setTestSubject] = useState("");
+  const [testBody, setTestBody] = useState("");
   const [isEvaluating, setIsEvaluating] = useState(false);
-  const [lastTestedAt, setLastTestedAt] = useState<string>("Today, 10:45 AM");
+  const [hasEvaluated, setHasEvaluated] = useState(false);
+  const [lastTestedAt, setLastTestedAt] = useState<string>("Not evaluated yet");
   const [spamTriggers, setSpamTriggers] = useState<string[]>([]);
-  const [overallSpamScore, setOverallSpamScore] = useState<number>(0.5);
+  const [overallSpamScore, setOverallSpamScore] = useState<number | null>(null);
+  const [ipReputationScore, setIpReputationScore] = useState<number | null>(null);
+  const [authAudit, setAuthAudit] = useState<{
+    spf: boolean | null;
+    dkim: boolean | null;
+    dmarc: boolean | null;
+    unsub: boolean | null;
+  }>({ spf: null, dkim: null, dmarc: null, unsub: null });
 
-  // Placement results across the big 4 ISPs
-  const [placements, setPlacements] = useState<PlacementResult[]>([
-    {
-      provider: "Google Workspace / Gmail",
-      inboxPct: 98.4,
-      spamPct: 1.2,
-      bouncePct: 0.4,
-      primaryFolder: "Primary Inbox",
-      status: "optimal",
-    },
-    {
-      provider: "Microsoft 365 / Outlook",
-      inboxPct: 96.2,
-      spamPct: 3.4,
-      bouncePct: 0.4,
-      primaryFolder: "Focused Inbox",
-      status: "optimal",
-    },
-    {
-      provider: "Yahoo Mail / AOL",
-      inboxPct: 94.8,
-      spamPct: 4.8,
-      bouncePct: 0.4,
-      primaryFolder: "Main Inbox",
-      status: "optimal",
-    },
-    {
-      provider: "Apple iCloud Mail",
-      inboxPct: 99.1,
-      spamPct: 0.7,
-      bouncePct: 0.2,
-      primaryFolder: "Inbox",
-      status: "optimal",
-    },
-  ]);
+  // Placement results across destination providers (populated only from backend preflight test)
+  const [placements, setPlacements] = useState<PlacementResult[]>([]);
 
   // Captured Messages State
   const [messages, setMessages] = useState<QueuedMsg[]>([]);
@@ -175,19 +151,51 @@ export const MailSandboxApp: React.FC = () => {
 
   useEffect(() => {
     loadMessages();
+    fetchDomains()
+      .then((domains) => {
+        if (Array.isArray(domains) && domains.length > 0) {
+          setTestSender((prev) => prev || `outreach@${domains[0].domain_name}`);
+        }
+      })
+      .catch(() => {});
+    fetchSendingIPs()
+      .then((ips) => {
+        if (Array.isArray(ips) && ips.length > 0) {
+          const avg = Math.round(
+            ips.reduce((acc: number, ip: any) => acc + (ip.reputation_score ?? 0), 0) / ips.length
+          );
+          setIpReputationScore(avg);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleRunPreFlightTest = async () => {
+    if (!testSender.trim()) return;
     setIsEvaluating(true);
     try {
-      const res = await runPreflightSeedTest({
-        subject: testSubject,
-        from_email: testSender,
-        html_body: testBody,
-      });
+      const [res, mlRes] = await Promise.all([
+        runPreflightSeedTest({
+          subject: testSubject,
+          from_email: testSender,
+          html_body: testBody,
+        }),
+        scoreOutboundML(testSubject, testBody).catch(() => null),
+      ]);
       setLastTestedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-      setOverallSpamScore(res.overall_spam_score || 0.5);
-      setSpamTriggers(res.spam_triggers || []);
+      const mlSpam10 = mlRes ? parseFloat((mlRes.spam_probability * 10).toFixed(1)) : null;
+      setOverallSpamScore(mlSpam10 ?? res.overall_spam_score ?? 0);
+      setSpamTriggers([
+        ...(res.spam_triggers || []),
+        ...(mlRes?.signals || []),
+      ]);
+      setAuthAudit({
+        spf: !!res.spf_valid,
+        dkim: !!res.dkim_valid,
+        dmarc: !!res.dmarc_valid,
+        unsub: true,
+      });
+      setHasEvaluated(true);
       if (res.isp_breakdown && res.isp_breakdown.length > 0) {
         setPlacements(
           res.isp_breakdown.map((isp: any) => ({
@@ -201,7 +209,7 @@ export const MailSandboxApp: React.FC = () => {
         );
       }
     } catch {
-      // Graceful fallback
+      // keep existing
     } finally {
       setIsEvaluating(false);
     }
@@ -238,9 +246,10 @@ export const MailSandboxApp: React.FC = () => {
 
   const selectedEmail = messages.find((m) => m.id === selectedId) || messages[0];
 
-  const overallPredictedRate = (
-    placements.reduce((acc, p) => acc + p.inboxPct, 0) / placements.length
-  ).toFixed(1);
+  const overallPredictedRate =
+    placements.length > 0
+      ? (placements.reduce((acc, p) => acc + p.inboxPct, 0) / placements.length).toFixed(1)
+      : "--";
 
   return (
     <div className="flex flex-col h-full bg-[#08090c] text-xs select-none">
@@ -348,33 +357,33 @@ export const MailSandboxApp: React.FC = () => {
                   Pre-Send Security & RFC Audit
                 </span>
                 <div className="space-y-1.5 text-[11px]">
-                  <div className="flex items-center justify-between text-[#27a644]">
+                  <div className={`flex items-center justify-between ${authAudit.spf === false ? "text-[#ef4444]" : authAudit.spf ? "text-[#27a644]" : "text-[#8a8f98]"}`}>
                     <span className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>SPF Record Validated</span>
                     </span>
-                    <span className="font-mono text-[10px]">Pass</span>
+                    <span className="font-mono text-[10px]">{authAudit.spf === null ? "Pending" : authAudit.spf ? "Pass" : "Missing"}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#27a644]">
+                  <div className={`flex items-center justify-between ${authAudit.dkim === false ? "text-[#ef4444]" : authAudit.dkim ? "text-[#27a644]" : "text-[#8a8f98]"}`}>
                     <span className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>DKIM 2048-bit Signature</span>
                     </span>
-                    <span className="font-mono text-[10px]">Pass</span>
+                    <span className="font-mono text-[10px]">{authAudit.dkim === null ? "Pending" : authAudit.dkim ? "Pass" : "Missing"}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#27a644]">
+                  <div className={`flex items-center justify-between ${authAudit.dmarc === false ? "text-[#ef4444]" : authAudit.dmarc ? "text-[#27a644]" : "text-[#8a8f98]"}`}>
                     <span className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>DMARC Policy (p=reject)</span>
+                      <span>DMARC Policy</span>
                     </span>
-                    <span className="font-mono text-[10px]">Pass</span>
+                    <span className="font-mono text-[10px]">{authAudit.dmarc === null ? "Pending" : authAudit.dmarc ? "Pass" : "Missing"}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#27a644]">
+                  <div className={`flex items-center justify-between ${authAudit.unsub ? "text-[#27a644]" : "text-[#8a8f98]"}`}>
                     <span className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>One-Click List-Unsubscribe</span>
                     </span>
-                    <span className="font-mono text-[10px]">Present</span>
+                    <span className="font-mono text-[10px]">{authAudit.unsub === null ? "Auto-Injected" : "Present"}</span>
                   </div>
                 </div>
               </div>
@@ -406,24 +415,32 @@ export const MailSandboxApp: React.FC = () => {
                     {overallPredictedRate}%
                   </span>
                   <span className="text-xs font-semibold text-[#f7f8f8]">
-                    Primary Inbox Placement
+                    {hasEvaluated ? "Primary Inbox Placement" : "Awaiting Pre-Flight Test"}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#8a8f98]">
-                  Based on seed tests across Gmail, Microsoft 365, Yahoo & Apple mail filters &bull; Last evaluated {lastTestedAt}
+                  Evaluates live domain DNS, ML spam probability &amp; provider telemetry &bull; Last evaluated {lastTestedAt}
                 </p>
               </div>
 
               <div className="flex items-center gap-4 border-l border-[#1f232f] pl-6 shrink-0">
                 <div className="text-center">
                   <span className="text-[10px] text-[#8a8f98] block">Spam Risk Score</span>
-                  <span className="text-lg font-bold text-[#27a644] font-mono">0.3 / 10.0</span>
-                  <span className="text-[9px] text-[#27a644] block">Ultra Low Risk</span>
+                  <span className="text-lg font-bold text-[#27a644] font-mono">
+                    {overallSpamScore !== null ? `${overallSpamScore.toFixed(1)} / 10.0` : "-- / 10.0"}
+                  </span>
+                  <span className="text-[9px] text-[#8a8f98] block">
+                    {overallSpamScore === null ? "Not tested" : overallSpamScore < 2 ? "Low Risk" : overallSpamScore < 5 ? "Moderate Risk" : "High Risk"}
+                  </span>
                 </div>
                 <div className="text-center">
                   <span className="text-[10px] text-[#8a8f98] block">IP Reputation</span>
-                  <span className="text-lg font-bold text-[#3b9eff] font-mono">99 / 100</span>
-                  <span className="text-[9px] text-[#3b9eff] block">Tier-1 Whitelist</span>
+                  <span className="text-lg font-bold text-[#3b9eff] font-mono">
+                    {ipReputationScore !== null ? `${ipReputationScore} / 100` : "-- / 100"}
+                  </span>
+                  <span className="text-[9px] text-[#3b9eff] block">
+                    {ipReputationScore !== null ? "Live Sending IPs" : "No IPs Configured"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -438,6 +455,11 @@ export const MailSandboxApp: React.FC = () => {
                 <span className="text-[10px] text-[#8a8f98]">Real-time Seed Inbox Simulation</span>
               </div>
 
+              {placements.length === 0 ? (
+                <div className="p-8 rounded-xl bg-[#0e1017] border border-[#1f232f] text-center text-xs text-[#8a8f98]">
+                  Enter a sender address, subject, and body on the left and click <strong className="text-white">Run Pre-Flight Placement Test</strong> to run live DNS, ML spam, and provider placement checks.
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {placements.map((p) => (
                   <div
@@ -495,6 +517,7 @@ export const MailSandboxApp: React.FC = () => {
                   </div>
                 ))}
               </div>
+              )}
             </div>
           </div>
         </div>
