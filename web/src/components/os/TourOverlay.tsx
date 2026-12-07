@@ -104,7 +104,7 @@ export const TourOverlay: React.FC = () => {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === appTourStep
-                      ? "w-6 bg-[#fcfdff]"
+                      ? "w-6 bg-[#ff2e88]"
                       : "w-1.5 bg-slate-700 hover:bg-slate-500"
                   }`}
                 />
@@ -124,7 +124,7 @@ export const TourOverlay: React.FC = () => {
 
               <button
                 onClick={nextAppTourStep}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#fcfdff] text-black font-semibold hover:bg-white hover:brightness-110 rounded-lg shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold bg-[#fcfdff] text-black hover:bg-[#ff2e88] hover:text-white rounded-lg shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 {isLast ? "Got It!" : "Next"}
                 {!isLast && <ChevronRight className="w-3.5 h-3.5" />}
@@ -146,7 +146,7 @@ export const TourOverlay: React.FC = () => {
       <div className="fixed inset-0 z-[99999] bg-black/65 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
         <div className="relative w-full max-w-lg bg-[#0b0c10] border border-white/[0.35] rounded-2xl shadow-2xl overflow-hidden shadow-black/70">
           {/* Top Gradient Stripe */}
-          <div className="h-1.5 bg-gradient-to-r from-white/30 via-white/10 to-transparent" />
+          <div className="h-1.5 bg-gradient-to-r from-[#ff2e88] via-white/25 to-transparent" />
 
           {/* Modal Header */}
           <div className="p-6 pb-4 flex items-start justify-between">
@@ -213,7 +213,7 @@ export const TourOverlay: React.FC = () => {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === systemTourStep
-                      ? "w-7 bg-[#fcfdff]"
+                      ? "w-7 bg-[#ff2e88]"
                       : "w-1.5 bg-slate-700 hover:bg-slate-500"
                   }`}
                 />
@@ -240,9 +240,9 @@ export const TourOverlay: React.FC = () => {
 
               <button
                 onClick={nextSystemTourStep}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#fcfdff] text-black font-semibold hover:bg-white hover:brightness-110 rounded-lg shadow-lg shadow-black/70 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold bg-[#fcfdff] text-black hover:bg-[#ff2e88] hover:text-white rounded-lg shadow-lg shadow-black/70 transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                {isLast ? "Explore MailOps" : "Next"}
+                {isLast ? "Explore HawkMTA" : "Next"}
                 {!isLast && <ChevronRight className="w-3.5 h-3.5" />}
               </button>
             </div>
