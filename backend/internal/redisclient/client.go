@@ -185,6 +185,44 @@ func (c *Client) XAdd(stream string, values map[string]string) (string, error) {
 	return "", fmt.Errorf("invalid xadd response")
 }
 
+// XAddBatch pipelines multiple XADD commands in a single TCP flush for high-throughput bulk ingestion.
+func (c *Client) XAddBatch(stream string, batch []map[string]string) (int, error) {
+	if len(batch) == 0 {
+		return 0, nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if err := c.connect(); err != nil {
+		return 0, err
+	}
+	_ = c.conn.SetDeadline(time.Now().Add(15 * time.Second))
+
+	var buf bytes.Buffer
+	for _, values := range batch {
+		argc := 3 + len(values)*2
+		buf.WriteString(fmt.Sprintf("*%d\r\n$4\r\nXADD\r\n$%d\r\n%s\r\n$1\r\n*\r\n", argc, len(stream), stream))
+		for k, v := range values {
+			buf.WriteString(fmt.Sprintf("$%d\r\n%s\r\n$%d\r\n%s\r\n", len(k), k, len(v), v))
+		}
+	}
+
+	if _, err := c.conn.Write(buf.Bytes()); err != nil {
+		c.closeConnection()
+		return 0, err
+	}
+
+	queued := 0
+	for i := 0; i < len(batch); i++ {
+		if _, err := c.parseRESP(); err != nil {
+			c.closeConnection()
+			return queued, err
+		}
+		queued++
+	}
+	return queued, nil
+}
+
 func (c *Client) XLen(stream string) (int64, error) {
 	res, err := c.executeCommand("XLEN", stream)
 	if err != nil {

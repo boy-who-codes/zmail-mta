@@ -69,7 +69,7 @@ func main() {
 	fmt.Println("=======================================================")
 	fmt.Printf("✓ HTTP REST API listening on http://0.0.0.0:%s\n", port)
 	fmt.Printf("✓ Redis Stream Bus connected to: %s\n", redisURL)
-	fmt.Printf("✓ Distributed Ingestion Worker Pool active (8 workers)\n")
+	fmt.Printf("✓ Distributed Ingestion Worker Pool active (scalable 32+ workers)\n")
 	fmt.Printf("✓ Event Webhook Streamer (HMAC-SHA256) active\n")
 	fmt.Printf("✓ Storage file: %s\n", dataFile)
 	fmt.Println("=======================================================")
@@ -94,6 +94,7 @@ func main() {
 		log.Fatalf("Server forced to shutdown: %v", err)
 	}
 	workerPool.Stop()
+	appStore.Flush()
 	redisCli.Close()
 	fmt.Println("MAILOPS backend stopped cleanly.")
 }

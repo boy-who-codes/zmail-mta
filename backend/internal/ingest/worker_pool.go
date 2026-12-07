@@ -5,6 +5,8 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log"
+	"os"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -16,7 +18,7 @@ import (
 
 const (
 	DefaultStreamName = "mailops:ingest:stream"
-	DefaultMaxWorkers = 8
+	DefaultMaxWorkers = 32
 )
 
 type WorkerPool struct {
@@ -40,11 +42,17 @@ type WorkerPool struct {
 }
 
 func NewWorkerPool(rc *redisclient.Client, s *store.Store) *WorkerPool {
+	workers := DefaultMaxWorkers
+	if envW := os.Getenv("INGEST_WORKERS"); envW != "" {
+		if parsed, err := strconv.Atoi(envW); err == nil && parsed > 0 && parsed <= 256 {
+			workers = parsed
+		}
+	}
 	return &WorkerPool{
 		redisClient:       rc,
 		store:             s,
 		streamName:        DefaultStreamName,
-		maxWorkers:        DefaultMaxWorkers,
+		maxWorkers:        workers,
 		lastThroughputSec: time.Now(),
 		stopChan:          make(chan struct{}),
 	}
@@ -60,9 +68,14 @@ func (wp *WorkerPool) Start() {
 	wp.running = true
 	wp.mu.Unlock()
 
-	// Launch worker routines
+	jobs := make(chan redisclient.StreamMessage, 4096)
+
+	// Single coordinated stream reader feeding all worker goroutines (prevents duplicate reads)
+	go wp.streamReaderLoop(jobs)
+
+	// Launch parallel worker routines
 	for i := 0; i < wp.maxWorkers; i++ {
-		go wp.workerLoop(i)
+		go wp.workerLoop(jobs)
 	}
 
 	// Throughput calculation tick
@@ -87,13 +100,39 @@ func (wp *WorkerPool) Start() {
 	}()
 }
 
-// EnqueueBulk pushes a batch of messages directly into the Redis Stream
+// EnqueueBulk pushes a batch of messages directly into the Redis Stream via pipelined XADD
 func (wp *WorkerPool) EnqueueBulk(req models.BulkInjectRequest) (*models.BulkInjectResponse, error) {
 	randBytes := make([]byte, 8)
 	_, _ = rand.Read(randBytes)
 	batchID := fmt.Sprintf("batch-%s", hex.EncodeToString(randBytes))
 
 	queued := 0
+	const chunkSize = 500
+	batchFields := make([]map[string]string, 0, chunkSize)
+	batchMsgs := make([]models.InjectRequest, 0, chunkSize)
+
+	flushChunk := func() {
+		if len(batchFields) == 0 {
+			return
+		}
+		n, err := wp.redisClient.XAddBatch(wp.streamName, batchFields)
+		if err != nil {
+			for i := n; i < len(batchMsgs); i++ {
+				if _, injErr := wp.store.InjectMessage(batchMsgs[i]); injErr == nil {
+					queued++
+					atomic.AddInt64(&wp.totalIngested, 1)
+				}
+			}
+		}
+		if n > 0 {
+			queued += n
+			atomic.AddInt64(&wp.totalIngested, int64(n))
+		}
+		batchFields = batchFields[:0]
+		batchMsgs = batchMsgs[:0]
+	}
+
+	nowStr := time.Now().UTC().Format(time.RFC3339Nano)
 	for _, msg := range req.Messages {
 		if msg.To == "" || msg.From == "" {
 			continue
@@ -102,7 +141,7 @@ func (wp *WorkerPool) EnqueueBulk(req models.BulkInjectRequest) (*models.BulkInj
 			msg.Pool = req.Pool
 		}
 
-		fields := map[string]string{
+		batchFields = append(batchFields, map[string]string{
 			"batch_id":      batchID,
 			"subaccount_id": req.SubaccountID,
 			"from":          msg.From,
@@ -111,18 +150,15 @@ func (wp *WorkerPool) EnqueueBulk(req models.BulkInjectRequest) (*models.BulkInj
 			"html":          msg.HTML,
 			"text":          msg.Text,
 			"pool":          msg.Pool,
-			"enqueued_at":   time.Now().UTC().Format(time.RFC3339Nano),
-		}
+			"enqueued_at":   nowStr,
+		})
+		batchMsgs = append(batchMsgs, msg)
 
-		_, err := wp.redisClient.XAdd(wp.streamName, fields)
-		if err != nil {
-			// Fallback direct execution if Redis write fails
-			_, _ = wp.store.InjectMessage(msg)
-		} else {
-			queued++
-			atomic.AddInt64(&wp.totalIngested, 1)
+		if len(batchFields) >= chunkSize {
+			flushChunk()
 		}
 	}
+	flushChunk()
 
 	return &models.BulkInjectResponse{
 		BatchID:     batchID,
@@ -132,30 +168,36 @@ func (wp *WorkerPool) EnqueueBulk(req models.BulkInjectRequest) (*models.BulkInj
 	}, nil
 }
 
-func (wp *WorkerPool) workerLoop(workerID int) {
+func (wp *WorkerPool) streamReaderLoop(jobs chan<- redisclient.StreamMessage) {
 	lastID := "0-0"
 	for {
 		select {
 		case <-wp.stopChan:
+			close(jobs)
 			return
 		default:
-			// Read up to 25 items from Redis Stream
-			msgs, err := wp.redisClient.XRead(wp.streamName, 25, lastID)
+			msgs, err := wp.redisClient.XRead(wp.streamName, 100, lastID)
 			if err != nil || len(msgs) == 0 {
-				time.Sleep(100 * time.Millisecond)
+				time.Sleep(50 * time.Millisecond)
 				continue
 			}
-
 			for _, m := range msgs {
 				lastID = m.ID
-				wp.processStreamMessage(m)
+				select {
+				case jobs <- m:
+				case <-wp.stopChan:
+					close(jobs)
+					return
+				}
 			}
-
-			// Trim stream periodically to prevent infinite growth
-			if workerID == 0 && len(msgs) > 0 {
-				_ = wp.redisClient.XTrimMaxLen(wp.streamName, 10000)
-			}
+			_ = wp.redisClient.XTrimMaxLen(wp.streamName, 50000)
 		}
+	}
+}
+
+func (wp *WorkerPool) workerLoop(jobs <-chan redisclient.StreamMessage) {
+	for m := range jobs {
+		wp.processStreamMessage(m)
 	}
 }
 

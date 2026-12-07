@@ -3136,6 +3136,20 @@
   ],
   "rate_limits": [
     {
+      "domain": "default",
+      "connection_limit": 10,
+      "max_connection_rate": "100/min",
+      "max_deliveries_per_connection": 100,
+      "max_message_rate": "100/s"
+    },
+    {
+      "domain": "gmail.com",
+      "connection_limit": 20,
+      "max_connection_rate": "50/s",
+      "max_deliveries_per_connection": 100,
+      "max_message_rate": "50/s"
+    },
+    {
       "domain": "yahoo.com",
       "connection_limit": 15,
       "max_connection_rate": "30/s",
@@ -3155,20 +3169,6 @@
       "max_connection_rate": "25/s",
       "max_deliveries_per_connection": 50,
       "max_message_rate": "25/s"
-    },
-    {
-      "domain": "default",
-      "connection_limit": 10,
-      "max_connection_rate": "100/min",
-      "max_deliveries_per_connection": 100,
-      "max_message_rate": "100/s"
-    },
-    {
-      "domain": "gmail.com",
-      "connection_limit": 20,
-      "max_connection_rate": "50/s",
-      "max_deliveries_per_connection": 100,
-      "max_message_rate": "50/s"
     }
   ],
   "whitelist": [
@@ -4436,7 +4436,7 @@
         }
       ],
       "created_at": "2026-11-24T20:51:32.637126921Z",
-      "updated_at": "2026-12-07T18:49:24.985079066Z"
+      "updated_at": "2026-12-07T18:53:33.32174165Z"
     }
   ],
   "smtp_credentials": []

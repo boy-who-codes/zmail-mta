@@ -95,6 +95,19 @@ type Store struct {
 	workflows            map[string]models.Workflow
 	smtpCredentials      map[string]models.SMTPCredential
 	kumoAdmin            *kumomta.AdminClient
+	saveDirty            bool
+	saveCh               chan struct{}
+}
+
+const maxInMemoryMessages = 2000
+
+var sharedHTTPClient = &http.Client{
+	Timeout: 5 * time.Second,
+	Transport: &http.Transport{
+		MaxIdleConns:        256,
+		MaxIdleConnsPerHost: 256,
+		IdleConnTimeout:     90 * time.Second,
+	},
 }
 
 // NewStore initializes a clean, unseeded store backed by persistent disk storage
@@ -287,8 +300,48 @@ func NewStore(dataFile string) *Store {
 		s.syncShapingTomlLocked()
 	}
 	s.syncSourcesTomlLocked()
+	s.saveCh = make(chan struct{}, 1)
+	go s.backgroundSaveLoop()
 
 	return s
+}
+
+func (s *Store) backgroundSaveLoop() {
+	ticker := time.NewTicker(2 * time.Second)
+	defer ticker.Stop()
+	for range ticker.C {
+		select {
+		case <-s.saveCh:
+		default:
+		}
+		s.mu.Lock()
+		dirty := s.saveDirty
+		if dirty {
+			s.saveDirty = false
+			s.saveLocked()
+		}
+		s.mu.Unlock()
+	}
+}
+
+func (s *Store) scheduleSaveLocked() {
+	s.saveDirty = true
+	if s.saveCh != nil {
+		select {
+		case s.saveCh <- struct{}{}:
+		default:
+		}
+	}
+}
+
+// Flush immediately persists any pending debounced state changes to disk.
+func (s *Store) Flush() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.saveDirty {
+		s.saveDirty = false
+		s.saveLocked()
+	}
 }
 
 func (s *Store) saveLocked() {
@@ -384,7 +437,14 @@ func (s *Store) saveLocked() {
 		_ = os.MkdirAll(dir, 0755)
 	}
 
-	if data, err := json.MarshalIndent(state, "", "  "); err == nil {
+	var data []byte
+	var err error
+	if len(state.Messages) > 200 {
+		data, err = json.Marshal(state)
+	} else {
+		data, err = json.MarshalIndent(state, "", "  ")
+	}
+	if err == nil {
 		tmpPath := s.filePath + ".tmp"
 		bakPath := s.filePath + ".bak"
 
@@ -1499,8 +1559,12 @@ func (s *Store) AddInboundMessage(id, sender, recipient, subject, pool string) {
 		Pool:        pool,
 	}
 
-	s.messages = append([]models.QueuedMessage{msg}, s.messages...)
-	s.saveLocked()
+	if len(s.messages) >= maxInMemoryMessages {
+		s.messages = append([]models.QueuedMessage{msg}, s.messages[:maxInMemoryMessages-1]...)
+	} else {
+		s.messages = append([]models.QueuedMessage{msg}, s.messages...)
+	}
+	s.scheduleSaveLocked()
 
 	// Check if this incoming message is a reply from a lead in an active sequence cadence
 	go func(fromSender string) {
@@ -1641,8 +1705,12 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		Pool:        pool,
 	}
 
-	s.messages = append([]models.QueuedMessage{msg}, s.messages...)
-	s.saveLocked()
+	if len(s.messages) >= maxInMemoryMessages {
+		s.messages = append([]models.QueuedMessage{msg}, s.messages[:maxInMemoryMessages-1]...)
+	} else {
+		s.messages = append([]models.QueuedMessage{msg}, s.messages...)
+	}
+	s.scheduleSaveLocked()
 
 	return &models.InjectResponse{
 		Success:   true,
@@ -3402,14 +3470,13 @@ func dispatchInboundWebhookAsync(url string, payload interface{}) {
 		if err != nil {
 			return
 		}
-		client := &http.Client{Timeout: 5 * time.Second}
 		req, err := http.NewRequest("POST", url, bytes.NewBuffer(data))
 		if err != nil {
 			return
 		}
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("User-Agent", "MailOps-Inbound-Engine/1.0")
-		resp, err := client.Do(req)
+		resp, err := sharedHTTPClient.Do(req)
 		if err == nil && resp != nil {
 			_ = resp.Body.Close()
 		}
