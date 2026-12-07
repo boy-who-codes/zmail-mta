@@ -123,6 +123,10 @@ export const GnomeLoginPanel: React.FC = () => {
         >
           {/* Card Header */}
           <div className="mb-6">
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#ff2e88]/10 border border-[#ff2e88]/30 text-[#ff2e88] text-[10px] font-mono mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e88] animate-pulse" />
+              <span>SOVEREIGN CONTROL PLANE</span>
+            </div>
             <h1 className="text-lg font-semibold text-[#fcfdff] tracking-tight">
               Sign in to HawkMTA
             </h1>

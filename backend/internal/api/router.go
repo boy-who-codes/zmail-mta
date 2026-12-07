@@ -52,8 +52,11 @@ func isPrivateNetworkIP(remoteAddr string) bool {
 func (s *Server) isAuthorizedRequest(r *http.Request) bool {
 	path := r.URL.Path
 
-	// Public health, login, tracking pixel, and unsubscribe endpoints
-	if path == "/health" || path == "/api/v1/auth/login" || path == "/api/v1/messages/open" || path == "/unsubscribe" || path == "/api/v1/unsubscribe" {
+	// Public health, login, tracking pixel, and compliance opt-in/out endpoints
+	if path == "/health" || path == "/api/v1/auth/login" || path == "/api/v1/messages/open" ||
+		path == "/unsubscribe" || path == "/api/v1/unsubscribe" ||
+		path == "/subscribe" || path == "/api/v1/subscribe" ||
+		path == "/privacy-preferences" || path == "/api/v1/privacy/opt-out" {
 		return true
 	}
 
@@ -307,6 +310,20 @@ func (s *Server) registerRoutes() {
 	// Authentication & GNOME GDM Login Panel
 	s.mux.HandleFunc("POST /api/v1/auth/login", s.handleAuthLogin)
 	s.mux.HandleFunc("GET /api/v1/auth/me", s.handleAuthMe)
+
+	// Mandatory Compliance & Consent Endpoints (CAN-SPAM, GDPR, CCPA, DPDP 2023, RFC 8058)
+	s.mux.HandleFunc("GET /unsubscribe", s.handlePublicUnsubscribe)
+	s.mux.HandleFunc("POST /unsubscribe", s.handlePublicUnsubscribe)
+	s.mux.HandleFunc("POST /api/v1/unsubscribe", s.handlePublicUnsubscribe)
+	s.mux.HandleFunc("GET /subscribe", s.handlePublicSubscribe)
+	s.mux.HandleFunc("POST /subscribe", s.handlePublicSubscribe)
+	s.mux.HandleFunc("POST /api/v1/subscribe", s.handlePublicSubscribe)
+	s.mux.HandleFunc("GET /privacy-preferences", s.handlePrivacyPreferences)
+	s.mux.HandleFunc("POST /privacy-preferences", s.handlePrivacyPreferences)
+	s.mux.HandleFunc("POST /api/v1/privacy/opt-out", s.handlePrivacyPreferences)
+	s.mux.HandleFunc("GET /api/v1/compliance/status", s.handleComplianceStatus)
+	s.mux.HandleFunc("GET /api/v1/compliance/config", s.handleGetComplianceConfig)
+	s.mux.HandleFunc("PUT /api/v1/compliance/config", s.handleUpdateComplianceConfig)
 
 	// Sub-account & Multi-Tenant RBAC Endpoints (Phase 6)
 	s.mux.HandleFunc("GET /api/v1/subaccounts", s.handleGetSubaccounts)

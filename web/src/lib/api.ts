@@ -2372,6 +2372,45 @@ export async function renewSSLCertificate(): Promise<SSLCertificateStatus> {
   return res.json();
 }
 
+// 4. Updatable Compliance Policy Engine (CAN-SPAM, GDPR, CCPA, DPDP 2023)
+export interface ComplianceRule {
+  id: string;
+  regulation: string;
+  label: string;
+  description: string;
+  compulsory: boolean;
+  enabled: boolean;
+}
+
+export interface ComplianceConfig {
+  rules: ComplianceRule[];
+  unsubscribe_label: string;
+  subscribe_label: string;
+  privacy_portal_label: string;
+  privacy_portal_title: string;
+  privacy_portal_intro: string;
+  grievance_officer_email: string;
+  enforce_footer: boolean;
+  enforce_one_click_rfc8058: boolean;
+  updated_at?: string;
+}
+
+export async function fetchComplianceConfig(): Promise<ComplianceConfig> {
+  const res = await fetch(`${API_BASE}/api/v1/compliance/config`);
+  if (!res.ok) throw new Error("Failed to fetch compliance config");
+  return res.json();
+}
+
+export async function updateComplianceConfig(cfg: ComplianceConfig): Promise<ComplianceConfig> {
+  const res = await fetch(`${API_BASE}/api/v1/compliance/config`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cfg),
+  });
+  if (!res.ok) throw new Error("Failed to update compliance config");
+  return res.json();
+}
+
 
 
 

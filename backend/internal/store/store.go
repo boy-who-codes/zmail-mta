@@ -2976,42 +2976,48 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 		renderedSubject := RenderSpintax(renderTemplateString(subjectText, vars), cleanRecip)
 		renderedBody := RenderSpintax(renderTemplateString(body, vars), cleanRecip)
 
-		// Append Custom Footer, Unsubscribe, and Company Address if configured
+		// Append Dynamic Compliance Footer (reads mutable rules & labels from compliance-config.json)
+		compCfg := s.GetComplianceConfig()
 		var footerBuf bytes.Buffer
-		hasFooterContent := false
 
 		if cmp.CustomFooterHTML != "" {
-			hasFooterContent = true
 			footerBuf.WriteString(fmt.Sprintf("<div class=\"hawkmta-custom-footer\" style=\"margin-top:28px;\">%s</div>", renderTemplateString(cmp.CustomFooterHTML, vars)))
 		}
 
-		unsubText := "Unsubscribe"
+		unsubText := compCfg.UnsubscribeLabel
 		if cmp.UnsubscribeText != "" {
 			unsubText = cmp.UnsubscribeText
+		}
+		if unsubText == "" {
+			unsubText = "Unsubscribe"
 		}
 		unsubURL := fmt.Sprintf("https://%s/unsubscribe?id=%s", activeDomain, cleanRecip)
 		if cmp.UnsubscribeURL != "" {
 			unsubURL = cmp.UnsubscribeURL
 		}
+		subURL := fmt.Sprintf("https://%s/subscribe?id=%s", activeDomain, cleanRecip)
+		privacyURL := fmt.Sprintf("https://%s/privacy-preferences?id=%s", activeDomain, cleanRecip)
 
-		footerBuf.WriteString("<div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #333;font-size:11px;color:#888;font-family:sans-serif;\">")
-		footerBuf.WriteString(fmt.Sprintf("<p><a href=\"%s\" style=\"color:#ff69b4;text-decoration:underline;\">%s</a></p>", unsubURL, unsubText))
+		footerBuf.WriteString("<div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #23252a;font-size:11px;color:#8a8f98;font-family:sans-serif;line-height:1.6;\">")
+		footerBuf.WriteString(fmt.Sprintf(
+			"<p style=\"margin:0 0 8px;\"><a href=\"%s\" style=\"color:#fcfdff;text-decoration:underline;\">%s</a> &nbsp;·&nbsp; <a href=\"%s\" style=\"color:#d0d6e0;text-decoration:underline;\">%s</a> &nbsp;·&nbsp; <a href=\"%s\" style=\"color:#d0d6e0;text-decoration:underline;\">%s</a></p>",
+			unsubURL, unsubText, subURL, compCfg.SubscribeLabel, privacyURL, compCfg.PrivacyPortalLabel,
+		))
 
 		companyAddr := cmp.CompanyAddress
 		if companyAddr == "" && s.systemSettings.CompanyAddress != "" {
 			companyAddr = s.systemSettings.CompanyAddress
 		}
 		if companyAddr != "" {
-			hasFooterContent = true
-			footerBuf.WriteString(fmt.Sprintf("<p style=\"color:#666;font-size:10px;\">%s</p>", companyAddr))
+			footerBuf.WriteString(fmt.Sprintf("<p style=\"margin:0 0 6px;color:#62666d;font-size:10px;\">%s</p>", companyAddr))
 		}
 
 		if cmp.EnableBranding {
-			footerBuf.WriteString("<p style=\"color:#555;font-size:10px;\">Delivered via HawkMTA High-Velocity Engine</p>")
+			footerBuf.WriteString("<p style=\"margin:0;color:#62666d;font-size:10px;\">Delivered via HawkMTA High-Velocity Engine</p>")
 		}
 		footerBuf.WriteString("</div>")
 
-		if hasFooterContent || cmp.EnableBranding {
+		if compCfg.EnforceFooter || cmp.CustomFooterHTML != "" || companyAddr != "" || cmp.EnableBranding {
 			renderedBody += footerBuf.String()
 		}
 
@@ -3028,7 +3034,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 
 		// RFC 8058 One-Click List-Unsubscribe compliance headers
 		msgBuf.WriteString(fmt.Sprintf("List-Unsubscribe: <%s>, <mailto:unsub@%s>\r\n", unsubURL, activeDomain))
-		if cmp.EnableOneClick || s.systemSettings.OneClickUnsubscribe {
+		if compCfg.EnforceOneClickRFC8058 || cmp.EnableOneClick || s.systemSettings.OneClickUnsubscribe {
 			msgBuf.WriteString("List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n")
 		}
 

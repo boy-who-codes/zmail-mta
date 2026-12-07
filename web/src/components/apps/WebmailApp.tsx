@@ -727,7 +727,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
                     <button
                       onClick={handleSendReply}
                       disabled={sendingReply || !replyBody.trim()}
-                      className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-white text-black hover:bg-[#828fff] disabled:opacity-40 text-white font-medium text-xs transition-all shadow-sm cursor-pointer"
+                      className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-white text-black hover:bg-[#e4e4e7] disabled:opacity-40 font-medium text-xs transition-all shadow-sm cursor-pointer"
                     >
                       <Send className={`w-3.5 h-3.5 ${sendingReply ? "animate-spin" : ""}`} />
                       <span>{sendingReply ? "Dispatching..." : "Send Reply"}</span>
@@ -1007,7 +1007,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
                   <button
                     type="submit"
                     disabled={sendingCompose}
-                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-white text-black hover:bg-[#828fff] disabled:opacity-40 text-white font-medium text-xs transition-all shadow-sm cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-white text-black hover:bg-[#e4e4e7] disabled:opacity-40 font-medium text-xs transition-all shadow-sm cursor-pointer"
                   >
                     <Send className={`w-3.5 h-3.5 ${sendingCompose ? "animate-spin" : ""}`} />
                     <span>{sendingCompose ? "Queuing..." : "Send Email"}</span>

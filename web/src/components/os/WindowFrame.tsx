@@ -140,10 +140,10 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
       } flex flex-col overflow-hidden shadow-2xl transition-all duration-150 ${
         isFocused
           ? accessibility?.enhancedFocus
-            ? "border-white/50 shadow-black/90 ring-2 ring-white/30"
+            ? "border-[#ff2e88]/60 shadow-black/90 ring-2 ring-[#ff2e88]/30"
             : accessibility?.highContrast
-            ? "border-[#4a4e58] shadow-black/80 ring-1 ring-white/20"
-            : "border-[#34343a] shadow-black/80 ring-1 ring-white/10"
+            ? "border-[#ff2e88]/50 shadow-black/80 ring-1 ring-[#ff2e88]/25"
+            : "border-[#34343a] border-t-[#ff2e88]/55 shadow-black/80 ring-1 ring-[#ff2e88]/15"
           : accessibility?.dimInactiveWindows
           ? "border-[#23252a] opacity-65 hover:opacity-95 shadow-black/40"
           : "border-[#23252a] opacity-95 shadow-black/40"

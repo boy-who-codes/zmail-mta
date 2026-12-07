@@ -28,6 +28,9 @@ import {
   enrollSequenceLeads,
   recordSequenceReply,
   tickSequenceCadence,
+  fetchComplianceConfig,
+  updateComplianceConfig,
+  ComplianceConfig,
 } from "../../lib/api";
 import {
   parseSpintax,
@@ -253,6 +256,30 @@ export const CampaignsApp: React.FC = () => {
   const [formEnableBranding, setFormEnableBranding] = useState(true);
   const [showAdvancedControls, setShowAdvancedControls] = useState(false);
   const [showComplianceStudio, setShowComplianceStudio] = useState(false);
+  const [complianceCfg, setComplianceCfg] = useState<ComplianceConfig | null>(null);
+  const [isSavingCompliance, setIsSavingCompliance] = useState(false);
+  const [complianceSavedMsg, setComplianceSavedMsg] = useState<string | null>(null);
+  const [newRuleReg, setNewRuleReg] = useState("");
+  const [newRuleLabel, setNewRuleLabel] = useState("");
+
+  useEffect(() => {
+    fetchComplianceConfig().then(setComplianceCfg).catch(() => {});
+  }, []);
+
+  const handleSaveCompliancePolicy = async () => {
+    if (!complianceCfg) return;
+    try {
+      setIsSavingCompliance(true);
+      const saved = await updateComplianceConfig(complianceCfg);
+      setComplianceCfg(saved);
+      setComplianceSavedMsg("Compliance policy updated & persisted");
+      setTimeout(() => setComplianceSavedMsg(null), 3000);
+    } catch (err: any) {
+      alert(err.message || "Failed to save compliance policy");
+    } finally {
+      setIsSavingCompliance(false);
+    }
+  };
   const [contactSearch, setContactSearch] = useState("");
 
   const [formBody, setFormBody] = useState("");
@@ -1359,13 +1386,169 @@ export const CampaignsApp: React.FC = () => {
                   >
                     <span className="flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#27a644]" />
-                      Compliance, Legal Postal Address &amp; Unsubscribe Studio
+                      Compulsory Compliance Studio (CAN-SPAM · GDPR · CCPA · DPDP 2023)
                     </span>
                     <span>{showComplianceStudio ? "▲ Hide" : "▼ Expand"}</span>
                   </button>
 
                   {showComplianceStudio && (
                     <div className="mt-3 p-3.5 rounded-xl bg-[#12141c] border border-[#202533] space-y-3 animate-fadeIn">
+                      {/* Updatable Global Regulations Engine */}
+                      <div className="p-3 rounded-lg bg-[#0a0b10] border border-[#1f2433] space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-semibold text-white">
+                            Updatable Compliance Rules &amp; Footer Links
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {complianceSavedMsg && (
+                              <span className="text-[10px] font-mono text-[#27a644]">{complianceSavedMsg}</span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={handleSaveCompliancePolicy}
+                              disabled={isSavingCompliance || !complianceCfg}
+                              className="px-2.5 py-1 rounded bg-[#fcfdff] hover:bg-white text-black font-semibold text-[10px] cursor-pointer disabled:opacity-50"
+                            >
+                              {isSavingCompliance ? "Saving..." : "Save Policy"}
+                            </button>
+                          </div>
+                        </div>
+
+                        {complianceCfg && (
+                          <>
+                            <div className="grid grid-cols-2 gap-2 text-[10px]">
+                              <label className="flex items-center justify-between p-2 rounded bg-[#12141c] border border-[#1e222e] cursor-pointer">
+                                <span className="text-[#d0d6e0]">Auto-Inject Footer Links</span>
+                                <input
+                                  type="checkbox"
+                                  checked={complianceCfg.enforce_footer}
+                                  onChange={(e) => setComplianceCfg({ ...complianceCfg, enforce_footer: e.target.checked })}
+                                  className="accent-[#27a644]"
+                                />
+                              </label>
+                              <label className="flex items-center justify-between p-2 rounded bg-[#12141c] border border-[#1e222e] cursor-pointer">
+                                <span className="text-[#d0d6e0]">Enforce RFC 8058 One-Click</span>
+                                <input
+                                  type="checkbox"
+                                  checked={complianceCfg.enforce_one_click_rfc8058}
+                                  onChange={(e) => setComplianceCfg({ ...complianceCfg, enforce_one_click_rfc8058: e.target.checked })}
+                                  className="accent-[#27a644]"
+                                />
+                              </label>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <label className="text-[9px] font-mono text-[#8a8f98]">Subscribe Link Label (/subscribe)</label>
+                                <input
+                                  type="text"
+                                  value={complianceCfg.subscribe_label}
+                                  onChange={(e) => setComplianceCfg({ ...complianceCfg, subscribe_label: e.target.value })}
+                                  className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[11px] text-white focus:outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[9px] font-mono text-[#8a8f98]">CCPA / DPDP Label (/privacy-preferences)</label>
+                                <input
+                                  type="text"
+                                  value={complianceCfg.privacy_portal_label}
+                                  onChange={(e) => setComplianceCfg({ ...complianceCfg, privacy_portal_label: e.target.value })}
+                                  className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[11px] text-white focus:outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[9px] font-mono text-[#8a8f98]">Grievance / DPO Email</label>
+                                <input
+                                  type="email"
+                                  value={complianceCfg.grievance_officer_email}
+                                  onChange={(e) => setComplianceCfg({ ...complianceCfg, grievance_officer_email: e.target.value })}
+                                  className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[11px] text-white font-mono focus:outline-none"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              {complianceCfg.rules.map((rule, idx) => (
+                                <div key={rule.id} className="flex items-center justify-between gap-2 p-2 rounded bg-[#12141c] border border-[#1e222e] text-[10px]">
+                                  <div className="min-w-0 flex-1">
+                                    <span className="font-mono text-[#ff2e88] mr-1.5">[{rule.regulation}]</span>
+                                    <span className="text-[#f7f8f8] font-medium">{rule.label}</span>
+                                  </div>
+                                  <div className="flex items-center gap-3 shrink-0">
+                                    <label className="flex items-center gap-1 text-[#8a8f98] cursor-pointer">
+                                      <input
+                                        type="checkbox"
+                                        checked={rule.compulsory}
+                                        onChange={(e) => {
+                                          const next = [...complianceCfg.rules];
+                                          next[idx] = { ...rule, compulsory: e.target.checked };
+                                          setComplianceCfg({ ...complianceCfg, rules: next });
+                                        }}
+                                      />
+                                      <span>Compulsory</span>
+                                    </label>
+                                    <label className="flex items-center gap-1 text-[#27a644] cursor-pointer">
+                                      <input
+                                        type="checkbox"
+                                        checked={rule.enabled}
+                                        onChange={(e) => {
+                                          const next = [...complianceCfg.rules];
+                                          next[idx] = { ...rule, enabled: e.target.checked };
+                                          setComplianceCfg({ ...complianceCfg, rules: next });
+                                        }}
+                                      />
+                                      <span>Active</span>
+                                    </label>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center gap-2 pt-1">
+                              <input
+                                type="text"
+                                value={newRuleReg}
+                                onChange={(e) => setNewRuleReg(e.target.value)}
+                                placeholder="Regulation (e.g. UK PECR)"
+                                className="w-36 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[10px] text-white focus:outline-none"
+                              />
+                              <input
+                                type="text"
+                                value={newRuleLabel}
+                                onChange={(e) => setNewRuleLabel(e.target.value)}
+                                placeholder="New compliance rule requirement..."
+                                className="flex-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[10px] text-white focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!newRuleReg.trim() || !newRuleLabel.trim()) return;
+                                  setComplianceCfg({
+                                    ...complianceCfg,
+                                    rules: [
+                                      ...complianceCfg.rules,
+                                      {
+                                        id: `rule-${Date.now()}`,
+                                        regulation: newRuleReg.trim(),
+                                        label: newRuleLabel.trim(),
+                                        description: "Custom regulatory rule",
+                                        compulsory: true,
+                                        enabled: true,
+                                      },
+                                    ],
+                                  });
+                                  setNewRuleReg("");
+                                  setNewRuleLabel("");
+                                }}
+                                className="px-2.5 py-1 rounded bg-[#1f2433] hover:bg-[#2a3145] border border-[#343b52] text-white text-[10px] font-medium cursor-pointer"
+                              >
+                                + Add Rule
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+
                       <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#0e1016] border border-[#1b1f2b]">
                         <div>
                           <div className="text-xs font-semibold text-white">RFC 8058 One-Click List-Unsubscribe Header</div>

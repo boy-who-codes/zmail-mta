@@ -589,7 +589,7 @@ export const IpPoolsApp: React.FC = () => {
                 </p>
                 <button
                   onClick={handleOpenCreatePool}
-                  className="px-3 py-1.5 bg-white text-black hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-black hover:bg-[#e4e4e7] rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Create First Pool</span>
@@ -722,7 +722,7 @@ export const IpPoolsApp: React.FC = () => {
                 </p>
                 <button
                   onClick={handleOpenCreateIp}
-                  className="px-3 py-1.5 bg-white text-black hover:bg-[#4f5ac0] text-white rounded text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-black hover:bg-[#e4e4e7] rounded text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add First Dedicated IP</span>
