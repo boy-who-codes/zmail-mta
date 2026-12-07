@@ -40,7 +40,10 @@ interface GuideSection {
   category: "Core" | "Outreach" | "Deliverability" | "Infra";
   badge?: string;
   overview: string;
+  architecture?: string[];
   howToUse: string[];
+  apiOrConfig?: { label: string; value: string }[];
+  troubleshooting?: { issue: string; fix: string }[];
   proTips: string[];
   sampleCommand?: string;
   uiMockup: {
@@ -61,6 +64,22 @@ const GUIDE_SECTIONS: GuideSection[] = [
     badge: "Start Here",
     overview:
       "HawkMTA is an enterprise-grade self-hosted email delivery platform. It combines a Rust-based KumoMTA core engine with automated DNS, mailbox pool rotation, P2P warmup, and multi-step drip cadence studios.",
+    architecture: [
+      "Nginx Gateway (80/443): Terminates TLS, enforces the stealth 404 gate, and proxies public compliance links (/unsubscribe, /subscribe, /privacy-preferences) + API/UI.",
+      "Next.js Desktop OS (3000): Cold monochrome multi-window workspace with role-based app filtering (Master Admin vs. Tenant).",
+      "Go Control Plane (8080): Manages RBAC, campaigns, contacts, compliance-config.json, 32+ Redis ingestion workers, and KumoMTA policy generation.",
+      "KumoMTA + TSA (2525/8000): Rust MTA with RocksDB persistent spool, RFC 6376 DKIM signing, and automated ISP rate shaping.",
+      "Dovecot (143/993) + Roundcube (8085) + Redis (6379): Full two-way IMAP mailboxes, webmail UI, and high-speed bulk stream queue.",
+    ],
+    apiOrConfig: [
+      { label: "Setup Order", value: "1. DNS & SSL → 2. IP Pools & rDNS → 3. Mailboxes → 4. Compliance → 5. Campaigns/SMTP" },
+      { label: "Master Credentials", value: "MASTER_ADMIN_USER / MASTER_ADMIN_PASSWORD or cred.txt" },
+      { label: "Health Check", value: "GET /health → 200 OK" },
+    ],
+    troubleshooting: [
+      { issue: "Emails land in spam on a fresh VPS", fix: "Verify PTR/rDNS in DNS & Domains, confirm SPF/DKIM/DMARC are green, and start with an IP Warmup schedule instead of blasting cold IPs." },
+      { issue: "Tenant user cannot see Terminal or Subaccounts", fix: "Expected RBAC behavior: admin-only apps are hidden from tenant sessions and return 403 Forbidden on the backend." },
+    ],
     howToUse: [
       "1. Navigate to 'DNS & Domains' and click 'Sync with Cloudflare' to auto-provision SPF, DKIM (2048-bit), DMARC, and MX records in 3 seconds.",
       "2. Create Mailboxes in 'Mailbox Pools' with daily sending caps (e.g., 50 emails/day per sender).",
@@ -407,6 +426,21 @@ const GUIDE_SECTIONS: GuideSection[] = [
     badge: "Mandatory",
     overview:
       "Every outbound campaign automatically injects RFC 8058 List-Unsubscribe-Post headers and footer links for Unsubscribe (/unsubscribe), Subscribe (/subscribe), and Privacy Rights (/privacy-preferences). Rules and labels are stored in compliance-config.json so you can update them whenever laws change.",
+    architecture: [
+      "Persistence: Stored in data/compliance-config.json via internal/store/compliance.go so updates survive container restarts without rebuilding.",
+      "MIME & Header Injection: store.go reads GetComplianceConfig() at dispatch time and injects List-Unsubscribe + List-Unsubscribe-Post: List-Unsubscribe=One-Click plus the HTML/plain-text footer.",
+      "Public Portals: Nginx proxies /unsubscribe, /subscribe, and /privacy-preferences directly to Go handlers, bypassing the admin auth and stealth 404 gate.",
+    ],
+    apiOrConfig: [
+      { label: "Read / Update Policy", value: "GET / PUT /api/v1/compliance/config (Master Admin)" },
+      { label: "One-Click Opt-Out", value: "GET / POST /unsubscribe?id=<email>" },
+      { label: "Public Opt-In", value: "GET / POST /subscribe" },
+      { label: "CCPA / DPDP Portal", value: "GET / POST /privacy-preferences" },
+    ],
+    troubleshooting: [
+      { issue: "Unsubscribe link returns 404 on custom domain", fix: "Ensure Nginx gateway config includes location ~ ^/(unsubscribe|subscribe|privacy-preferences)$ before location /." },
+      { issue: "Tenant gets 403 when saving Compliance Studio", fix: "Only Master Admins can modify global compliance policy rules." },
+    ],
     howToUse: [
       "1. Open 'Campaigns' and expand the 'Compliance Studio' section.",
       "2. Toggle any built-in rule (CAN-SPAM, GDPR, CCPA/CPRA, India DPDP Act 2023, RFC 8058) Active or Compulsory.",
@@ -609,6 +643,22 @@ const GUIDE_SECTIONS: GuideSection[] = [
     badge: "1M+ Scale",
     overview:
       "Manage KumoMTA's live RocksDB spool, destination queues, and per-ISP shaping rules. Paired with HawkMTA's 32+ worker pipelined Redis Stream bus (/api/v1/ingest/bulk), the stack handles 100k–1M+ emails/day.",
+    architecture: [
+      "Pipelined Bulk Ingestion: POST /api/v1/ingest/bulk chunks messages into 500-item Redis XADD pipelines in a single TCP flush.",
+      "Coordinated Worker Pool: A single Redis stream reader feeds a 4,096-slot channel across 32+ parallel Go workers (tunable via INGEST_WORKERS env var).",
+      "Non-Blocking State: High-frequency queue writes mark state dirty and flush asynchronously every 2s, while s.messages stays capped at 2,000 entries to prevent JSON/RAM bloat.",
+      "KumoMTA Spool: RocksDB persists spooled mail safely across restarts while TSA auto-throttles on remote 421 deferrals.",
+    ],
+    apiOrConfig: [
+      { label: "Bulk Ingest API", value: "POST /api/v1/ingest/bulk" },
+      { label: "Ingest Telemetry", value: "GET /api/v1/ingest/stats" },
+      { label: "Queue Admin", value: "GET /api/v1/kumo/admin/queues | POST /api/v1/kumo/admin/suspend | bounce" },
+      { label: "Worker Tuning", value: "INGEST_WORKERS=64 (default 32, max 256)" },
+    ],
+    troubleshooting: [
+      { issue: "Unknown/old test domain (e.g. target.com) stuck in queue", fix: "Use KumoMTA Engine → Bounce/Purge on that destination queue to clear stale spooled test messages." },
+      { issue: "High 421/450 deferrals from Gmail/Yahoo", fix: "Lower connection_limit / max_message_rate in Traffic Shaping and verify IP warmup + FCrDNS." },
+    ],
     howToUse: [
       "1. Open 'KumoMTA Engine' to inspect active destination queues and delivery rates.",
       "2. Use Suspend / Resume if an ISP returns 421 rate-limits, or Bounce/Purge to clear unwanted test domains.",
@@ -666,6 +716,19 @@ const GUIDE_SECTIONS: GuideSection[] = [
     badge: "Admin Only",
     overview:
       "Create isolated Tenant accounts for clients or teams. Tenants log into a restricted workspace (admin-only apps like Terminal, Subaccounts, DNS, and KumoMTA are hidden and 403-blocked) and send through their assigned IP pool.",
+    architecture: [
+      "Role Enforcement (UI): WindowManagerContext, Desktop, Dock, and CommandPalette filter out subaccounts, terminal, settings, infrastructure, kumomta, ippools, and dns for tenant logins.",
+      "Role Enforcement (Backend): requireMasterAdmin blocks tenant access (403 Forbidden) on /api/v1/subaccounts, /api/v1/admins, /api/v1/terminal/exec, /api/v1/settings/system, and /api/v1/compliance/config.",
+      "Scoped API Keys: Tenants can only list/create API keys for their own TenantID, and sending enforces their DailyQuota, AllowedDomains, and DedicatedPool.",
+    ],
+    apiOrConfig: [
+      { label: "Manage Tenants", value: "GET / POST / PUT / DELETE /api/v1/subaccounts (Master Admin)" },
+      { label: "Tenant API Keys", value: "GET / POST /api/v1/apikeys (Bearer mops_... or X-API-Key)" },
+      { label: "Master Admins", value: "GET / POST / DELETE /api/v1/admins (System Settings → System Admins)" },
+    ],
+    troubleshooting: [
+      { issue: "API key send rejected with 403", fix: "Check that the From domain is listed in the tenant's AllowedDomains and daily quota has not been exceeded." },
+    ],
     howToUse: [
       "1. Open 'Subaccounts' (Master Admin only) and click '+ Create Subaccount'.",
       "2. Set tenant email, password, daily quota, Allowed Domains, and Dedicated IP Pool.",
@@ -931,6 +994,24 @@ export const DocsApp: React.FC = () => {
             </p>
           </div>
 
+          {/* Architecture / How It Works */}
+          {selectedSection.architecture && selectedSection.architecture.length > 0 && (
+            <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+              <h3 className="font-bold text-xs uppercase tracking-wider text-[#ff2e88] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#ff2e88]" />
+                <span>Architecture &amp; How It Works</span>
+              </h3>
+              <ul className="space-y-2 pt-1">
+                {selectedSection.architecture.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300 leading-relaxed">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e88] shrink-0 mt-1.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Section 2: Step-by-Step Instructions */}
           <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-white flex items-center gap-2">
@@ -949,6 +1030,60 @@ export const DocsApp: React.FC = () => {
             </ul>
           </div>
 
+          {/* API / Config Reference */}
+          {selectedSection.apiOrConfig && selectedSection.apiOrConfig.length > 0 && (
+            <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+              <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff] flex items-center gap-2">
+                <FileCode2 className="w-4 h-4 text-[#fcfdff]" />
+                <span>API &amp; Configuration Reference</span>
+              </h3>
+              <div className="divide-y divide-[#1a1d26] rounded-xl border border-[#1e222c] overflow-hidden">
+                {selectedSection.apiOrConfig.map((row, idx) => (
+                  <div key={idx} className="px-4 py-2.5 bg-[#0a0b0f] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                    <span className="text-[#8a8f98] font-medium">{row.label}</span>
+                    <code className="font-mono text-[#d0d6e0] text-[11px]">{row.value}</code>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Copyable Sample Command */}
+          {selectedSection.sampleCommand && (
+            <div className="p-4 rounded-2xl bg-[#090a0e] border border-[#1e222c] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[10px] font-mono uppercase text-[#8a8f98] mb-1">Example Command</div>
+                <pre className="text-[11px] font-mono text-[#e4e4e7] overflow-x-auto">{selectedSection.sampleCommand}</pre>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(selectedSection.sampleCommand || "", selectedSection.id)}
+                className="px-3 py-1.5 rounded-lg bg-[#161922] hover:bg-[#1f2432] border border-[#2a3040] text-xs text-white flex items-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                {copiedId === selectedSection.id ? <Check className="w-3.5 h-3.5 text-[#27a644]" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedId === selectedSection.id ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Troubleshooting & Common Pitfalls */}
+          {selectedSection.troubleshooting && selectedSection.troubleshooting.length > 0 && (
+            <div className="p-6 rounded-2xl bg-[#110e12] border border-[#2d1e26] space-y-3">
+              <h3 className="font-bold text-xs uppercase tracking-wider text-[#f59e0b] flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-[#f59e0b]" />
+                <span>Troubleshooting &amp; Common Pitfalls</span>
+              </h3>
+              <div className="space-y-2.5">
+                {selectedSection.troubleshooting.map((item, idx) => (
+                  <div key={idx} className="p-3 rounded-xl bg-[#0b090c] border border-[#261a20] space-y-1 text-xs">
+                    <div className="font-semibold text-white">Issue: {item.issue}</div>
+                    <div className="text-zinc-300">Fix: {item.fix}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Section 3: Pro Tips & Best Practices */}
           <div className="p-6 rounded-2xl bg-[#0f1420] border border-[#232f48] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#3b9eff] flex items-center gap-2">
@@ -964,6 +1099,35 @@ export const DocsApp: React.FC = () => {
               ))}
             </ul>
           </div>
+
+          {/* Live Backend Blueprints */}
+          {liveDocs.length > 0 && (
+            <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+              <h3 className="font-bold text-xs uppercase tracking-wider text-[#8a8f98]">
+                Live Backend API Blueprints (/api/v1/docs)
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {liveDocs.map((doc: any) => (
+                  <div key={doc.id} className="p-3.5 rounded-xl bg-[#090a0e] border border-[#1c202b] space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">{doc.title}</span>
+                      <span className="text-[10px] font-mono text-[#3b9eff]">{doc.read_time}</span>
+                    </div>
+                    <p className="text-[11px] text-[#8a8f98]">{doc.description}</p>
+                    {Array.isArray(doc.endpoints) && doc.endpoints.length > 0 && (
+                      <div className="pt-1 flex flex-wrap gap-1">
+                        {doc.endpoints.map((ep: string) => (
+                          <code key={ep} className="px-1.5 py-0.5 rounded bg-[#141720] text-[10px] font-mono text-[#d0d6e0]">
+                            {ep}
+                          </code>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
