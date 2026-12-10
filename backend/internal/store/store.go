@@ -325,6 +325,8 @@ func NewStore(dataFile string) *Store {
 		s.syncShapingTomlLocked()
 	}
 	s.syncSourcesTomlLocked()
+	ml.SetTransformersEnabled(s.systemSettings.EnableMLTransformers)
+	go ml.SyncSidecarToggle(s.systemSettings.EnableMLTransformers)
 	s.saveCh = make(chan struct{}, 1)
 	go s.backgroundSaveLoop()
 

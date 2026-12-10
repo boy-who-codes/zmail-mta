@@ -38,8 +38,10 @@ func (s *Server) handleMLClassifyInbound(w http.ResponseWriter, r *http.Request)
 func (s *Server) handleMLInsights(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{
-		"bandit_arms": ml.GetBandit().Snapshot(),
-		"algorithm":   "Thompson Sampling (Beta-Bernoulli) + EWMA Anomaly Guard + STO + Logistic Lead Risk",
+		"bandit_arms":          ml.GetBandit().Snapshot(),
+		"transformers_enabled": ml.IsTransformersEnabled(),
+		"sidecar_health":       ml.GetSidecarHealth(),
+		"algorithm":            "Thompson Sampling (Beta-Bernoulli) + EWMA Anomaly Guard + STO + Logistic Lead Risk",
 	})
 }
 

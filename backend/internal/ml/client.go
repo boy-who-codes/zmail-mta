@@ -6,8 +6,44 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 )
+
+var transformersEnabled atomic.Bool
+
+// SetTransformersEnabled toggles whether heavy Transformer NLP models are used.
+func SetTransformersEnabled(enabled bool) {
+	transformersEnabled.Store(enabled)
+}
+
+// IsTransformersEnabled returns whether Transformer NLP inference is enabled.
+func IsTransformersEnabled() bool {
+	return transformersEnabled.Load()
+}
+
+// SyncSidecarToggle instructs mailops-ml to load or unload Transformer weights from RAM.
+func SyncSidecarToggle(enabled bool) {
+	payload, _ := json.Marshal(map[string]bool{"enabled": enabled})
+	resp, err := mlHTTPClient.Post(mlServiceURL()+"/toggle", "application/json", bytes.NewReader(payload))
+	if err == nil && resp != nil {
+		_ = resp.Body.Close()
+	}
+}
+
+// GetSidecarHealth queries live model load status from mailops-ml.
+func GetSidecarHealth() map[string]any {
+	resp, err := mlHTTPClient.Get(mlServiceURL() + "/health")
+	if err != nil || resp == nil {
+		return map[string]any{"status": "offline", "transformers_enabled": IsTransformersEnabled()}
+	}
+	defer resp.Body.Close()
+	var out map[string]any
+	if json.NewDecoder(resp.Body).Decode(&out) != nil {
+		return map[string]any{"status": "unknown"}
+	}
+	return out
+}
 
 // OutboundMLResult represents pre-send ML spam & inbox placement scoring.
 type OutboundMLResult struct {
@@ -45,8 +81,11 @@ func mlServiceURL() string {
 }
 
 // ScoreOutbound evaluates outbound subject/body via the pre-trained mailops-ml sidecar,
-// falling back gracefully to a fast Go statistical scorer if the sidecar is unavailable.
+// falling back gracefully to a fast Go statistical scorer if disabled or unavailable.
 func ScoreOutbound(subject, body string) OutboundMLResult {
+	if !IsTransformersEnabled() {
+		return fallbackScoreOutbound(subject, body)
+	}
 	payload, _ := json.Marshal(map[string]string{
 		"subject": subject,
 		"body":    body,
@@ -65,8 +104,11 @@ func ScoreOutbound(subject, body string) OutboundMLResult {
 	return fallbackScoreOutbound(subject, body)
 }
 
-// ClassifyInbound classifies an incoming reply via mailops-ml, falling back to Go rules if unavailable.
+// ClassifyInbound classifies an incoming reply via mailops-ml, falling back to Go rules if disabled or unavailable.
 func ClassifyInbound(subject, body string) InboundMLResult {
+	if !IsTransformersEnabled() {
+		return fallbackClassifyInbound(subject, body)
+	}
 	payload, _ := json.Marshal(map[string]string{
 		"subject": subject,
 		"body":    body,

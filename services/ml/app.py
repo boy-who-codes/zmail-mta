@@ -1,3 +1,4 @@
+import gc
 import os
 import re
 import threading
@@ -7,11 +8,12 @@ from pydantic import BaseModel
 
 app = FastAPI(title="HawkMTA ML Deliverability Engine", version="1.0.0")
 
-ENABLE_TRANSFORMERS = os.getenv("ML_ENABLE_TRANSFORMERS", "true").lower() == "true"
+ENABLE_TRANSFORMERS = os.getenv("ML_ENABLE_TRANSFORMERS", "false").lower() == "true"
 SPAM_MODEL_ID = os.getenv("ML_SPAM_MODEL", "mrm8488/bert-tiny-finetuned-sms-spam-detection")
 INTENT_MODEL_ID = os.getenv("ML_INTENT_MODEL", "typeform/distilbert-base-uncased-mnli")
 TOXIC_MODEL_ID = os.getenv("ML_TOXIC_MODEL", "unitary/toxic-bert")
 
+_model_lock = threading.Lock()
 _spam_pipe = None
 _intent_pipe = None
 _toxic_pipe = None
@@ -21,18 +23,32 @@ _load_error = None
 
 def _ensure_models():
     global _spam_pipe, _intent_pipe, _toxic_pipe, _load_error
-    if not ENABLE_TRANSFORMERS or (_spam_pipe is not None and _intent_pipe is not None and _toxic_pipe is not None):
+    if not ENABLE_TRANSFORMERS:
         return
-    try:
-        from transformers import pipeline
-        if _spam_pipe is None:
-            _spam_pipe = pipeline("text-classification", model=SPAM_MODEL_ID, truncation=True, max_length=256)
-        if _intent_pipe is None:
-            _intent_pipe = pipeline("zero-shot-classification", model=INTENT_MODEL_ID)
-        if _toxic_pipe is None:
-            _toxic_pipe = pipeline("text-classification", model=TOXIC_MODEL_ID, truncation=True, max_length=256)
-    except Exception as exc:
-        _load_error = str(exc)
+    with _model_lock:
+        if not ENABLE_TRANSFORMERS or (_spam_pipe is not None and _intent_pipe is not None and _toxic_pipe is not None):
+            return
+        try:
+            _load_error = None
+            from transformers import pipeline
+            if _spam_pipe is None and ENABLE_TRANSFORMERS:
+                _spam_pipe = pipeline("text-classification", model=SPAM_MODEL_ID, truncation=True, max_length=256)
+            if _intent_pipe is None and ENABLE_TRANSFORMERS:
+                _intent_pipe = pipeline("zero-shot-classification", model=INTENT_MODEL_ID)
+            if _toxic_pipe is None and ENABLE_TRANSFORMERS:
+                _toxic_pipe = pipeline("text-classification", model=TOXIC_MODEL_ID, truncation=True, max_length=256)
+        except Exception as exc:
+            _load_error = str(exc)
+
+
+def _unload_models():
+    global _spam_pipe, _intent_pipe, _toxic_pipe, _load_error
+    with _model_lock:
+        _spam_pipe = None
+        _intent_pipe = None
+        _toxic_pipe = None
+        _load_error = None
+    gc.collect()
 
 
 @app.on_event("startup")
@@ -58,6 +74,21 @@ class InboundIntentResponse(BaseModel):
     confidence: float
     auto_suppress: bool
     model: str
+
+
+class TogglePayload(BaseModel):
+    enabled: bool
+
+
+@app.post("/toggle")
+def toggle_transformers(payload: TogglePayload):
+    global ENABLE_TRANSFORMERS
+    ENABLE_TRANSFORMERS = bool(payload.enabled)
+    if ENABLE_TRANSFORMERS:
+        threading.Thread(target=_ensure_models, daemon=True).start()
+        return {"transformers_enabled": True, "status": "loading"}
+    _unload_models()
+    return {"transformers_enabled": False, "status": "unloaded"}
 
 
 @app.get("/health")

@@ -177,7 +177,7 @@ services:
     expose:
       - "8090"
     environment:
-      - ML_ENABLE_TRANSFORMERS=${ML_ENABLE_TRANSFORMERS:-true}
+      - ML_ENABLE_TRANSFORMERS=${ML_ENABLE_TRANSFORMERS:-false}
     volumes:
       - ml-hf-cache:/root/.cache/huggingface
     networks:

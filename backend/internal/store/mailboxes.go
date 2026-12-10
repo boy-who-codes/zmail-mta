@@ -992,11 +992,13 @@ func (s *Store) GetSystemSettings() models.SystemSettings {
 // UpdateSystemSettings updates operational policies
 func (s *Store) UpdateSystemSettings(settings models.SystemSettings) models.SystemSettings {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	s.systemSettings = settings
 	s.saveLocked()
-	return s.systemSettings
+	s.mu.Unlock()
+
+	ml.SetTransformersEnabled(settings.EnableMLTransformers)
+	go ml.SyncSidecarToggle(settings.EnableMLTransformers)
+	return settings
 }
 
 // GetCloudflareConfig returns saved Cloudflare integration credentials

@@ -32,6 +32,7 @@ import {
   createAdmin,
   deleteAdmin,
   AdminUserRecord,
+  fetchMLInsights,
 } from "../../lib/api";
 
 const WALLPAPERS: { id: WallpaperId; name: string; desc: string; previewBg: string; borderAccent: string }[] = [
@@ -102,13 +103,33 @@ export const SystemSettingsApp: React.FC = () => {
     custom_legal_footer: "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
     company_address: "HawkMTA Infrastructure Group • 100 Enterprise Way, SF, CA",
     branding_enabled: true,
+    enable_ml_transformers: false,
   });
   const [settingsSaved, setSettingsSaved] = useState(false);
+  const [mlSidecarStatus, setMlSidecarStatus] = useState<string>("checking...");
+
+  const refreshMLStatus = () => {
+    fetchMLInsights()
+      .then((res: any) => {
+        const sh = res?.sidecar_health || {};
+        if (sh.status === "offline") {
+          setMlSidecarStatus("Offline (Go Statistical Mode)");
+        } else if (sh.spam_model_loaded || sh.intent_model_loaded) {
+          setMlSidecarStatus("Loaded in RAM (Full Transformer Mode)");
+        } else if (res?.transformers_enabled) {
+          setMlSidecarStatus("Loading Transformer weights...");
+        } else {
+          setMlSidecarStatus("Unloaded (2-Core / 4 GB Lightweight Mode)");
+        }
+      })
+      .catch(() => setMlSidecarStatus("Lightweight Mode"));
+  };
 
   useEffect(() => {
     fetchSystemSettings()
       .then((s) => setSysSettings(s))
       .catch(() => {});
+    refreshMLStatus();
     fetchAdmins()
       .then((res) => {
         setPrimaryAdmin(res.primary_admin || "");
@@ -150,8 +171,24 @@ export const SystemSettingsApp: React.FC = () => {
       await updateSystemSettings(sysSettings);
       setSettingsSaved(true);
       setTimeout(() => setSettingsSaved(false), 3000);
+      setTimeout(refreshMLStatus, 800);
     } catch (err) {
       alert("Failed to save settings: " + err);
+    }
+  };
+
+  const handleToggleMLTransformers = async () => {
+    const nextVal = !sysSettings.enable_ml_transformers;
+    const updated = { ...sysSettings, enable_ml_transformers: nextVal };
+    setSysSettings(updated);
+    try {
+      await updateSystemSettings(updated);
+      setSettingsSaved(true);
+      setTimeout(() => setSettingsSaved(false), 3000);
+      setTimeout(refreshMLStatus, 800);
+    } catch (err) {
+      setSysSettings(sysSettings);
+      alert("Failed to toggle ML Transformer mode: " + err);
     }
   };
 
@@ -623,6 +660,35 @@ export const SystemSettingsApp: React.FC = () => {
                 <div
                   className={`w-4 h-4 rounded-full bg-white transition-transform ${
                     sysSettings.enforce_sender_continuity ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Heavy Transformer ML Toggle (4+ Core / 8-16 GB vs 2-Core / 4 GB Mode) */}
+            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between gap-4">
+              <div>
+                <div className="font-semibold text-white text-xs flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-[#ff2e88]" />
+                  <span>Deep-Learning Transformer NLP (BERT / DistilBERT / Toxic-BERT)</span>
+                </div>
+                <div className="text-[11px] text-[#8a8f98] mt-0.5">
+                  Turn <strong className="text-white">ON</strong> on 4+ Core / 8–16 GB servers for full neural spam &amp; intent models. Keep <strong className="text-white">OFF</strong> on 2-Core / 4 GB servers (~30 MB lightweight mode + Bandit + EWMA).
+                </div>
+                <div className="text-[10px] font-mono text-[#3b9eff] mt-1">
+                  Live Engine Status: {mlSidecarStatus}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleMLTransformers}
+                className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 cursor-pointer ${
+                  sysSettings.enable_ml_transformers ? "bg-[#ff2e88]" : "bg-[#23252a]"
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                    sysSettings.enable_ml_transformers ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
               </button>

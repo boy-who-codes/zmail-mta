@@ -1405,6 +1405,7 @@ export interface SystemSettings {
   custom_legal_footer: string;
   company_address: string;
   branding_enabled: boolean;
+  enable_ml_transformers?: boolean;
 }
 
 export async function fetchMailboxes(): Promise<Mailbox[]> {

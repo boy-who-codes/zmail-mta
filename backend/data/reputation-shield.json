@@ -1,245 +1,1802 @@
 [
   {
-    "id": "rep-1796677762798037612",
+    "id": "rep-1796935168434846173",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:09:22.798038528Z"
+    "created_at": "2026-12-10T20:39:28.434847683Z"
   },
   {
-    "id": "rep-1796677762795146702",
+    "id": "rep-1796935038276551223",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:09:22.795147693Z"
+    "created_at": "2026-12-10T20:37:18.276552376Z"
   },
   {
-    "id": "rep-1796677703172754619",
+    "id": "rep-1796935038265041941",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:08:23.172756445Z"
+    "created_at": "2026-12-10T20:37:18.265043029Z"
   },
   {
-    "id": "rep-1796677582875257563",
+    "id": "rep-1796935028447889509",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:06:22.875258495Z"
+    "created_at": "2026-12-10T20:37:08.447890636Z"
   },
   {
-    "id": "rep-1796677582866182571",
+    "id": "rep-1796935028442078910",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:06:22.866183519Z"
+    "created_at": "2026-12-10T20:37:08.442079959Z"
   },
   {
-    "id": "rep-1796677582851260091",
+    "id": "rep-1796935028437122731",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:06:22.851261051Z"
+    "created_at": "2026-12-10T20:37:08.437123495Z"
   },
   {
-    "id": "rep-1796677562805974699",
+    "id": "rep-1796935028432669498",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:06:02.805975721Z"
+    "created_at": "2026-12-10T20:37:08.432670664Z"
   },
   {
-    "id": "rep-1796677562803236190",
+    "id": "rep-1796935028420522483",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:06:02.803237083Z"
+    "created_at": "2026-12-10T20:37:08.42052345Z"
   },
   {
-    "id": "rep-1796677562800065843",
+    "id": "rep-1796935028406974373",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:06:02.800066966Z"
+    "created_at": "2026-12-10T20:37:08.406975945Z"
   },
   {
-    "id": "rep-1796677462785292327",
+    "id": "rep-1796935028395545561",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:04:22.78530996Z"
+    "created_at": "2026-12-10T20:37:08.395546971Z"
   },
   {
-    "id": "rep-1796677462781119866",
+    "id": "rep-1796935028385297727",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:04:22.781120736Z"
+    "created_at": "2026-12-10T20:37:08.385298552Z"
   },
   {
-    "id": "rep-1796677462779224816",
+    "id": "rep-1796935028375191579",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:04:22.779225956Z"
+    "created_at": "2026-12-10T20:37:08.375192625Z"
   },
   {
-    "id": "rep-1796677462777179537",
+    "id": "rep-1796935028369376132",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:04:22.777180587Z"
+    "created_at": "2026-12-10T20:37:08.369376931Z"
   },
   {
-    "id": "rep-1796677342792286643",
+    "id": "rep-1796935028356294581",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.792287546Z"
+    "created_at": "2026-12-10T20:37:08.356295951Z"
   },
   {
-    "id": "rep-1796677342788702241",
+    "id": "rep-1796935028346095270",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.78870307Z"
+    "created_at": "2026-12-10T20:37:08.346096345Z"
   },
   {
-    "id": "rep-1796677342787848425",
+    "id": "rep-1796934928454648846",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.787849226Z"
+    "created_at": "2026-12-10T20:35:28.454649733Z"
   },
   {
-    "id": "rep-1796677342786990815",
+    "id": "rep-1796934838297156925",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1052)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.786991576Z"
+    "created_at": "2026-12-10T20:33:58.29715957Z"
   },
   {
-    "id": "rep-1796677342785903066",
+    "id": "rep-1796934838286983271",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1051)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.785903985Z"
+    "created_at": "2026-12-10T20:33:58.28698456Z"
   },
   {
-    "id": "rep-1796677342784570745",
+    "id": "rep-1796934828251223886",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.784571666Z"
+    "created_at": "2026-12-10T20:33:48.251224726Z"
   },
   {
-    "id": "rep-1796677342782834591",
+    "id": "rep-1796934828246623712",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.78283552Z"
+    "created_at": "2026-12-10T20:33:48.246624665Z"
   },
   {
-    "id": "rep-1796677342781543214",
+    "id": "rep-1796934818240973141",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.781544188Z"
+    "created_at": "2026-12-10T20:33:38.240974348Z"
   },
   {
-    "id": "rep-1796677342778998256",
+    "id": "rep-1796934818236839989",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:02:22.779002088Z"
+    "created_at": "2026-12-10T20:33:38.236841502Z"
   },
   {
-    "id": "rep-1796677282996364575",
+    "id": "rep-1796934808276894663",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:01:22.996365864Z"
+    "created_at": "2026-12-10T20:33:28.2768956Z"
   },
   {
-    "id": "rep-1796677282968237814",
+    "id": "rep-1796934808270217530",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:01:22.968238909Z"
+    "created_at": "2026-12-10T20:33:28.270218586Z"
   },
   {
-    "id": "rep-1796677252806006187",
+    "id": "rep-1796934788382809229",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:00:52.806007213Z"
+    "created_at": "2026-12-10T20:33:08.382810423Z"
   },
   {
-    "id": "rep-1796677222919681353",
+    "id": "rep-1796934768268604086",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.7%, failures=21)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:00:22.919682328Z"
+    "created_at": "2026-12-10T20:32:48.26860505Z"
   },
   {
-    "id": "rep-1796677222909537524",
+    "id": "rep-1796934768256410236",
     "severity": "critical",
     "category": "circuit_breaker",
-    "target": "default|corestack.net",
-    "message": "Error/deferral spike on default → corestack.net (EWMA 96.1%, failures=20)",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
     "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
-    "created_at": "2026-12-07T21:00:22.909539673Z"
+    "created_at": "2026-12-10T20:32:48.256410907Z"
+  },
+  {
+    "id": "rep-1796934768250567456",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:48.25056913Z"
+  },
+  {
+    "id": "rep-1796934758415619398",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:38.41562009Z"
+  },
+  {
+    "id": "rep-1796934758406524939",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:38.406525827Z"
+  },
+  {
+    "id": "rep-1796934758395361572",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:38.395362111Z"
+  },
+  {
+    "id": "rep-1796934758390547126",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:38.390547824Z"
+  },
+  {
+    "id": "rep-1796934758386863836",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:38.386864787Z"
+  },
+  {
+    "id": "rep-1796934758377700672",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:38.377701971Z"
+  },
+  {
+    "id": "rep-1796934748482906110",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:28.48290769Z"
+  },
+  {
+    "id": "rep-1796934748476341819",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:28.476342554Z"
+  },
+  {
+    "id": "rep-1796934748470147141",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:28.470148327Z"
+  },
+  {
+    "id": "rep-1796934748452782256",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T20:32:28.452783017Z"
+  },
+  {
+    "id": "rep-1796928108810848585",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:41:48.810849429Z"
+  },
+  {
+    "id": "rep-1796927998787644257",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1050)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:58.787645334Z"
+  },
+  {
+    "id": "rep-1796927998783012209",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1049)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:58.783013037Z"
+  },
+  {
+    "id": "rep-1796927988780070858",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1049)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:48.780071413Z"
+  },
+  {
+    "id": "rep-1796927988777676056",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1049)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:48.777676937Z"
+  },
+  {
+    "id": "rep-1796927988774878891",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1048)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:48.77487964Z"
+  },
+  {
+    "id": "rep-1796927978779134758",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1048)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:38.779135967Z"
+  },
+  {
+    "id": "rep-1796927968786486237",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1048)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:28.786486921Z"
+  },
+  {
+    "id": "rep-1796927968783961746",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1047)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:28.783962329Z"
+  },
+  {
+    "id": "rep-1796927968777877354",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1047)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:28.777878342Z"
+  },
+  {
+    "id": "rep-1796927968775320372",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1046)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:28.775321099Z"
+  },
+  {
+    "id": "rep-1796927968772573717",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1046)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:28.772574318Z"
+  },
+  {
+    "id": "rep-1796927948855605382",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1045)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.855605898Z"
+  },
+  {
+    "id": "rep-1796927948853245872",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1045)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.853246436Z"
+  },
+  {
+    "id": "rep-1796927948851007855",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1045)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.851008471Z"
+  },
+  {
+    "id": "rep-1796927948848541676",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1044)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.848542269Z"
+  },
+  {
+    "id": "rep-1796927948843299258",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.843300172Z"
+  },
+  {
+    "id": "rep-1796927948840169418",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.840170041Z"
+  },
+  {
+    "id": "rep-1796927948837858477",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.837859132Z"
+  },
+  {
+    "id": "rep-1796927948835583381",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.835583986Z"
+  },
+  {
+    "id": "rep-1796927948833284094",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.833284849Z"
+  },
+  {
+    "id": "rep-1796927948830996458",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.830997153Z"
+  },
+  {
+    "id": "rep-1796927948828121650",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.82812243Z"
+  },
+  {
+    "id": "rep-1796927948825137692",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1043)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.825138816Z"
+  },
+  {
+    "id": "rep-1796927948821929052",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1042)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.821930153Z"
+  },
+  {
+    "id": "rep-1796927948818658063",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1042)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.818659111Z"
+  },
+  {
+    "id": "rep-1796927948816213492",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1041)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.816214037Z"
+  },
+  {
+    "id": "rep-1796927948813772623",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1041)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.813773326Z"
+  },
+  {
+    "id": "rep-1796927948811208385",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1040)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.811208893Z"
+  },
+  {
+    "id": "rep-1796927948808728811",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1040)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:39:08.808729503Z"
+  },
+  {
+    "id": "rep-1796927938865057449",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1039)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:38:58.86505861Z"
+  },
+  {
+    "id": "rep-1796927938860975607",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1039)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:38:58.860976612Z"
+  },
+  {
+    "id": "rep-1796927938857928563",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1038)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:38:58.857929906Z"
+  },
+  {
+    "id": "rep-1796927938854434245",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1038)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:38:58.854435125Z"
+  },
+  {
+    "id": "rep-1796927938849833392",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1037)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:38:58.849834387Z"
+  },
+  {
+    "id": "rep-1796927598786222759",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:33:18.786223334Z"
+  },
+  {
+    "id": "rep-1796927598778219589",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:33:18.778220586Z"
+  },
+  {
+    "id": "rep-1796927588813177453",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:33:08.813178369Z"
+  },
+  {
+    "id": "rep-1796927588809863314",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:33:08.809864025Z"
+  },
+  {
+    "id": "rep-1796927588807363690",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:33:08.807364552Z"
+  },
+  {
+    "id": "rep-1796927588804791948",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:33:08.804792612Z"
+  },
+  {
+    "id": "rep-1796927578863534497",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.863535136Z"
+  },
+  {
+    "id": "rep-1796927578860055744",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.860056826Z"
+  },
+  {
+    "id": "rep-1796927578857150448",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.857151069Z"
+  },
+  {
+    "id": "rep-1796927578853737701",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.853738452Z"
+  },
+  {
+    "id": "rep-1796927578848154443",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.848155225Z"
+  },
+  {
+    "id": "rep-1796927578844352890",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.844353531Z"
+  },
+  {
+    "id": "rep-1796927578840959268",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.840960044Z"
+  },
+  {
+    "id": "rep-1796927578836174318",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:32:58.836175561Z"
+  },
+  {
+    "id": "rep-1796927398772711222",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1036)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:58.77271209Z"
+  },
+  {
+    "id": "rep-1796927388841566174",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1035)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:48.841566813Z"
+  },
+  {
+    "id": "rep-1796927388835613558",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:48.835614797Z"
+  },
+  {
+    "id": "rep-1796927388821010907",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:48.821012017Z"
+  },
+  {
+    "id": "rep-1796927378772488240",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:38.772488896Z"
+  },
+  {
+    "id": "rep-1796927378767768291",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:38.767769152Z"
+  },
+  {
+    "id": "rep-1796927368826581947",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:28.826582952Z"
+  },
+  {
+    "id": "rep-1796927348810659529",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:29:08.810660098Z"
+  },
+  {
+    "id": "rep-1796927328793619071",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:48.79362053Z"
+  },
+  {
+    "id": "rep-1796927328786674169",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:48.78667501Z"
+  },
+  {
+    "id": "rep-1796927328781159199",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:48.781160066Z"
+  },
+  {
+    "id": "rep-1796927318815497961",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:38.815499241Z"
+  },
+  {
+    "id": "rep-1796927318808879455",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:38.808880595Z"
+  },
+  {
+    "id": "rep-1796927318802879962",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:38.802881499Z"
+  },
+  {
+    "id": "rep-1796927318789629330",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:38.78963021Z"
+  },
+  {
+    "id": "rep-1796927309151035956",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:29.151036817Z"
+  },
+  {
+    "id": "rep-1796927309145322257",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:29.145323466Z"
+  },
+  {
+    "id": "rep-1796927309139091766",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:29.139092599Z"
+  },
+  {
+    "id": "rep-1796927309128532431",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:29.128533162Z"
+  },
+  {
+    "id": "rep-1796927309118823198",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:28:29.118823978Z"
+  },
+  {
+    "id": "rep-1796926908809257595",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:21:48.809258512Z"
+  },
+  {
+    "id": "rep-1796926788823628944",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1034)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:48.823629753Z"
+  },
+  {
+    "id": "rep-1796926788815793517",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1033)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:48.815794896Z"
+  },
+  {
+    "id": "rep-1796926788801594390",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1033)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:48.801595441Z"
+  },
+  {
+    "id": "rep-1796926788792614825",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1032)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:48.79261581Z"
+  },
+  {
+    "id": "rep-1796926788782603802",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1032)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:48.782604797Z"
+  },
+  {
+    "id": "rep-1796926778774497829",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1032)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:38.774498583Z"
+  },
+  {
+    "id": "rep-1796926768779756944",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1032)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:28.779758371Z"
+  },
+  {
+    "id": "rep-1796926768773592709",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1031)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:28.773593929Z"
+  },
+  {
+    "id": "rep-1796926758786510411",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1031)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:18.786511269Z"
+  },
+  {
+    "id": "rep-1796926758783151527",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1030)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:18.783152449Z"
+  },
+  {
+    "id": "rep-1796926758777788460",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1029)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:18.777789324Z"
+  },
+  {
+    "id": "rep-1796926748875969924",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1029)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.875970955Z"
+  },
+  {
+    "id": "rep-1796926748869562223",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1029)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.86956373Z"
+  },
+  {
+    "id": "rep-1796926748865520652",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1029)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.865521627Z"
+  },
+  {
+    "id": "rep-1796926748862615466",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1028)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.862616583Z"
+  },
+  {
+    "id": "rep-1796926748857003056",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.857003757Z"
+  },
+  {
+    "id": "rep-1796926748853424436",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.853425246Z"
+  },
+  {
+    "id": "rep-1796926748846133115",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.846133746Z"
+  },
+  {
+    "id": "rep-1796926748843198925",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.843200185Z"
+  },
+  {
+    "id": "rep-1796926748840149676",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.840150427Z"
+  },
+  {
+    "id": "rep-1796926748837134861",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.837135662Z"
+  },
+  {
+    "id": "rep-1796926748833834227",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.833835564Z"
+  },
+  {
+    "id": "rep-1796926748826846135",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.826847169Z"
+  },
+  {
+    "id": "rep-1796926748822005794",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.822006681Z"
+  },
+  {
+    "id": "rep-1796926748819070819",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1027)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.819071631Z"
+  },
+  {
+    "id": "rep-1796926748816164070",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1026)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.816164914Z"
+  },
+  {
+    "id": "rep-1796926748812599161",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1026)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.812600398Z"
+  },
+  {
+    "id": "rep-1796926748805881692",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1025)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.805883677Z"
+  },
+  {
+    "id": "rep-1796926748802636676",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1024)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.802637274Z"
+  },
+  {
+    "id": "rep-1796926748799892977",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1023)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:19:08.799893643Z"
+  },
+  {
+    "id": "rep-1796926738834240293",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1023)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:18:58.834241237Z"
+  },
+  {
+    "id": "rep-1796926738829830331",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1023)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:18:58.829830995Z"
+  },
+  {
+    "id": "rep-1796926738826653768",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1023)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:18:58.826654523Z"
+  },
+  {
+    "id": "rep-1796926738822100330",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1023)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:18:58.822101214Z"
+  },
+  {
+    "id": "rep-1796926738818025942",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1022)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:18:58.818026768Z"
+  },
+  {
+    "id": "rep-1796926738812979634",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1021)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:18:58.812981122Z"
+  },
+  {
+    "id": "rep-1796926398828135579",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:18.828136832Z"
+  },
+  {
+    "id": "rep-1796926398809868224",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:18.809869368Z"
+  },
+  {
+    "id": "rep-1796926398804722458",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:18.804723892Z"
+  },
+  {
+    "id": "rep-1796926388827806435",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:08.827807747Z"
+  },
+  {
+    "id": "rep-1796926388822916785",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:08.82291795Z"
+  },
+  {
+    "id": "rep-1796926388817115725",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:08.81711688Z"
+  },
+  {
+    "id": "rep-1796926388807169504",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:13:08.807170721Z"
+  },
+  {
+    "id": "rep-1796926378872382058",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.872382972Z"
+  },
+  {
+    "id": "rep-1796926378868862592",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.868863591Z"
+  },
+  {
+    "id": "rep-1796926378861448017",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.861449165Z"
+  },
+  {
+    "id": "rep-1796926378852552201",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.852553077Z"
+  },
+  {
+    "id": "rep-1796926378843799508",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.84380092Z"
+  },
+  {
+    "id": "rep-1796926378830514961",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.830516141Z"
+  },
+  {
+    "id": "rep-1796926378822604893",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.82260578Z"
+  },
+  {
+    "id": "rep-1796926378811411125",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:12:58.811411902Z"
+  },
+  {
+    "id": "rep-1796926198809830615",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1020)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:58.809831938Z"
+  },
+  {
+    "id": "rep-1796926188781122828",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1019)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:48.781123713Z"
+  },
+  {
+    "id": "rep-1796926188778172035",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:48.778172673Z"
+  },
+  {
+    "id": "rep-1796926188769604508",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:48.769605508Z"
+  },
+  {
+    "id": "rep-1796926178780721757",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:38.780722743Z"
+  },
+  {
+    "id": "rep-1796926178776695503",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:38.776696324Z"
+  },
+  {
+    "id": "rep-1796926168786799739",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:28.786800775Z"
+  },
+  {
+    "id": "rep-1796926148828067502",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:09:08.82806849Z"
+  },
+  {
+    "id": "rep-1796926128781645539",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:48.781646246Z"
+  },
+  {
+    "id": "rep-1796926128776738690",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:48.776739533Z"
+  },
+  {
+    "id": "rep-1796926118867806804",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:38.867807593Z"
+  },
+  {
+    "id": "rep-1796926118853450256",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:38.853451548Z"
+  },
+  {
+    "id": "rep-1796926118845232409",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:38.845233178Z"
+  },
+  {
+    "id": "rep-1796926118829459160",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:38.829459959Z"
+  },
+  {
+    "id": "rep-1796926118813767117",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:38.813768142Z"
+  },
+  {
+    "id": "rep-1796926109039462682",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:29.039463879Z"
+  },
+  {
+    "id": "rep-1796926109022979903",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:29.022980954Z"
+  },
+  {
+    "id": "rep-1796926108998884082",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:28.998886819Z"
+  },
+  {
+    "id": "rep-1796926108979557651",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:28.979558664Z"
+  },
+  {
+    "id": "rep-1796926108952194725",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T18:08:28.952195516Z"
+  },
+  {
+    "id": "rep-1796921387821480716",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:49:47.821482027Z"
+  },
+  {
+    "id": "rep-1796921287854471792",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:48:07.854473545Z"
+  },
+  {
+    "id": "rep-1796921167839927464",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:46:07.83992863Z"
+  },
+  {
+    "id": "rep-1796921167836139225",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1018)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:46:07.836140168Z"
+  },
+  {
+    "id": "rep-1796921167829966868",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1017)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:46:07.829967863Z"
+  },
+  {
+    "id": "rep-1796921167825761689",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1017)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:46:07.825762862Z"
+  },
+  {
+    "id": "rep-1796921167820199840",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1016)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:46:07.820200917Z"
+  },
+  {
+    "id": "rep-1796921147808201300",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1016)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:47.8082023Z"
+  },
+  {
+    "id": "rep-1796921147805468526",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1016)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:47.80546912Z"
+  },
+  {
+    "id": "rep-1796921137818592978",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1015)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:37.81859431Z"
+  },
+  {
+    "id": "rep-1796921137812466809",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1014)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:37.812467624Z"
+  },
+  {
+    "id": "rep-1796921137808850152",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1014)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:37.808850976Z"
+  },
+  {
+    "id": "rep-1796921127886378771",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1013)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.886379314Z"
+  },
+  {
+    "id": "rep-1796921127884013927",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1013)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.884014498Z"
+  },
+  {
+    "id": "rep-1796921127880737201",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1013)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.880737696Z"
+  },
+  {
+    "id": "rep-1796921127878083623",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1012)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.878085347Z"
+  },
+  {
+    "id": "rep-1796921127871768504",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1011)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.87176906Z"
+  },
+  {
+    "id": "rep-1796921127869497998",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1011)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.869498543Z"
+  },
+  {
+    "id": "rep-1796921127865391573",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1011)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.865392611Z"
+  },
+  {
+    "id": "rep-1796921127862311675",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1011)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.862312236Z"
+  },
+  {
+    "id": "rep-1796921127860093002",
+    "severity": "critical",
+    "category": "circuit_breaker",
+    "target": "default|datascaletech.com",
+    "message": "Error/deferral spike on default → datascaletech.com (EWMA 100.0%, failures=1011)",
+    "action_used": "Auto-paused active campaigns \u0026 suspended ISP queue for 15m",
+    "created_at": "2026-12-10T16:45:27.860093688Z"
   }
 ]

@@ -409,6 +409,7 @@ type SystemSettings struct {
 	CustomLegalFooter        string `json:"custom_legal_footer"`
 	CompanyAddress           string `json:"company_address"`
 	BrandingEnabled          bool   `json:"branding_enabled"`
+	EnableMLTransformers     bool   `json:"enable_ml_transformers"`
 	CloudflareAPIToken       string `json:"cloudflare_api_token,omitempty"`
 	CloudflareAPIKey         string `json:"cloudflare_api_key,omitempty"`
 	CloudflareEmail          string `json:"cloudflare_email,omitempty"`
