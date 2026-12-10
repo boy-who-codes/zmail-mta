@@ -38,6 +38,8 @@ import {
   Folder,
 } from "lucide-react";
 import { OutboundDoctorModal } from "../modals/OutboundDoctorModal";
+import { useWindowManager } from "../../context/WindowManagerContext";
+import { SelectAddButton } from "../ui/SelectAddButton";
 import {
   fetchMailboxes,
   fetchInboundMessages,
@@ -96,6 +98,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
   initialMailbox,
   ssoToken,
 }) => {
+  const { openApp } = useWindowManager();
   // Navigation & View Mode
   const [activeTab, setActiveTab] = useState<"inbox" | "admin_controls">("inbox");
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
@@ -471,20 +474,29 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
               {/* Mailbox Selector */}
               <div className="space-y-1">
                 <label className="text-[10px] font-mono text-[#8a8f98] uppercase px-1">Active Mailbox</label>
-                <div className="relative">
-                  <select
-                    value={selectedMailboxFilter}
-                    onChange={(e) => setSelectedMailboxFilter(e.target.value)}
-                    className="w-full bg-[#141516] border border-[#23252a] rounded-md px-2.5 py-1.5 text-xs text-[#f7f8f8] appearance-none font-mono focus:outline-none focus:border-white/40 cursor-pointer"
-                  >
-                    <option value="all">Unified (All Mailboxes)</option>
-                    {mailboxes.map((mb) => (
-                      <option key={mb.id} value={mb.email}>
-                        {mb.display_name} ({mb.email})
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8a8f98] absolute right-2.5 top-2.5 pointer-events-none" />
+                <div className="flex items-center gap-1.5">
+                  <div className="relative flex-1 min-w-0">
+                    <select
+                      value={selectedMailboxFilter}
+                      onChange={(e) => setSelectedMailboxFilter(e.target.value)}
+                      className="w-full bg-[#141516] border border-[#23252a] rounded-md px-2.5 py-1.5 text-xs text-[#f7f8f8] appearance-none font-mono focus:outline-none focus:border-white/40 cursor-pointer"
+                    >
+                      <option value="all">Unified (All Mailboxes)</option>
+                      {mailboxes.map((mb) => (
+                        <option key={mb.id} value={mb.email}>
+                          {mb.display_name} ({mb.email})
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#8a8f98] absolute right-2.5 top-2.5 pointer-events-none" />
+                  </div>
+                  {!standalone && (
+                    <SelectAddButton
+                      onClick={() => openApp("mailboxes")}
+                      highlight={mailboxes.length === 0}
+                      title="Create Mailbox in Mailboxes"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -940,17 +952,29 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
               {/* From Selector */}
               <div className="space-y-1">
                 <label className="text-[10px] font-mono text-[#8a8f98] uppercase">From (Sending Identity)</label>
-                <select
-                  value={composeFrom}
-                  onChange={(e) => setComposeFrom(e.target.value)}
-                  className="w-full bg-[#141516] border border-[#23252a] rounded-md px-3 py-1.5 text-xs text-[#f7f8f8] font-mono focus:outline-none focus:border-white/40"
-                >
-                  {mailboxes.map((mb) => (
-                    <option key={mb.id} value={mb.email}>
-                      {mb.display_name} ({mb.email})
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={composeFrom}
+                    onChange={(e) => setComposeFrom(e.target.value)}
+                    className="flex-1 min-w-0 bg-[#141516] border border-[#23252a] rounded-md px-3 py-1.5 text-xs text-[#f7f8f8] font-mono focus:outline-none focus:border-white/40"
+                  >
+                    {mailboxes.length === 0 && (
+                      <option value="" disabled>No mailboxes configured — click + to add</option>
+                    )}
+                    {mailboxes.map((mb) => (
+                      <option key={mb.id} value={mb.email}>
+                        {mb.display_name} ({mb.email})
+                      </option>
+                    ))}
+                  </select>
+                  {!standalone && (
+                    <SelectAddButton
+                      onClick={() => openApp("mailboxes")}
+                      highlight={mailboxes.length === 0}
+                      title="Create Mailbox in Mailboxes"
+                    />
+                  )}
+                </div>
               </div>
 
               {/* To Input */}

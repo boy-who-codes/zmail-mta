@@ -685,7 +685,7 @@ export const SystemSettingsApp: React.FC = () => {
                   setSysSettings({ ...sysSettings, mailbox_rotation_enabled: !sysSettings.mailbox_rotation_enabled })
                 }
                 className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
-                  sysSettings.mailbox_rotation_enabled ? "bg-[#fcfdff]" : "bg-[#23252a]"
+                  sysSettings.mailbox_rotation_enabled ? "bg-[#27a644]" : "bg-[#23252a]"
                 }`}
               >
                 <div
@@ -767,7 +767,7 @@ export const SystemSettingsApp: React.FC = () => {
                   setSysSettings({ ...sysSettings, enforce_min_interval: !sysSettings.enforce_min_interval })
                 }
                 className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
-                  sysSettings.enforce_min_interval ? "bg-[#fcfdff]" : "bg-[#23252a]"
+                  sysSettings.enforce_min_interval ? "bg-[#27a644]" : "bg-[#23252a]"
                 }`}
               >
                 <div

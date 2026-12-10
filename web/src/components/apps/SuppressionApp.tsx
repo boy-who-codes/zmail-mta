@@ -74,7 +74,7 @@ export const SuppressionApp: React.FC = () => {
   // Simulate Bounce Modal
   const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
   const [simRecipient, setSimRecipient] = useState("");
-  const [simSender, setSimSender] = useState("postmaster@mailops.local");
+  const [simSender, setSimSender] = useState("");
   const [simRawResponse, setSimRawResponse] = useState("");
   const [simEgressIP, setSimEgressIP] = useState("0.0.0.0");
   const [isSimulating, setIsSimulating] = useState(false);

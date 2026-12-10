@@ -41,9 +41,10 @@ import {
 import { Subaccount, APIKey, SubaccountStats } from "../../types/os";
 import { useWindowManager } from "../../context/WindowManagerContext";
 import { copyToClipboardSafe } from "../../lib/clipboard";
+import { SelectAddButton } from "../ui/SelectAddButton";
 
 export const SubaccountsApp: React.FC = () => {
-  const { currentUser } = useWindowManager();
+  const { currentUser, openApp } = useWindowManager();
   const isMasterAdmin = currentUser?.role === "master_admin" || currentUser?.can_manage_tenants;
 
   const [activeTab, setActiveTab] = useState<"tenants" | "keys" | "integration">("tenants");
@@ -858,18 +859,25 @@ print(resp.json())`}
                   <label className="text-xs font-medium text-slate-300 block mb-1">
                     Dedicated Egress IP Pool
                   </label>
-                  <select
-                    value={subPool}
-                    onChange={(e) => setSubPool(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
-                  >
-                    <option value="default">default (Shared Pool)</option>
-                    {pools.map((p) => (
-                      <option key={p.id} value={p.name}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={subPool}
+                      onChange={(e) => setSubPool(e.target.value)}
+                      className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                    >
+                      <option value="default">default (Shared Pool)</option>
+                      {pools.map((p) => (
+                        <option key={p.id} value={p.name}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => openApp("ippools")}
+                      highlight={pools.length === 0}
+                      title="Create Egress IP Pool in IP Pools"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -964,18 +972,28 @@ print(resp.json())`}
                   <label className="text-xs font-medium text-slate-300 block mb-1">
                     Assign to Tenant Sub-Account
                   </label>
-                  <select
-                    value={keyTenant}
-                    onChange={(e) => setKeyTenant(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
-                  >
-                    <option value="global">Global Control Plane (Unrestricted)</option>
-                    {subaccounts.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.dedicated_pool})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={keyTenant}
+                      onChange={(e) => setKeyTenant(e.target.value)}
+                      className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                    >
+                      <option value="global">Global Control Plane (Unrestricted)</option>
+                      {subaccounts.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.dedicated_pool})
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => {
+                        setShowKeyModal(false);
+                        setShowSubModal(true);
+                      }}
+                      highlight={subaccounts.length === 0}
+                      title="Create Tenant Sub-Account"
+                    />
+                  </div>
                 </div>
 
                 <div>

@@ -45,6 +45,8 @@ import {
   fetchDomains
 } from "../../lib/api";
 import { copyToClipboardSafe } from "../../lib/clipboard";
+import { useWindowManager } from "../../context/WindowManagerContext";
+import { SelectAddButton } from "../ui/SelectAddButton";
 
 interface HostInfo {
   detected_host: string;
@@ -76,6 +78,7 @@ interface ConnectionLog {
 }
 
 export const SmtpConnectApp: React.FC = () => {
+  const { openApp } = useWindowManager();
   const [activeTab, setActiveTab] = useState<"settings" | "credentials" | "snippets" | "whitelist" | "connections">("settings");
   const [hostInfo, setHostInfo] = useState<HostInfo | null>(null);
   const [clientHost, setClientHost] = useState<string>("localhost");
@@ -746,9 +749,15 @@ export const SmtpConnectApp: React.FC = () => {
                       <option key={d} value={d} className="bg-[#141516] text-white">{d}</option>
                     ))}
                     {availableDomains.length === 0 && (
-                      <option value="your-domain.com" className="bg-[#141516] text-white">your-domain.com</option>
+                      <option value="" disabled className="bg-[#141516] text-white">No domains configured</option>
                     )}
                   </select>
+                  <SelectAddButton
+                    onClick={() => openApp("dns")}
+                    highlight={availableDomains.length === 0}
+                    title="Add Sending Domain in DNS & Domains"
+                    className="!px-1.5 !py-0.5"
+                  />
                 </div>
 
                 <div className="flex items-center gap-1 bg-[#141516] p-1 rounded-lg border border-[#23252a]">
@@ -1131,18 +1140,25 @@ export const SmtpConnectApp: React.FC = () => {
                   <label className="block text-[11px] font-medium text-[#8a8f98] mb-1">
                     Egress IP Pool
                   </label>
-                  <select
-                    value={newCredPool}
-                    onChange={(e) => setNewCredPool(e.target.value)}
-                    className="w-full bg-[#0a0a0c] border border-[#23252a] rounded px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
-                  >
-                    <option value="default">default (Shared Pool)</option>
-                    {pools.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={newCredPool}
+                      onChange={(e) => setNewCredPool(e.target.value)}
+                      className="flex-1 min-w-0 bg-[#0a0a0c] border border-[#23252a] rounded px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:outline-none focus:border-white/40"
+                    >
+                      <option value="default">default (Shared Pool)</option>
+                      {pools.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => openApp("ippools")}
+                      highlight={pools.length === 0}
+                      title="Create Egress IP Pool in IP Pools"
+                    />
+                  </div>
                 </div>
 
                 <div>

@@ -16,6 +16,8 @@ import {
   WorkflowExecutionLogResult,
 } from "../../lib/api";
 import { Template } from "../../types/os";
+import { useWindowManager } from "../../context/WindowManagerContext";
+import { SelectAddButton } from "../ui/SelectAddButton";
 import {
   GitBranch,
   Folder,
@@ -452,6 +454,7 @@ const NODE_LIBRARY = [
 ];
 
 export const WorkflowsApp: React.FC = () => {
+  const { openApp } = useWindowManager();
   const [folders, setFolders] = useState<WorkflowFolder[]>(INITIAL_FOLDERS);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
   const [workflows, setWorkflows] = useState<WorkflowItem[]>(INITIAL_WORKFLOWS);
@@ -1811,53 +1814,67 @@ export const WorkflowsApp: React.FC = () => {
                         <label className="text-[10px] uppercase font-mono text-[#8a8f98] block mb-1">
                           Sender Mailbox / Domain
                         </label>
-                        <select
-                          value={selectedNode.config.sender || (domains[0] ? `team@${domains[0].domain_name}` : "team@mailops.local")}
-                          onChange={(e) => {
-                            const updatedNodes = activeWorkflow.nodes.map((n) =>
-                              n.id === selectedNode.id
-                                ? { ...n, config: { ...n.config, sender: e.target.value } }
-                                : n
-                            );
-                            setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
-                          }}
-                          className="w-full bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none font-mono text-[11px]"
-                        >
-                          {domains.length > 0 ? (
-                            domains.map((d) => (
-                              <option key={d.id || d.domain_name} value={`outreach@${d.domain_name}`}>
-                                outreach@{d.domain_name} (DKIM✓ &bull; SPF✓)
-                              </option>
-                            ))
-                          ) : (
-                            <option value="outreach@mailops.local">outreach@mailops.local (DKIM✓ &bull; SPF✓)</option>
-                          )}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={selectedNode.config.sender || (domains[0] ? `outreach@${domains[0].domain_name}` : "")}
+                            onChange={(e) => {
+                              const updatedNodes = activeWorkflow.nodes.map((n) =>
+                                n.id === selectedNode.id
+                                  ? { ...n, config: { ...n.config, sender: e.target.value } }
+                                  : n
+                              );
+                              setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
+                            }}
+                            className="flex-1 min-w-0 bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none font-mono text-[11px]"
+                          >
+                            {domains.length > 0 ? (
+                              domains.map((d) => (
+                                <option key={d.id || d.domain_name} value={`outreach@${d.domain_name}`}>
+                                  outreach@{d.domain_name} (DKIM✓ &bull; SPF✓)
+                                </option>
+                              ))
+                            ) : (
+                              <option value="" disabled>No verified domains — click + to add</option>
+                            )}
+                          </select>
+                          <SelectAddButton
+                            onClick={() => openApp("dns")}
+                            highlight={domains.length === 0}
+                            title="Add Sending Domain in DNS & Domains"
+                          />
+                        </div>
                       </div>
 
                       <div>
                         <label className="text-[10px] uppercase font-mono text-[#8a8f98] block mb-1">
                           Egress IP Pool
                         </label>
-                        <select
-                          value={selectedNode.config.pool || "default"}
-                          onChange={(e) => {
-                            const updatedNodes = activeWorkflow.nodes.map((n) =>
-                              n.id === selectedNode.id
-                                ? { ...n, config: { ...n.config, pool: e.target.value } }
-                                : n
-                            );
-                            setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
-                          }}
-                          className="w-full bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
-                        >
-                          <option value="default">default (Round-Robin Pool)</option>
-                          {ipPools.map((p) => (
-                            <option key={p.id} value={p.name || p.id}>
-                              {p.name} ({p.type || "active"})
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={selectedNode.config.pool || "default"}
+                            onChange={(e) => {
+                              const updatedNodes = activeWorkflow.nodes.map((n) =>
+                                n.id === selectedNode.id
+                                  ? { ...n, config: { ...n.config, pool: e.target.value } }
+                                  : n
+                              );
+                              setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
+                            }}
+                            className="flex-1 min-w-0 bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                          >
+                            <option value="default">default (Round-Robin Pool)</option>
+                            {ipPools.map((p) => (
+                              <option key={p.id} value={p.name || p.id}>
+                                {p.name} ({p.type || "active"})
+                              </option>
+                            ))}
+                          </select>
+                          <SelectAddButton
+                            onClick={() => openApp("ippools")}
+                            highlight={ipPools.length === 0}
+                            title="Create Egress IP Pool in IP Pools"
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -1867,35 +1884,42 @@ export const WorkflowsApp: React.FC = () => {
                           </label>
                           <span className="text-[9px] text-[#62666d]">{templates.length} available</span>
                         </div>
-                        <select
-                          value={selectedNode.config.template || ""}
-                          onChange={(e) => {
-                            const tmplId = e.target.value;
-                            const tmpl = templates.find((t) => t.id === tmplId);
-                            const updatedNodes = activeWorkflow.nodes.map((n) =>
-                              n.id === selectedNode.id
-                                ? {
-                                    ...n,
-                                    config: {
-                                      ...n.config,
-                                      template: tmplId,
-                                      subject: tmpl?.subject || n.config.subject,
-                                    },
-                                    subtitle: tmpl ? `Template: ${tmpl.name}` : n.subtitle,
-                                  }
-                                : n
-                            );
-                            setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
-                          }}
-                          className="w-full bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
-                        >
-                          <option value="">(Custom / Inline Content)</option>
-                          {templates.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name} (v{t.version || 1})
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={selectedNode.config.template || ""}
+                            onChange={(e) => {
+                              const tmplId = e.target.value;
+                              const tmpl = templates.find((t) => t.id === tmplId);
+                              const updatedNodes = activeWorkflow.nodes.map((n) =>
+                                n.id === selectedNode.id
+                                  ? {
+                                      ...n,
+                                      config: {
+                                        ...n.config,
+                                        template: tmplId,
+                                        subject: tmpl?.subject || n.config.subject,
+                                      },
+                                      subtitle: tmpl ? `Template: ${tmpl.name}` : n.subtitle,
+                                    }
+                                  : n
+                              );
+                              setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
+                            }}
+                            className="flex-1 min-w-0 bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                          >
+                            <option value="">(Custom / Inline Content)</option>
+                            {templates.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.name} (v{t.version || 1})
+                              </option>
+                            ))}
+                          </select>
+                          <SelectAddButton
+                            onClick={() => openApp("templates")}
+                            highlight={templates.length === 0}
+                            title="Create Template in Templates"
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -1940,7 +1964,12 @@ export const WorkflowsApp: React.FC = () => {
                               try {
                                 const senderAddr =
                                   selectedNode.config.sender ||
-                                  (domains[0] ? `team@${domains[0].domain_name}` : "team@mailops.local");
+                                  (domains[0] ? `team@${domains[0].domain_name}` : "");
+                                if (!senderAddr) {
+                                  alert("Please add a verified sending domain in DNS & Domains first.");
+                                  setIsTestSending(false);
+                                  return;
+                                }
                                 const res = await injectMessage({
                                   from: senderAddr,
                                   to: testEmailRecipient,

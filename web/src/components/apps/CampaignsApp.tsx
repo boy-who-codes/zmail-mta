@@ -40,6 +40,8 @@ import {
 } from "../../lib/spintax";
 import { Template } from "../../types/os";
 import { WorkflowsApp } from "./WorkflowsApp";
+import { useWindowManager } from "../../context/WindowManagerContext";
+import { SelectAddButton } from "../ui/SelectAddButton";
 
 import {
   Send,
@@ -117,6 +119,7 @@ export interface CampaignItem {
 }
 
 export const CampaignsApp: React.FC = () => {
+  const { openApp } = useWindowManager();
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -244,7 +247,7 @@ export const CampaignsApp: React.FC = () => {
   // Advanced Enterprise Campaign Fields
   const [formCategoryTag, setFormCategoryTag] = useState("[Q4-Outbound]");
   const [formPriority, setFormPriority] = useState<"high" | "normal" | "bulk">("normal");
-  const [formReturnPath, setFormReturnPath] = useState("bounces.hawkmta.local");
+  const [formReturnPath, setFormReturnPath] = useState("");
   const [formSendWindowStart, setFormSendWindowStart] = useState("09:00");
   const [formSendWindowEnd, setFormSendWindowEnd] = useState("17:00");
   const [formSendDays, setFormSendDays] = useState<"business_days" | "all_days">("business_days");
@@ -578,7 +581,7 @@ export const CampaignsApp: React.FC = () => {
         name: formName.trim(),
         subject: formSubject.trim(),
         from_name: formFromName.trim() || "Operations Desk",
-        from_email: formFromEmail.trim() || "outreach@hawkmta.local",
+        from_email: formFromEmail.trim() || (domains[0] ? `outreach@${domains[0].domain_name}` : ""),
         reply_to: formReplyTo.trim() || undefined,
         return_path_domain: formReturnPath.trim() || undefined,
         category_tag: formCategoryTag.trim() || undefined,
@@ -843,17 +846,27 @@ export const CampaignsApp: React.FC = () => {
                         <label className="text-[11px] font-semibold text-white block mb-1">
                           Select Mailbox Pool *
                         </label>
-                        <select
-                          value={selectedPoolId}
-                          onChange={(e) => setSelectedPoolId(e.target.value)}
-                          className="w-full bg-[#181b24] border border-[#2a3040] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
-                        >
-                          {mailboxPools.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({p.daily_capacity || 1500} msgs/day)
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={selectedPoolId}
+                            onChange={(e) => setSelectedPoolId(e.target.value)}
+                            className="flex-1 min-w-0 bg-[#181b24] border border-[#2a3040] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
+                          >
+                            {mailboxPools.length === 0 && (
+                              <option value="" disabled>No mailbox pools — click + to add</option>
+                            )}
+                            {mailboxPools.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.daily_capacity || 1500} msgs/day)
+                              </option>
+                            ))}
+                          </select>
+                          <SelectAddButton
+                            onClick={() => openApp("mailboxes")}
+                            highlight={mailboxPools.length === 0}
+                            title="Create Mailbox Pool in Mailboxes"
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -932,42 +945,56 @@ export const CampaignsApp: React.FC = () => {
                         <label className="text-[11px] font-medium text-[#8a8f98] block mb-1">
                           Verified Sending Domain
                         </label>
-                        <select
-                          onChange={(e) => {
-                            const dom = e.target.value;
-                            if (dom) {
-                              const local = formFromEmail.split("@")[0] || "outreach";
-                              setFormFromEmail(`${local}@${dom}`);
-                              setFormReplyTo(`replies@${dom}`);
-                            }
-                          }}
-                          className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
-                        >
-                          <option value="">Choose Domain...</option>
-                          {domains.map((d) => (
-                            <option key={d.id || d.domain_name} value={d.domain_name}>
-                              {d.domain_name} {d.is_primary ? "(Primary)" : ""}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            onChange={(e) => {
+                              const dom = e.target.value;
+                              if (dom) {
+                                const local = formFromEmail.split("@")[0] || "outreach";
+                                setFormFromEmail(`${local}@${dom}`);
+                                setFormReplyTo(`replies@${dom}`);
+                              }
+                            }}
+                            className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                          >
+                            <option value="">{domains.length === 0 ? "No domains — click + to add" : "Choose Domain..."}</option>
+                            {domains.map((d) => (
+                              <option key={d.id || d.domain_name} value={d.domain_name}>
+                                {d.domain_name} {d.is_primary ? "(Primary)" : ""}
+                              </option>
+                            ))}
+                          </select>
+                          <SelectAddButton
+                            onClick={() => openApp("dns")}
+                            highlight={domains.length === 0}
+                            title="Add Sending Domain in DNS & Domains"
+                          />
+                        </div>
                       </div>
 
                       <div>
                         <label className="text-[11px] font-medium text-[#8a8f98] block mb-1">
                           Egress IP Pool
                         </label>
-                        <select
-                          value={formIPPool}
-                          onChange={(e) => setFormIPPool(e.target.value)}
-                          className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
-                        >
-                          <option value="default">Default Pool (Round-Robin)</option>
-                          {ipPools.map((p) => (
-                            <option key={p.id} value={p.name || p.id}>
-                              {p.name} ({p.type || "active"})
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={formIPPool}
+                            onChange={(e) => setFormIPPool(e.target.value)}
+                            className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                          >
+                            <option value="default">Default Pool (Round-Robin)</option>
+                            {ipPools.map((p) => (
+                              <option key={p.id} value={p.name || p.id}>
+                                {p.name} ({p.type || "active"})
+                              </option>
+                            ))}
+                          </select>
+                          <SelectAddButton
+                            onClick={() => openApp("ippools")}
+                            highlight={ipPools.length === 0}
+                            title="Create Egress IP Pool in IP Pools"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1282,18 +1309,25 @@ export const CampaignsApp: React.FC = () => {
                     </label>
                     <span className="text-[10px] text-[#8a8f98] font-mono">{templates.length} templates available</span>
                   </div>
-                  <select
-                    value={formTemplateId}
-                    onChange={(e) => handleSelectTemplate(e.target.value)}
-                    className="w-full bg-[#0d0e14] border border-[#2a3040] rounded-lg px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
-                  >
-                    <option value="">(None - Custom Blank Email)</option>
-                    {templates.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name} (v{t.version || 1} &bull; {t.variables?.length || 0} variables)
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={formTemplateId}
+                      onChange={(e) => handleSelectTemplate(e.target.value)}
+                      className="flex-1 min-w-0 bg-[#0d0e14] border border-[#2a3040] rounded-lg px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
+                    >
+                      <option value="">(None - Custom Blank Email)</option>
+                      {templates.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name} (v{t.version || 1} &bull; {t.variables?.length || 0} variables)
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => openApp("templates")}
+                      highlight={templates.length === 0}
+                      title="Create Template in Templates"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -2599,6 +2633,11 @@ export const CampaignsApp: React.FC = () => {
                             ))}
                           </select>
                         )}
+                        <SelectAddButton
+                          onClick={() => openApp("dns")}
+                          highlight={domains.length === 0}
+                          title="Add Sending Domain in DNS & Domains"
+                        />
                       </div>
                     </div>
                   </div>
@@ -2607,33 +2646,47 @@ export const CampaignsApp: React.FC = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-[#8a8f98]">Egress IP Pool</label>
-                      <select
-                        value={composeIPPool}
-                        onChange={(e) => setComposeIPPool(e.target.value)}
-                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:outline-none cursor-pointer"
-                      >
-                        <option value="default">default (Primary Pool)</option>
-                        {ipPools.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.ips?.length || 1} IPs)
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={composeIPPool}
+                          onChange={(e) => setComposeIPPool(e.target.value)}
+                          className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:outline-none cursor-pointer"
+                        >
+                          <option value="default">default (Primary Pool)</option>
+                          {ipPools.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name} ({p.ips?.length || 1} IPs)
+                            </option>
+                          ))}
+                        </select>
+                        <SelectAddButton
+                          onClick={() => openApp("ippools")}
+                          highlight={ipPools.length === 0}
+                          title="Create Egress IP Pool in IP Pools"
+                        />
+                      </div>
                     </div>
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-[#8a8f98]">Load Saved Template (Optional)</label>
-                      <select
-                        value={composeTemplateId}
-                        onChange={(e) => handleSelectComposeTemplate(e.target.value)}
-                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:outline-none cursor-pointer"
-                      >
-                        <option value="">-- Start with Blank Message --</option>
-                        {templates.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={composeTemplateId}
+                          onChange={(e) => handleSelectComposeTemplate(e.target.value)}
+                          className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:outline-none cursor-pointer"
+                        >
+                          <option value="">-- Start with Blank Message --</option>
+                          {templates.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name}
+                            </option>
+                          ))}
+                        </select>
+                        <SelectAddButton
+                          onClick={() => openApp("templates")}
+                          highlight={templates.length === 0}
+                          title="Create Template in Templates"
+                        />
+                      </div>
                     </div>
                   </div>
 

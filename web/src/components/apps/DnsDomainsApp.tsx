@@ -103,9 +103,9 @@ export const DnsDomainsApp: React.FC = () => {
 
   // SSL / TLS Certificate Manager State
   const [sslCerts, setSslCerts] = useState<SSLCertificateStatus[]>([]);
-  const [sslDomainInput, setSslDomainInput] = useState("mail.hawkmta.local");
-  const [sslSansInput, setSslSansInput] = useState("mail.hawkmta.local, smtp.hawkmta.local, imap.hawkmta.local");
-  const [sslEmailInput, setSslEmailInput] = useState("admin@hawkmta.local");
+  const [sslDomainInput, setSslDomainInput] = useState("");
+  const [sslSansInput, setSslSansInput] = useState("");
+  const [sslEmailInput, setSslEmailInput] = useState("");
   const [isProvisioningSSL, setIsProvisioningSSL] = useState(false);
   const [sslNotice, setSslNotice] = useState<string | null>(null);
 

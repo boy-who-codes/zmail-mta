@@ -70,8 +70,11 @@ import {
 } from "../../lib/api";
 import { copyToClipboardSafe } from "../../lib/clipboard";
 import { getRoundcubeUrl } from "../../lib/roundcube";
+import { useWindowManager } from "../../context/WindowManagerContext";
+import { SelectAddButton } from "../ui/SelectAddButton";
 
 export const MailboxesApp: React.FC = () => {
+  const { openApp } = useWindowManager();
   const [activeTab, setActiveTab] = useState<"pools" | "mailboxes" | "warmup" | "ai_network" | "simulator">("pools");
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
   const [pools, setPools] = useState<MailboxPool[]>([]);
@@ -112,7 +115,7 @@ export const MailboxesApp: React.FC = () => {
   const [mbFirstName, setMbFirstName] = useState("");
   const [mbLastName, setMbLastName] = useState("");
   const [mbDepartment, setMbDepartment] = useState("Growth Outbound");
-  const [mbDomain, setMbDomain] = useState("hawkmta.local");
+  const [mbDomain, setMbDomain] = useState("");
   const [mbIPPool, setMbIPPool] = useState("default");
   const [mbDailyLimit, setMbDailyLimit] = useState(400);
   const [mbHourlyLimit, setMbHourlyLimit] = useState(50);
@@ -166,7 +169,7 @@ export const MailboxesApp: React.FC = () => {
         .map((d: any) => d.domain || d.DomainName || d.domain_name)
         .filter(Boolean);
       setAvailableDomains(domNames);
-      if (domNames.length > 0 && (mbDomain === "hawkmta.local" || mbDomain === "zmail.local")) {
+      if (domNames.length > 0 && !mbDomain) {
         setMbDomain(domNames[0]);
       }
       if (domNames.length > 0 && bulkSelectedDomains.length === 0) {
@@ -330,7 +333,7 @@ export const MailboxesApp: React.FC = () => {
     setMbFirstName("");
     setMbLastName("");
     setMbDepartment("Growth Outbound");
-    setMbDomain(availableDomains[0] || "hawkmta.local");
+    setMbDomain(availableDomains[0] || "");
     setMbIPPool("default");
     setMbDailyLimit(400);
     setMbHourlyLimit(50);
@@ -984,17 +987,27 @@ export const MailboxesApp: React.FC = () => {
               <div className="grid grid-cols-3 gap-4 pt-2">
                 <div>
                   <label className="text-[10px] font-mono text-[#8a8f98] uppercase">Target Mailbox Pool</label>
-                  <select
-                    value={simPoolId}
-                    onChange={(e) => setSimPoolId(e.target.value)}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
-                  >
-                    {pools.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <select
+                      value={simPoolId}
+                      onChange={(e) => setSimPoolId(e.target.value)}
+                      className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
+                    >
+                      {pools.length === 0 && (
+                        <option value="" disabled>No mailbox pools — click + to add</option>
+                      )}
+                      {pools.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => setShowAddPoolModal(true)}
+                      highlight={pools.length === 0}
+                      title="Create Mailbox Pool"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -1585,18 +1598,25 @@ export const MailboxesApp: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[11px] font-semibold text-[#8a8f98]">Assigned IP Pool</label>
-                  <select
-                    value={mbIPPool}
-                    onChange={(e) => setMbIPPool(e.target.value)}
-                    className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
-                  >
-                    <option value="default">default</option>
-                    {ipPools.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <select
+                      value={mbIPPool}
+                      onChange={(e) => setMbIPPool(e.target.value)}
+                      className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
+                    >
+                      <option value="default">default</option>
+                      {ipPools.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => openApp("ippools")}
+                      highlight={ipPools.length === 0}
+                      title="Create Egress IP Pool in IP Pools"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold text-[#8a8f98]">Weight (1–100)</label>

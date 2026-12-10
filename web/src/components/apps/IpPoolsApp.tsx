@@ -45,6 +45,7 @@ import {
   fetchIPTelemetry,
 } from "../../lib/api";
 import { WarmupPlan, IPWarmupSchedule, WarmupStats } from "../../types/os";
+import { SelectAddButton } from "../ui/SelectAddButton";
 
 interface IPPool {
   id: string;
@@ -1412,17 +1413,27 @@ export const IpPoolsApp: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-medium text-[#8a8f98] mb-1">Assigned Pool</label>
-                <select
-                  value={ipPoolId}
-                  onChange={(e) => setIpPoolId(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
-                >
-                  {pools.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.id})
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={ipPoolId}
+                    onChange={(e) => setIpPoolId(e.target.value)}
+                    className="flex-1 min-w-0 px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
+                  >
+                    {pools.length === 0 && (
+                      <option value="" disabled>No IP pools — click + to create</option>
+                    )}
+                    {pools.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.id})
+                      </option>
+                    ))}
+                  </select>
+                  <SelectAddButton
+                    onClick={() => setSubScreen("pool-form")}
+                    highlight={pools.length === 0}
+                    title="Create IP Pool"
+                  />
+                </div>
               </div>
 
               <div>
@@ -1544,29 +1555,49 @@ export const IpPoolsApp: React.FC = () => {
                   Select {warmupTargetType === "pool" ? "IP Pool" : "Sending IP"}
                 </label>
                 {warmupTargetType === "pool" ? (
-                  <select
-                    value={warmupTargetId}
-                    onChange={(e) => setWarmupTargetId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
-                  >
-                    {pools.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.id})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={warmupTargetId}
+                      onChange={(e) => setWarmupTargetId(e.target.value)}
+                      className="flex-1 min-w-0 px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
+                    >
+                      {pools.length === 0 && (
+                        <option value="" disabled>No IP pools — click + to create</option>
+                      )}
+                      {pools.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({p.id})
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => setSubScreen("pool-form")}
+                      highlight={pools.length === 0}
+                      title="Create IP Pool"
+                    />
+                  </div>
                 ) : (
-                  <select
-                    value={warmupTargetId}
-                    onChange={(e) => setWarmupTargetId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-white/40"
-                  >
-                    {ips.map((ip) => (
-                      <option key={ip.ip} value={ip.ip}>
-                        {ip.ip} (Pool: {ip.pool_id})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={warmupTargetId}
+                      onChange={(e) => setWarmupTargetId(e.target.value)}
+                      className="flex-1 min-w-0 px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs font-mono focus:outline-none focus:border-white/40"
+                    >
+                      {ips.length === 0 && (
+                        <option value="" disabled>No sending IPs — click + to register</option>
+                      )}
+                      {ips.map((ip) => (
+                        <option key={ip.ip} value={ip.ip}>
+                          {ip.ip} (Pool: {ip.pool_id})
+                        </option>
+                      ))}
+                    </select>
+                    <SelectAddButton
+                      onClick={() => setSubScreen("ip-form")}
+                      highlight={ips.length === 0}
+                      title="Register Sending IP"
+                    />
+                  </div>
                 )}
               </div>
 
@@ -1577,6 +1608,9 @@ export const IpPoolsApp: React.FC = () => {
                   onChange={(e) => setWarmupPlanId(e.target.value)}
                   className="w-full px-3 py-2 bg-[#0c0d0e] border border-[#23252a] rounded text-white text-xs focus:outline-none focus:border-white/40"
                 >
+                  {plans.length === 0 && (
+                    <option value="" disabled>No warmup plans available</option>
+                  )}
                   {plans.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.duration_days} Days)
