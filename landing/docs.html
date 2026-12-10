@@ -167,7 +167,7 @@
       <input type="text" id="docSearch" class="search-box" placeholder="Filter documentation..." />
       <div class="side-group">
         <div class="side-group-title">Tutorials &amp; Setup</div>
-        <a href="#quickstart" class="side-link">1. Fresh VPS Quickstart</a>
+        <a href="#quickstart" class="side-link">1. Licensed Provisioning</a>
         <a href="#launch-order" class="side-link">2. 5-Step Production Order</a>
         <a href="#ip-warmup" class="side-link">3. IP Warmup &amp; rDNS</a>
       </div>
@@ -203,19 +203,20 @@
       <!-- QUICKSTART -->
       <section class="section-card" id="quickstart">
         <div class="section-head">
-          <h2>1. Fresh VPS Quickstart</h2>
-          <span class="pill pill-green">Tutorial • 5 min</span>
+          <h2>1. Licensed Server Provisioning</h2>
+          <span class="pill pill-pink">Private Commercial License</span>
         </div>
-        <p>Deploy the full 10-container HawkMTA stack on Ubuntu/Debian with fresh generated credentials:</p>
-        <pre>sudo apt-get update &amp;&amp; sudo apt-get install -y git curl openssl ca-certificates &amp;&amp; \
-(command -v docker &gt;/dev/null || curl -fsSL https://get.docker.com | sh) &amp;&amp; \
-sudo git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA &amp;&amp; \
-cd /opt/hawkMTA &amp;&amp; \
-sudo ./rotate-credentials.sh &amp;&amp; \
-cd deploy/docker &amp;&amp; \
-sudo docker compose up -d --build</pre>
-        <h3>Pull &amp; Rebuild Updates Anytime</h3>
-        <pre>cd /opt/hawkMTA &amp;&amp; git pull origin main &amp;&amp; cd deploy/docker &amp;&amp; docker compose up -d --build</pre>
+        <p>HawkMTA is proprietary, commercial software distributed exclusively to licensed operators ($4,999 one-time enterprise license). Installation packages, private deployment keys, and credential rotation scripts are delivered directly upon license activation.</p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <strong>Supported Infrastructure</strong>
+            <span>Ubuntu 22.04 / 24.04 LTS or Debian 12 with Docker Engine and outbound TCP port 25 enabled (2 vCPU / 4 GB RAM for Lightweight Mode; 4+ vCPU / 8–16 GB RAM for Deep-Learning Transformer NLP).</span>
+          </div>
+          <div class="mini-card">
+            <strong>Dedicated Onboarding</strong>
+            <span>Once provisioned by your HawkMTA license bundle, all 10 containers (Gateway, Web OS, Go Control Plane, PostgreSQL 16, Redis, KumoMTA, TSA, ML, Dovecot, Roundcube) boot automatically.</span>
+          </div>
+        </div>
         <div class="callout">
           <strong>Stealth Gateway:</strong> Unauthenticated visitors hitting <code>/</code> receive a stealth 404. Open <code>https://your-domain/boss</code> once to unlock the admin login portal, while public links (<code>/unsubscribe</code>, <code>/subscribe</code>, <code>/privacy-preferences</code>) remain directly reachable by recipients.
         </div>
