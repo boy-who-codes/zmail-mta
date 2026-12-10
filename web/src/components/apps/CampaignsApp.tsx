@@ -179,7 +179,7 @@ export const CampaignsApp: React.FC = () => {
           name: d.name,
           subject: d.subject,
           fromName: d.from_name || "Marketing Team",
-          fromEmail: d.from_email || "ops@your-domain.com",
+          fromEmail: d.from_email || "",
           replyTo: d.reply_to || "",
           audience: d.audience || "General Audience",
           recipientCount: d.recipient_count || (d.recipients?.length || 0),
@@ -199,6 +199,13 @@ export const CampaignsApp: React.FC = () => {
           steps: d.steps || [],
         }));
         setCampaigns(mapped);
+        if (mapped.length > 0) {
+          setSelectedSequenceCampaignId((prev) => {
+            if (prev && mapped.some((c) => c.id === prev)) return prev;
+            const withSteps = mapped.find((c) => (c.steps?.length || 0) > 0);
+            return (withSteps || mapped[0]).id;
+          });
+        }
       }
     } catch {
       // Offline fallback
@@ -298,13 +305,95 @@ export const CampaignsApp: React.FC = () => {
   const [appMode, setAppMode] = useState<"campaigns" | "compose" | "cadence" | "workflows">("campaigns");
 
   // Drip Sequence Cadence State
+  const [selectedSequenceCampaignId, setSelectedSequenceCampaignId] = useState<string>("");
+  const [isEditingSequence, setIsEditingSequence] = useState(false);
+  const [editingSequenceSteps, setEditingSequenceSteps] = useState<CampaignStep[]>([]);
+  const [savingSequenceSteps, setSavingSequenceSteps] = useState(false);
   const [sequenceLeadsList, setSequenceLeadsList] = useState<SequenceLead[]>([]);
   const [sequenceStats, setSequenceStats] = useState<SequenceEngineStats | null>(null);
   const [loadingCadence, setLoadingCadence] = useState(false);
   const [showCsvModal, setShowCsvModal] = useState(false);
-  const [csvText, setCsvText] = useState("elena.rostova@cloudscale.io,Elena,CloudScale\ndavid.kim@vortexai.tech,David,Vortex AI\nmarcus.vance@corestack.net,Marcus,CoreStack\nsamuel.greene@datadelta.org,Samuel,DataDelta\ncharlotte.noir@synthex.com,Charlotte,Synthex");
+  const [csvText, setCsvText] = useState("");
   const [enrollingLeads, setEnrollingLeads] = useState(false);
   const [tickingCadence, setTickingCadence] = useState(false);
+
+  const activeSequenceCampaign = useMemo(
+    () => campaigns.find((c) => c.id === selectedSequenceCampaignId) || campaigns[0] || null,
+    [campaigns, selectedSequenceCampaignId]
+  );
+
+  const openSequenceEditor = () => {
+    if (!activeSequenceCampaign) return;
+    const current: CampaignStep[] = (activeSequenceCampaign.steps || []).map((s: any, idx: number) => {
+      const days = typeof s.delay_days === "number" ? s.delay_days : 3;
+      return {
+        step_number: s.step_number || idx + 2,
+        delay_days: days,
+        delay_hours: typeof s.delay_hours === "number" ? s.delay_hours : days * 24,
+        send_days: s.send_days || "business_days",
+        trigger_condition: s.trigger_condition || "no_reply",
+        is_threaded_reply: s.is_threaded_reply ?? true,
+        subject: s.subject || `Re: ${activeSequenceCampaign.subject}`,
+        body_html: s.body_html || "",
+      };
+    });
+    setEditingSequenceSteps(current);
+    setIsEditingSequence(true);
+  };
+
+  const handleAddInlineSequenceStep = () => {
+    const base = isEditingSequence
+      ? editingSequenceSteps
+      : ((activeSequenceCampaign?.steps || []) as CampaignStep[]);
+    const nextNum = base.length + 2;
+    const nextStep: CampaignStep = {
+      step_number: nextNum,
+      delay_days: 3,
+      delay_hours: 72,
+      send_days: "business_days",
+      trigger_condition: "no_reply",
+      is_threaded_reply: true,
+      subject: activeSequenceCampaign ? `Re: ${activeSequenceCampaign.subject}` : "Follow-up",
+      body_html: "<p>Hi {{first_name}},<br/><br/>Following up on my previous note.<br/><br/>Best regards,</p>",
+    };
+    setEditingSequenceSteps([...base, nextStep]);
+    setIsEditingSequence(true);
+  };
+
+  const handleSaveSequenceSteps = async () => {
+    if (!activeSequenceCampaign) return;
+    try {
+      setSavingSequenceSteps(true);
+      const normalized = editingSequenceSteps.map((s, idx) => ({
+        ...s,
+        step_number: idx + 2,
+        delay_hours: (Number(s.delay_days) || 0) * 24,
+      }));
+      await updateCampaign({
+        id: activeSequenceCampaign.id,
+        name: activeSequenceCampaign.name,
+        subject: activeSequenceCampaign.subject,
+        from_name: activeSequenceCampaign.fromName,
+        from_email: activeSequenceCampaign.fromEmail,
+        reply_to: activeSequenceCampaign.replyTo || undefined,
+        audience: activeSequenceCampaign.audience,
+        recipient_count: activeSequenceCampaign.recipientCount,
+        body_html: activeSequenceCampaign.bodyHtml || "",
+        body_preview: activeSequenceCampaign.bodyPreview || "",
+        ip_pool: activeSequenceCampaign.ipPool,
+        recipients: activeSequenceCampaign.recipients,
+        template_id: activeSequenceCampaign.templateId || undefined,
+        steps: normalized,
+      });
+      await loadData();
+      setIsEditingSequence(false);
+      showNotice(`Saved ${normalized.length} follow-up step(s) for "${activeSequenceCampaign.name}".`);
+    } catch (err: any) {
+      showNotice("Failed to save sequence steps: " + (err?.message || "Unknown error"));
+    } finally {
+      setSavingSequenceSteps(false);
+    }
+  };
 
   const loadCadenceData = async () => {
     try {
@@ -341,7 +430,12 @@ export const CampaignsApp: React.FC = () => {
         }
       }
 
-      const res = await enrollSequenceLeads("camp-enterprise-01", parsedLeads);
+      const targetCampId = activeSequenceCampaign?.id || selectedSequenceCampaignId;
+      if (!targetCampId) {
+        showNotice("Please create or select a campaign sequence first.");
+        return;
+      }
+      const res = await enrollSequenceLeads(targetCampId, parsedLeads);
       showNotice(`Enrolled ${res.enrolled} verified leads into cadence (${res.skipped} skipped/duplicate).`);
       setShowCsvModal(false);
       await loadCadenceData();
@@ -378,7 +472,7 @@ export const CampaignsApp: React.FC = () => {
   // 1-to-1 Quick Compose State
   const [composeTo, setComposeTo] = useState("");
   const [composeFromName, setComposeFromName] = useState("MailOps Support");
-  const [composeFromEmail, setComposeFromEmail] = useState("support@your-domain.com");
+  const [composeFromEmail, setComposeFromEmail] = useState("");
   const [composeReplyTo, setComposeReplyTo] = useState("");
   const [composeSubject, setComposeSubject] = useState("");
   const [composeBody, setComposeBody] = useState("Hi {{first_name | 'there'}},\n\nI wanted to follow up directly with you on your email delivery setup.\n\nBest regards,\nOperations Team");
@@ -2340,75 +2434,326 @@ export const CampaignsApp: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Visual Sequence Pipeline Cards */}
-                <div className="p-5 rounded-2xl bg-[#0d0f15] border border-[#1e2330] space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                {/* Dynamic Sequence Pipeline Cards & Editor */}
+                <div className="p-5 rounded-2xl bg-[#0d0f15] border border-[#1e2330] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <Layers className="w-4 h-4 text-[#fcfdff]" />
-                      <h3 className="font-bold text-xs uppercase tracking-wider text-white">Active Sequence Workflow: Enterprise B2B Playbook</h3>
+                      <h3 className="font-bold text-xs uppercase tracking-wider text-white">Active Sequence Workflow:</h3>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={activeSequenceCampaign?.id || ""}
+                          onChange={(e) => {
+                            setSelectedSequenceCampaignId(e.target.value);
+                            setIsEditingSequence(false);
+                          }}
+                          className="bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-white/40"
+                        >
+                          {campaigns.length === 0 && (
+                            <option value="" disabled>No campaigns — click + to create</option>
+                          )}
+                          {campaigns.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name} ({1 + (c.steps?.length || 0)} steps)
+                            </option>
+                          ))}
+                        </select>
+                        <SelectAddButton
+                          onClick={() => {
+                            setAppMode("campaigns");
+                            handleOpenCreateScreen();
+                          }}
+                          highlight={campaigns.length === 0}
+                          title="Create New Campaign / Drip Sequence"
+                        />
+                      </div>
                     </div>
-                    <span className="text-[11px] font-mono text-[#8a8f98]">3 Total Steps &bull; 7 Days Target Timeline</span>
+
+                    <div className="flex items-center gap-2">
+                      {activeSequenceCampaign && (
+                        <>
+                          <span className="text-[11px] font-mono text-[#8a8f98]">
+                            {1 + ((isEditingSequence ? editingSequenceSteps : activeSequenceCampaign.steps || []).length)} Total Steps &bull;{" "}
+                            {(isEditingSequence ? editingSequenceSteps : activeSequenceCampaign.steps || []).reduce(
+                              (acc: number, s: any) => acc + (Number(s.delay_days) || 0),
+                              0
+                            )}{" "}
+                            Days Timeline
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleAddInlineSequenceStep}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161a24] hover:bg-[#ff2e88] border border-[#2a3142] hover:border-[#ff2e88] text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Add Step</span>
+                          </button>
+                          {!isEditingSequence ? (
+                            <button
+                              type="button"
+                              onClick={openSequenceEditor}
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141720] hover:bg-[#1c2130] border border-[#262c3b] text-[11px] font-semibold text-[#d0d6e0] transition-colors cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit Steps</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={handleSaveSequenceSteps}
+                              disabled={savingSequenceSteps}
+                              className="flex items-center gap-1 px-3 py-1 rounded-lg bg-[#27a644] hover:bg-[#2ec450] text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Check className="w-3 h-3" />
+                              <span>{savingSequenceSteps ? "Saving..." : "Save Sequence"}</span>
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-center pt-2">
-                    {/* Step 1 */}
-                    <div className="p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.08] text-[#fcfdff] font-bold">STEP 1</span>
-                        <span className="text-[10px] text-[#8a8f98] font-mono">Day 0 (Instant)</span>
-                      </div>
-                      <h4 className="font-semibold text-xs text-white">Initial Outreach</h4>
-                      <p className="text-[11px] text-[#8a8f98] line-clamp-2">Direct personal introduction & value proposition with tailored pain point.</p>
-                      <div className="pt-1 flex items-center gap-2 text-[10px] text-zinc-400 font-mono">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
-                        <span>Dispatched to 100% Leads</span>
-                      </div>
+                  {!activeSequenceCampaign ? (
+                    <div className="p-8 rounded-xl bg-[#11131a] border border-dashed border-[#262c3b] text-center space-y-2">
+                      <p className="text-xs text-[#8a8f98]">No campaigns or drip sequences configured yet.</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppMode("campaigns");
+                          handleOpenCreateScreen();
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff2e88] hover:bg-[#ff52a8] text-white text-xs font-bold cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Create First Drip Sequence</span>
+                      </button>
                     </div>
+                  ) : (
+                    <>
+                      {/* Live Pipeline Flow */}
+                      <div className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-1">
+                        {/* Step 1: Initial Campaign Touch */}
+                        <div className="min-w-[230px] flex-1 p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.08] text-[#fcfdff] font-bold">STEP 1</span>
+                            <span className="text-[10px] text-[#8a8f98] font-mono">Day 0 (Initial)</span>
+                          </div>
+                          <h4 className="font-semibold text-xs text-white truncate" title={activeSequenceCampaign.subject}>
+                            {activeSequenceCampaign.subject || activeSequenceCampaign.name}
+                          </h4>
+                          <p className="text-[11px] text-[#8a8f98] line-clamp-2">
+                            {activeSequenceCampaign.bodyPreview || "Initial outreach message"}
+                          </p>
+                          <div className="pt-1 flex items-center justify-between text-[10px] text-zinc-400 font-mono">
+                            <span className="flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
+                              {activeSequenceCampaign.fromEmail || "Configured Sender"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAppMode("campaigns");
+                                handleOpenEditScreen(activeSequenceCampaign);
+                              }}
+                              className="text-[#3b9eff] hover:underline cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </div>
 
-                    {/* Delay Connector 1 */}
-                    <div className="flex flex-col items-center justify-center text-center p-2 rounded-lg bg-[#0e1017] border border-dashed border-[#262c3b]">
-                      <Clock className="w-4 h-4 text-[#8a8f98] mb-1" />
-                      <span className="text-[10px] font-mono text-zinc-300 font-semibold">Wait 3 Days</span>
-                      <span className="text-[9px] text-[#fcfdff] font-medium leading-tight mt-0.5">Auto-halts if replied</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#8a8f98] mt-1" />
-                    </div>
+                        {(isEditingSequence ? editingSequenceSteps : activeSequenceCampaign.steps || []).map(
+                          (step: any, idx: number) => {
+                            const cumDays = (isEditingSequence ? editingSequenceSteps : activeSequenceCampaign.steps || [])
+                              .slice(0, idx + 1)
+                              .reduce((acc: number, s: any) => acc + (Number(s.delay_days) || 0), 0);
+                            return (
+                              <React.Fragment key={idx}>
+                                <div className="min-w-[125px] flex flex-col items-center justify-center text-center p-2.5 rounded-lg bg-[#0e1017] border border-dashed border-[#262c3b] shrink-0">
+                                  <Clock className="w-4 h-4 text-[#8a8f98] mb-1" />
+                                  <span className="text-[10px] font-mono text-zinc-300 font-semibold">
+                                    Wait {step.delay_days || 0} Day{Number(step.delay_days) === 1 ? "" : "s"}
+                                  </span>
+                                  <span className="text-[9px] text-[#fcfdff] font-medium leading-tight mt-0.5">
+                                    {step.trigger_condition === "no_reply"
+                                      ? "Auto-halts if replied"
+                                      : step.trigger_condition === "no_open"
+                                      ? "If not opened"
+                                      : step.trigger_condition === "opened_no_click"
+                                      ? "Opened, no click"
+                                      : "Always send"}
+                                  </span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-[#8a8f98] mt-1" />
+                                </div>
 
-                    {/* Step 2 */}
-                    <div className="p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#3b9eff]/10 text-[#3b9eff] font-bold">STEP 2</span>
-                        <span className="text-[10px] text-[#8a8f98] font-mono">Day 3 (+72 hrs)</span>
+                                <div className="min-w-[230px] flex-1 p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#3b9eff]/10 text-[#3b9eff] font-bold">
+                                      STEP {idx + 2}
+                                    </span>
+                                    <span className="text-[10px] text-[#8a8f98] font-mono">
+                                      Day {cumDays}
+                                    </span>
+                                  </div>
+                                  <h4 className="font-semibold text-xs text-white truncate" title={step.subject}>
+                                    {step.subject || `Follow-up Step ${idx + 2}`}
+                                  </h4>
+                                  <p className="text-[11px] text-[#8a8f98] line-clamp-2">
+                                    {(step.body_html || "").replace(/<[^>]*>/g, " ").trim() || "Threaded follow-up content"}
+                                  </p>
+                                  <div className="pt-1 flex items-center justify-between text-[10px] text-zinc-400 font-mono">
+                                    <span className="flex items-center gap-1">
+                                      <Lock className="w-3 h-3 text-[#3b9eff]" />
+                                      {step.send_days === "all_days" ? "All 7 Days" : "Mon–Fri"}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={openSequenceEditor}
+                                      className="text-[#3b9eff] hover:underline cursor-pointer"
+                                    >
+                                      Edit
+                                    </button>
+                                  </div>
+                                </div>
+                              </React.Fragment>
+                            );
+                          }
+                        )}
                       </div>
-                      <h4 className="font-semibold text-xs text-white">Follow-Up (Threaded)</h4>
-                      <p className="text-[11px] text-[#8a8f98] line-clamp-2">Locks into Step 1 RFC-822 thread with In-Reply-To header. Case study link.</p>
-                      <div className="pt-1 flex items-center gap-2 text-[10px] text-zinc-400 font-mono">
-                        <Lock className="w-3 h-3 text-[#3b9eff]" />
-                        <span>Pinned Sender Mailbox</span>
-                      </div>
-                    </div>
 
-                    {/* Delay Connector 2 */}
-                    <div className="flex flex-col items-center justify-center text-center p-2 rounded-lg bg-[#0e1017] border border-dashed border-[#262c3b]">
-                      <Clock className="w-4 h-4 text-[#8a8f98] mb-1" />
-                      <span className="text-[10px] font-mono text-zinc-300 font-semibold">Wait 4 Days</span>
-                      <span className="text-[9px] text-[#fcfdff] font-medium leading-tight mt-0.5">Auto-halts if replied</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#8a8f98] mt-1" />
-                    </div>
+                      {/* Inline Drip Step Editor */}
+                      {isEditingSequence && (
+                        <div className="p-4 rounded-xl bg-[#11131a] border border-[#262c3b] space-y-3">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                              Configure Follow-Up Steps ({editingSequenceSteps.length})
+                            </h4>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setIsEditingSequence(false)}
+                                className="px-2.5 py-1 rounded bg-[#181b24] text-[#8a8f98] hover:text-white text-[11px] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleSaveSequenceSteps}
+                                disabled={savingSequenceSteps}
+                                className="px-3 py-1 rounded bg-[#27a644] hover:bg-[#2ec450] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                              >
+                                {savingSequenceSteps ? "Saving..." : "Save Steps"}
+                              </button>
+                            </div>
+                          </div>
 
-                    {/* Step 3 */}
-                    <div className="p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f59e0b]/10 text-[#f59e0b] font-bold">STEP 3</span>
-                        <span className="text-[10px] text-[#8a8f98] font-mono">Day 7 (Final)</span>
-                      </div>
-                      <h4 className="font-semibold text-xs text-white">Break-Up Email</h4>
-                      <p className="text-[11px] text-[#8a8f98] line-clamp-2">Polite final attempt asking if we should close the file or connect next quarter.</p>
-                      <div className="pt-1 flex items-center gap-2 text-[10px] text-zinc-400 font-mono">
-                        <Check className="w-3 h-3 text-[#27a644]" />
-                        <span>Auto-Marks Completed</span>
-                      </div>
-                    </div>
-                  </div>
+                          {editingSequenceSteps.length === 0 ? (
+                            <p className="text-xs text-[#8a8f98]">
+                              No follow-up steps yet. Click <strong className="text-white">+ Add Step</strong> above to add one.
+                            </p>
+                          ) : (
+                            <div className="space-y-3">
+                              {editingSequenceSteps.map((step, idx) => (
+                                <div key={idx} className="p-3.5 rounded-xl bg-[#0c0e14] border border-[#232734] space-y-2.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[11px] font-mono font-bold text-[#3b9eff]">
+                                      FOLLOW-UP STEP {idx + 2}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setEditingSequenceSteps(editingSequenceSteps.filter((_, sIdx) => sIdx !== idx))
+                                      }
+                                      className="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3 h-3" /> Remove
+                                    </button>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+                                    <div>
+                                      <label className="text-[10px] font-mono text-[#8a8f98] block mb-1">Delay (Days)</label>
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={90}
+                                        value={step.delay_days}
+                                        onChange={(e) => {
+                                          const next = [...editingSequenceSteps];
+                                          next[idx] = { ...next[idx], delay_days: Number(e.target.value) || 1 };
+                                          setEditingSequenceSteps(next);
+                                        }}
+                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="text-[10px] font-mono text-[#8a8f98] block mb-1">Trigger Condition</label>
+                                      <select
+                                        value={step.trigger_condition}
+                                        onChange={(e) => {
+                                          const next = [...editingSequenceSteps];
+                                          next[idx] = { ...next[idx], trigger_condition: e.target.value as any };
+                                          setEditingSequenceSteps(next);
+                                        }}
+                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                      >
+                                        <option value="no_reply">If No Reply (Auto-Halt)</option>
+                                        <option value="no_open">If Not Opened</option>
+                                        <option value="opened_no_click">If Opened, No Click</option>
+                                        <option value="always">Always Send</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <label className="text-[10px] font-mono text-[#8a8f98] block mb-1">Send Days</label>
+                                      <select
+                                        value={step.send_days || "business_days"}
+                                        onChange={(e) => {
+                                          const next = [...editingSequenceSteps];
+                                          next[idx] = { ...next[idx], send_days: e.target.value as any };
+                                          setEditingSequenceSteps(next);
+                                        }}
+                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                      >
+                                        <option value="business_days">Mon–Fri Only</option>
+                                        <option value="all_days">All 7 Days</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <label className="text-[10px] font-mono text-[#8a8f98] block mb-1">Subject Line</label>
+                                      <input
+                                        type="text"
+                                        value={step.subject}
+                                        onChange={(e) => {
+                                          const next = [...editingSequenceSteps];
+                                          next[idx] = { ...next[idx], subject: e.target.value };
+                                          setEditingSequenceSteps(next);
+                                        }}
+                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div>
+                                    <label className="text-[10px] font-mono text-[#8a8f98] block mb-1">Body HTML / Text</label>
+                                    <textarea
+                                      rows={3}
+                                      value={step.body_html}
+                                      onChange={(e) => {
+                                        const next = [...editingSequenceSteps];
+                                        next[idx] = { ...next[idx], body_html: e.target.value };
+                                        setEditingSequenceSteps(next);
+                                      }}
+                                      className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                                    />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
 
                 {/* Live Sequence Leads Table */}
