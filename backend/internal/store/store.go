@@ -4747,7 +4747,7 @@ func (s *Store) GetDeliverabilityHealth() models.DeliverabilityHealthReport {
 		HardBounceRate:       bounceRate,
 		BounceThreshold:      2.00,
 		DMARCEnforcement:     dmarcEnforced,
-		RFC8058OneClickUnsub: true,
+		RFC8058OneClickUnsub: s.GetComplianceConfig().EnforceOneClickRFC8058,
 		TLS13Enforced:        true,
 		Recommendations:      recommendations,
 		AuditedAt:            time.Now().UTC(),

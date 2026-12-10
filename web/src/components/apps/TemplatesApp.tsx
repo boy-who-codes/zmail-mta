@@ -31,6 +31,7 @@ import {
   deleteTemplate,
   renderTemplate,
   fetchDeliverabilityHealth,
+  fetchDomains,
   scoreOutboundML,
   OutboundMLScore,
 } from "../../lib/api";
@@ -102,13 +103,14 @@ export const TemplatesApp: React.FC = () => {
   const [textBody, setTextBody] = useState<string>("");
   const [bodyMode, setBodyMode] = useState<"html" | "text">("html");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+  const [previewFromEmail, setPreviewFromEmail] = useState<string>("noreply@your-domain.com");
   const [testVariables, setTestVariables] = useState<Record<string, string>>({
     first_name: "Elena",
     company: "Nexus Scale",
     account_id: "acc_78129",
-    cta_url: "https://mailops.local/app",
+    cta_url: typeof window !== "undefined" ? `${window.location.origin}` : "https://your-domain.com",
     region: "us-east-1",
-    unsubscribe_url: "https://mailops.local/unsub?id=78129",
+    unsubscribe_url: typeof window !== "undefined" ? `${window.location.origin}/unsubscribe?id=preview` : "https://your-domain.com/unsubscribe",
   });
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
 
@@ -161,6 +163,13 @@ export const TemplatesApp: React.FC = () => {
   useEffect(() => {
     loadTemplates();
     loadRadar();
+    fetchDomains()
+      .then((doms) => {
+        if (Array.isArray(doms) && doms.length > 0 && doms[0].domain_name) {
+          setPreviewFromEmail(`noreply@${doms[0].domain_name}`);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const selectTemplate = (t: Template) => {
@@ -663,7 +672,7 @@ export const TemplatesApp: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-zinc-500 font-mono text-[10px] uppercase w-12">From:</span>
-                <span className="text-zinc-300 font-mono text-[11px]">System &lt;noreply@mailops.local&gt;</span>
+                <span className="text-zinc-300 font-mono text-[11px]">System &lt;{previewFromEmail}&gt;</span>
               </div>
             </div>
 
