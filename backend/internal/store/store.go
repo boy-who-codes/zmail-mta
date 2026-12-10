@@ -2940,7 +2940,7 @@ func (s *Store) UpdateCampaign(c models.Campaign) (*models.Campaign, error) {
 	if c.RotationStrategy != "" {
 		existing.RotationStrategy = c.RotationStrategy
 	}
-	if len(c.Steps) > 0 {
+	if c.Steps != nil {
 		existing.Steps = c.Steps
 	}
 	if c.CategoryTag != "" {

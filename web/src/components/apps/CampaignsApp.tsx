@@ -109,9 +109,11 @@ export interface CampaignItem {
   scheduledAt?: string;
   createdAt: string;
   bodyPreview: string;
+  bodyHtml?: string;
   ipPool?: string;
   recipients?: string[];
   templateId?: string;
+  steps?: any[];
 }
 
 export const CampaignsApp: React.FC = () => {
@@ -187,9 +189,11 @@ export const CampaignsApp: React.FC = () => {
             ? new Date(d.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             : "Today",
           bodyPreview: d.body_preview || d.body_html || "",
+          bodyHtml: d.body_html || d.body_preview || "",
           ipPool: d.ip_pool || "default",
           recipients: d.recipients || [],
           templateId: d.template_id || "",
+          steps: d.steps || [],
         }));
         setCampaigns(mapped);
       }
@@ -476,7 +480,8 @@ export const CampaignsApp: React.FC = () => {
       setCustomEmailsText("");
     }
 
-    setFormBody(c.bodyPreview);
+    setFormBody(c.bodyHtml || c.bodyPreview);
+    setTimelineSteps(c.steps || []);
     setFormSchedule(c.status === "scheduled" ? "scheduled" : "immediate");
     setScreenView("edit");
   };
@@ -642,6 +647,7 @@ export const CampaignsApp: React.FC = () => {
         ip_pool: formIPPool,
         recipients: finalRecipients,
         template_id: formTemplateId || undefined,
+        steps: timelineSteps,
       });
       showNotice(`Campaign "${formName}" updated successfully!`);
       setScreenView("list");
