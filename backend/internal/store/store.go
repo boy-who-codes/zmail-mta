@@ -1978,9 +1978,21 @@ func (s *Store) GetAnalytics(rangeStr, startStr, endStr string) models.Analytics
 		providerBreakdown[p] = (float64(count) / float64(total)) * 100.0
 	}
 
+	recentCut := time.Now().UTC().Add(-60 * time.Second)
+	var recent60 int64
+	for _, m := range s.messages {
+		if m.CreatedAt.After(recentCut) {
+			recent60++
+		}
+	}
+	analyticsMPS := int(recent60 / 60)
+	if recent60 > 0 && analyticsMPS == 0 {
+		analyticsMPS = 1
+	}
+
 	return models.AnalyticsSummary{
 		DeliverySuccessRate: mathRound(successRate, 2),
-		ThroughputMsgSec:    int(total),
+		ThroughputMsgSec:    analyticsMPS,
 		BounceRate:          mathRound(bounceRate, 2),
 		OpenRate:            mathRound(openRate, 2),
 		InboxRate:           mathRound(inboxRate, 2),
@@ -2013,17 +2025,26 @@ func (s *Store) GetSystemStatus() models.SystemStatus {
 	defer s.mu.RUnlock()
 
 	queueTotal := 0
+	recentCount := 0
+	cutoff := time.Now().UTC().Add(-10 * time.Second)
 	for _, m := range s.messages {
 		if m.Status == "waiting_to_send" {
 			queueTotal++
 		}
+		if m.CreatedAt.After(cutoff) {
+			recentCount++
+		}
+	}
+	mps := recentCount / 10
+	if recentCount > 0 && mps == 0 {
+		mps = 1
 	}
 
 	return models.SystemStatus{
 		Status:           "healthy",
 		NodesOnline:      len(nodes),
 		NodesTotal:       len(nodes),
-		ThroughputMsgSec: len(s.messages),
+		ThroughputMsgSec: mps,
 		QueueDepthTotal:  queueTotal,
 		AcceptanceRate:   100.0,
 		ServerSync:       true,

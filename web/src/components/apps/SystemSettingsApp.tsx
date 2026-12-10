@@ -82,7 +82,7 @@ const WALLPAPERS: { id: WallpaperId; name: string; desc: string; previewBg: stri
 
 export const SystemSettingsApp: React.FC = () => {
   const [selectedSection, setSelectedSection] = useState<
-    "wallpaper" | "accessibility" | "appearance" | "security" | "admins" | "api" | "rotation" | "about"
+    "wallpaper" | "accessibility" | "appearance" | "security" | "admins" | "ml" | "api" | "rotation" | "about"
   >("wallpaper");
 
   const [primaryAdmin, setPrimaryAdmin] = useState<string>("");
@@ -253,6 +253,16 @@ export const SystemSettingsApp: React.FC = () => {
         >
           <UserPlus className="w-3.5 h-3.5 text-[#ff2e88]" />
           <span>System Admins</span>
+        </button>
+
+        <button
+          onClick={() => setSelectedSection("ml")}
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors ${
+            selectedSection === "ml" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#ff2e88]" />
+          <span>ML &amp; Compute Mode</span>
         </button>
 
         <button
@@ -541,6 +551,55 @@ export const SystemSettingsApp: React.FC = () => {
               <div className="text-[11px] text-[#8a8f98]">
                 GPU-accelerated translate3d window rendering with zero drag latency.
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ML & COMPUTE MODE SECTION */}
+        {selectedSection === "ml" && (
+          <div className="space-y-4 max-w-2xl">
+            <div>
+              <h3 className="text-sm font-bold text-[#f7f8f8] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#ff2e88]" />
+                <span>ML Engine &amp; Compute Mode</span>
+              </h3>
+              <p className="text-[11px] text-[#8a8f98] mt-0.5">
+                Choose between Lightweight Mode (2-Core / 4 GB VPS) and Full Deep-Learning Transformer NLP (4+ Core / 8–16 GB VPS).
+              </p>
+            </div>
+
+            {settingsSaved && (
+              <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#27a644] text-xs">
+                ML mode saved and synced with mailops-ml.
+              </div>
+            )}
+
+            <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between gap-4">
+              <div>
+                <div className="font-semibold text-white text-xs flex items-center gap-2">
+                  <span>Deep-Learning Transformer NLP (BERT / DistilBERT / Toxic-BERT)</span>
+                </div>
+                <div className="text-[11px] text-[#8a8f98] mt-1 leading-relaxed">
+                  Turn <strong className="text-white">ON</strong> on 4+ Core / 8–16 GB servers to load pre-trained neural spam, toxicity, and zero-shot reply intent models into RAM.
+                  Keep <strong className="text-white">OFF</strong> on 2-Core / 4 GB servers to free ~2 GB RAM while keeping Thompson Sampling Bandit, EWMA Circuit Breaker, STO, and Lead Risk active.
+                </div>
+                <div className="text-[11px] font-mono text-[#3b9eff] mt-2">
+                  Live Engine Status: {mlSidecarStatus}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleMLTransformers}
+                className={`w-12 h-6 rounded-full transition-colors relative flex items-center px-1 shrink-0 cursor-pointer ${
+                  sysSettings.enable_ml_transformers ? "bg-[#ff2e88]" : "bg-[#23252a]"
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                    sysSettings.enable_ml_transformers ? "translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </button>
             </div>
           </div>
         )}
