@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/smtp"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -1720,7 +1721,19 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 	}
 
 	// Asynchronously inject directly into live KumoMTA ESMTP listener
-	go func(f, t, subj, p, body, mid string) {
+	compCfg := s.GetComplianceConfig()
+	senderDom := "hawkmta.local"
+	if pParts := strings.Split(req.From, "@"); len(pParts) == 2 {
+		senderDom = strings.ToLower(strings.TrimSpace(pParts[1]))
+	}
+	baseURL := s.resolveComplianceBaseURL(senderDom)
+	escapedRecip := url.QueryEscape(strings.ToLower(strings.TrimSpace(req.To)))
+	unsubURL := fmt.Sprintf("%s/unsubscribe?id=%s", baseURL, escapedRecip)
+	subURL := fmt.Sprintf("%s/subscribe?id=%s", baseURL, escapedRecip)
+	privacyURL := fmt.Sprintf("%s/privacy-preferences?id=%s", baseURL, escapedRecip)
+	compAddr := s.systemSettings.CompanyAddress
+
+	go func(f, t, subj, p, htmlBody, textBody, mid, uURL, sURL, pURL, uLabel, sLabel, prLabel, addr string, enforceFooter, enforceRFC bool) {
 		conn, err := net.DialTimeout("tcp", smtpTarget, 4*time.Second)
 		if err != nil {
 			log.Printf("[InjectMessage] dial error to %s: %v", smtpTarget, err)
@@ -1754,18 +1767,37 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		msgBuf.WriteString(fmt.Sprintf("Subject: %s\r\n", subj))
 		msgBuf.WriteString(fmt.Sprintf("X-Pool: %s\r\n", p))
 		msgBuf.WriteString(fmt.Sprintf("Feedback-ID: %s:global:hawkmta:1\r\n", p))
+		msgBuf.WriteString(fmt.Sprintf("List-Unsubscribe: <%s>\r\n", uURL))
+		if enforceRFC {
+			msgBuf.WriteString("List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n")
+		}
 		msgBuf.WriteString(fmt.Sprintf("Message-ID: <%s@mailops.local>\r\n", mid))
 		msgBuf.WriteString("MIME-Version: 1.0\r\n")
-		msgBuf.WriteString("Content-Type: text/plain; charset=utf-8\r\n\r\n")
-		if body != "" {
-			msgBuf.WriteString(body)
+		if htmlBody != "" {
+			msgBuf.WriteString("Content-Type: text/html; charset=utf-8\r\n\r\n")
+			outHTML := htmlBody
+			if enforceFooter {
+				outHTML += fmt.Sprintf(
+					"<div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #23252a;font-size:11px;color:#8a8f98;font-family:sans-serif;line-height:1.6;\"><p style=\"margin:0 0 8px;\"><a href=\"%s\">%s</a> &nbsp;·&nbsp; <a href=\"%s\">%s</a> &nbsp;·&nbsp; <a href=\"%s\">%s</a></p><p style=\"margin:0;color:#62666d;font-size:10px;\">%s</p></div>",
+					uURL, uLabel, sURL, sLabel, pURL, prLabel, addr,
+				)
+			}
+			msgBuf.WriteString(outHTML)
 		} else {
-			msgBuf.WriteString(subj)
+			msgBuf.WriteString("Content-Type: text/plain; charset=utf-8\r\n\r\n")
+			outText := textBody
+			if outText == "" {
+				outText = subj
+			}
+			if enforceFooter {
+				outText += fmt.Sprintf("\n\n---\n%s: %s\n%s: %s\n%s: %s\n%s\n", uLabel, uURL, sLabel, sURL, prLabel, pURL, addr)
+			}
+			msgBuf.WriteString(outText)
 		}
 		_, _ = w.Write(msgBuf.Bytes())
 		_ = w.Close()
 		_ = c.Quit()
-	}(req.From, req.To, req.Subject, pool, req.Text, msgID)
+	}(req.From, req.To, req.Subject, pool, req.HTML, req.Text, msgID, unsubURL, subURL, privacyURL, compCfg.UnsubscribeLabel, compCfg.SubscribeLabel, compCfg.PrivacyPortalLabel, compAddr, compCfg.EnforceFooter, compCfg.EnforceOneClickRFC8058)
 
 	egressIP := s.getPoolPrimaryIPLocked(pool)
 
@@ -3170,12 +3202,14 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 		if unsubText == "" {
 			unsubText = "Unsubscribe"
 		}
-		unsubURL := fmt.Sprintf("https://%s/unsubscribe?id=%s", activeDomain, cleanRecip)
+		baseURL := s.resolveComplianceBaseURL(activeDomain)
+		escapedRecip := url.QueryEscape(cleanRecip)
+		unsubURL := fmt.Sprintf("%s/unsubscribe?id=%s", baseURL, escapedRecip)
 		if cmp.UnsubscribeURL != "" {
 			unsubURL = cmp.UnsubscribeURL
 		}
-		subURL := fmt.Sprintf("https://%s/subscribe?id=%s", activeDomain, cleanRecip)
-		privacyURL := fmt.Sprintf("https://%s/privacy-preferences?id=%s", activeDomain, cleanRecip)
+		subURL := fmt.Sprintf("%s/subscribe?id=%s", baseURL, escapedRecip)
+		privacyURL := fmt.Sprintf("%s/privacy-preferences?id=%s", baseURL, escapedRecip)
 
 		footerBuf.WriteString("<div style=\"margin-top:20px;padding-top:14px;border-top:1px solid #23252a;font-size:11px;color:#8a8f98;font-family:sans-serif;line-height:1.6;\">")
 		footerBuf.WriteString(fmt.Sprintf(
@@ -4646,6 +4680,29 @@ func (s *Store) RenderTemplate(req models.RenderTemplateRequest) (*models.Render
 		HTML:    renderedHTML,
 		Text:    renderedText,
 	}, nil
+}
+
+// resolveComplianceBaseURL determines the public HTTPS host for /unsubscribe, /subscribe, and /privacy-preferences.
+func (s *Store) resolveComplianceBaseURL(activeDomain string) string {
+	if envURL := strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")); envURL != "" {
+		return strings.TrimRight(envURL, "/")
+	}
+	clean := strings.TrimSpace(strings.ToLower(activeDomain))
+	if clean == "" || clean == "hawkmta.local" || clean == "mailops.local" {
+		for _, d := range s.domains {
+			if d.DomainName != "" {
+				clean = strings.ToLower(d.DomainName)
+				break
+			}
+		}
+	}
+	if clean == "" {
+		return "https://localhost"
+	}
+	if !strings.HasPrefix(clean, "mail.") && !strings.HasPrefix(clean, "track.") {
+		clean = "mail." + clean
+	}
+	return "https://" + clean
 }
 
 // GetDeliverabilityHealth computes Google/Yahoo 2024 compliance radar scores
