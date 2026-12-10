@@ -66,6 +66,14 @@ func (s *Store) EnrollLeadInSequence(campaignID string, lead models.SequenceLead
 	if lead.ID == "" {
 		lead.ID = fmt.Sprintf("lead-%d", time.Now().UnixNano())
 	}
+	if lead.TotalSteps <= 0 {
+		lead.TotalSteps = 3
+		s.mu.RLock()
+		if cmp, ok := s.campaigns[campaignID]; ok && len(cmp.Steps) > 0 {
+			lead.TotalSteps = len(cmp.Steps)
+		}
+		s.mu.RUnlock()
+	}
 	lead.CreatedAt = time.Now().UTC()
 	lead.Status = "active"
 	lead.CurrentStep = 1
@@ -113,6 +121,14 @@ func (s *Store) ImportAndEnrollLeads(campaignID string, leads []models.SequenceL
 		lead.Email = cleanEmail
 		lead.Status = "active"
 		lead.CurrentStep = 1
+		if lead.TotalSteps <= 0 {
+			lead.TotalSteps = 3
+			s.mu.RLock()
+			if cmp, ok := s.campaigns[campaignID]; ok && len(cmp.Steps) > 0 {
+				lead.TotalSteps = len(cmp.Steps)
+			}
+			s.mu.RUnlock()
+		}
 		lead.CreatedAt = now
 		lead.LastStepSentAt = now
 		lead.NextStepDueAt = now.Add(72 * time.Hour)
@@ -214,33 +230,48 @@ func (s *Store) RecordReplyForLead(incomingSender string) (bool, string) {
 	return false, "Sender not in active sequence"
 }
 
-// TickSequenceCadence processes due steps across all active sequence leads
+// TickSequenceCadence processes due steps across all active sequence leads and dispatches follow-up emails.
 func (s *Store) TickSequenceCadence() (int, error) {
+	return s.tickSequenceCadence(true)
+}
+
+func (s *Store) tickSequenceCadence(force bool) (int, error) {
 	sequenceMu.Lock()
-	defer sequenceMu.Unlock()
 	ensureSequenceLoadedLocked()
 
 	now := time.Now().UTC()
-	dispatchedFollowups := 0
+	type pendingDispatch struct {
+		campaignID string
+		email      string
+		step       int
+	}
+	var toDispatch []pendingDispatch
 	dirty := false
 
 	for id, lead := range sequenceLeads {
 		if lead.Status != "active" {
 			continue
 		}
+		if lead.TotalSteps <= 0 {
+			lead.TotalSteps = 3
+		}
+		if !force && now.Before(lead.NextStepDueAt) {
+			continue
+		}
 
-		// Check if follow-up delay has elapsed (or force evaluation on tick)
 		if lead.CurrentStep < lead.TotalSteps {
-			// Advance to next step
 			lead.CurrentStep++
 			lead.LastStepSentAt = now
-			lead.NextStepDueAt = now.Add(72 * time.Hour) // wait 3 days for next
-
+			lead.NextStepDueAt = now.Add(72 * time.Hour)
 			if lead.CurrentStep >= lead.TotalSteps {
 				lead.Status = "completed"
 			}
 			sequenceLeads[id] = lead
-			dispatchedFollowups++
+			toDispatch = append(toDispatch, pendingDispatch{
+				campaignID: lead.CampaignID,
+				email:      lead.Email,
+				step:       lead.CurrentStep,
+			})
 			dirty = true
 		} else {
 			lead.Status = "completed"
@@ -250,6 +281,51 @@ func (s *Store) TickSequenceCadence() (int, error) {
 	}
 	if dirty {
 		saveSequenceLeadsLocked()
+	}
+	sequenceMu.Unlock()
+
+	dispatchedFollowups := 0
+	for _, job := range toDispatch {
+		s.mu.RLock()
+		cmp, hasCmp := s.campaigns[job.campaignID]
+		s.mu.RUnlock()
+
+		fromEmail := "outreach@hawkmta.local"
+		subject := fmt.Sprintf("Following up (Step %d)", job.step)
+		htmlBody := "<p>Hi there, just following up on my previous note.</p>"
+		pool := "default"
+
+		if hasCmp {
+			if cmp.FromEmail != "" {
+				fromEmail = cmp.FromEmail
+			}
+			if cmp.IPPool != "" {
+				pool = cmp.IPPool
+			}
+			if cmp.Subject != "" {
+				subject = "Re: " + cmp.Subject
+			}
+			stepIdx := job.step - 1
+			if stepIdx >= 0 && stepIdx < len(cmp.Steps) {
+				fu := cmp.Steps[stepIdx]
+				if fu.Subject != "" {
+					subject = fu.Subject
+				}
+				if fu.BodyHTML != "" {
+					htmlBody = fu.BodyHTML
+				}
+			}
+		}
+
+		if _, err := s.InjectMessage(models.InjectRequest{
+			From:    fromEmail,
+			To:      job.email,
+			Subject: subject,
+			HTML:    htmlBody,
+			Pool:    pool,
+		}); err == nil {
+			dispatchedFollowups++
+		}
 	}
 
 	return dispatchedFollowups, nil
@@ -266,7 +342,7 @@ func StartAutonomousSequenceWorker(ctx context.Context, store *Store, interval t
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				_, _ = store.TickSequenceCadence()
+				_, _ = store.tickSequenceCadence(false)
 			}
 		}
 	}()

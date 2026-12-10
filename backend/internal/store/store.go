@@ -1077,10 +1077,20 @@ func (s *Store) GetIPPools() []models.IPPool {
 func (s *Store) AddIPPool(name, poolType string, ips []string) *models.IPPool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	id := fmt.Sprintf("pool-%d", len(s.pools)+1)
+	cleanName := strings.TrimSpace(name)
+	slug := strings.ToLower(strings.ReplaceAll(cleanName, " ", "-"))
+	id := slug
+	if id == "" {
+		id = fmt.Sprintf("pool-%d", time.Now().UnixNano())
+	} else if _, exists := s.pools[id]; exists {
+		id = fmt.Sprintf("%s-%d", slug, time.Now().UnixNano()%100000)
+	}
+	if ips == nil {
+		ips = []string{}
+	}
 	pool := models.IPPool{
 		ID:           id,
-		Name:         name,
+		Name:         cleanName,
 		Type:         poolType,
 		IPs:          ips,
 		WarmupStatus: "complete",
@@ -1088,6 +1098,12 @@ func (s *Store) AddIPPool(name, poolType string, ips []string) *models.IPPool {
 		DailySent:    0,
 	}
 	s.pools[id] = pool
+	for _, ipAddr := range ips {
+		if existingIP, ok := s.ips[ipAddr]; ok {
+			existingIP.PoolID = id
+			s.ips[ipAddr] = existingIP
+		}
+	}
 	s.syncSourcesTomlLocked()
 	s.saveLocked()
 	return &pool
