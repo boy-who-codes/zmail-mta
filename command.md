@@ -63,6 +63,17 @@ Fix only KumoMTA (`mailops-mta` & `mailops-tsa`):
 sudo bash /opt/hawkMTA/i.sh --fix-kumo
 ```
 
+### Cleanup & Uninstall
+Safe cleanup (prunes unused Docker images, build cache & oversized logs without touching DB/creds/SSL):
+```bash
+sudo bash /opt/hawkMTA/i.sh --cleanup
+```
+
+Full uninstall (stops and removes all HawkMTA containers, DB volumes & images):
+```bash
+sudo bash /opt/hawkMTA/i.sh --uninstall
+```
+
 ---
 
 ## 4. SSL Certificate Commands

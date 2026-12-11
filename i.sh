@@ -360,27 +360,62 @@ run_full_install() {
   print_summary
 }
 
+run_cleanup() {
+  echo "🧹 Pruning unused Docker images, build cache, networks, and old KumoMTA logs..."
+  docker image prune -af >/dev/null 2>&1 || true
+  docker builder prune -af >/dev/null 2>&1 || true
+  docker network prune -f >/dev/null 2>&1 || true
+  if [ -d "${COMPOSE_DIR}/logs" ]; then
+    find "${COMPOSE_DIR}/logs" -type f -size +50M -exec truncate -s 0 {} \; 2>/dev/null || true
+  fi
+  echo "✅ Cleanup complete! Disk usage:"
+  df -h / | awk 'NR==2 {print "   Root Disk: " $3 " used / " $2 " total (" $5 " used, " $4 " free)"}'
+}
+
+run_uninstall() {
+  echo "🗑️  Stopping and removing all HawkMTA containers, volumes, and images..."
+  if [ -d "${COMPOSE_DIR}" ]; then
+    (cd "${COMPOSE_DIR}" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
+  fi
+  docker system prune -af --volumes >/dev/null 2>&1 || true
+  echo "✅ All HawkMTA containers, volumes, and Docker images removed."
+}
+
 show_menu() {
   while true; do
-    local pub_ip
+    local pub_ip cpu_cores mem_info disk_info up_count primary_dom ssl_sub
     pub_ip="$(detect_public_ip)"
+    cpu_cores="$(nproc 2>/dev/null || echo '?')"
+    mem_info="$(free -h 2>/dev/null | awk '/^Mem:/ {print $3 "/" $2}')"
+    disk_info="$(df -h / 2>/dev/null | awk 'NR==2 {print $4 " free (" $5 " used)"}')"
+    up_count="$(docker ps --filter "name=mailops-" --format '{{.Names}}' 2>/dev/null | wc -l | tr -d ' ')"
+    primary_dom="$(grep -E '^PRIMARY_DOMAIN=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
+    [ -z "$primary_dom" ] && primary_dom="IP-only (${pub_ip})"
+    ssl_sub="$(openssl x509 -in "${CERT_DIR}/tls.crt" -noout -subject 2>/dev/null | sed 's/subject=//' || echo 'none')"
+
     echo ""
     echo "============================================================"
-    echo "   HawkMTA Universal Production Manager  (IP: ${pub_ip})"
+    echo "   HawkMTA Universal Installation & Operations Dashboard"
     echo "============================================================"
-    echo "  1) Fresh Install (Stack + 2GB Swap + UFW + Universal SSL)"
-    echo "  2) Clean Wipe & Rebuild (--fresh: deletes old data/cache)"
-    echo "  3) Update Code & Rebuild (--update: keeps DB, creds & SSL)"
-    echo "  4) Repair All Containers & Permissions (--fix: fast restart)"
-    echo "  5) Set / Switch Client Domain + SSL (--set-domain)"
-    echo "  6) Issue Cloudflare Wildcard SSL (*.domain) (--ssl-cf)"
-    echo "  7) Issue / Add Subdomain SSL (--ssl / --ssl-add)"
-    echo "  8) Refresh Universal IP Self-Signed SSL (--ssl-only)"
-    echo "  9) Rotate Admin Credentials (rotate-credentials.sh)"
-    echo " 10) Live Container Status & SSL Health"
-    echo "  0) Exit"
+    echo "   Public IP  : ${pub_ip}   |   Domain: ${primary_dom}"
+    echo "   Resources  : ${cpu_cores} Cores  |  RAM: ${mem_info}  |  Disk: ${disk_info}"
+    echo "   Containers : ${up_count} running   |  SSL: ${ssl_sub}"
+    echo "------------------------------------------------------------"
+    echo "   1) Fresh Install (--install: Stack + 2GB Swap + UFW + SSL)"
+    echo "   2) Clean Wipe & Rebuild (--fresh: deletes DB/volumes/cache)"
+    echo "   3) Update Code & Rebuild (--update: keeps DB, creds & SSL)"
+    echo "   4) Repair Containers & Permissions (--fix: fast restart)"
+    echo "   5) Set / Switch Client Domain + SSL (--set-domain)"
+    echo "   6) Issue Cloudflare Wildcard SSL (*.domain) (--ssl-cf)"
+    echo "   7) Issue / Add Subdomain SSL (--ssl / --ssl-add)"
+    echo "   8) Refresh Universal IP Self-Signed SSL (--ssl-only)"
+    echo "   9) Rotate Admin Credentials (rotate-credentials.sh)"
+    echo "  10) Live Container Status & SSL Health"
+    echo "  11) Cleanup Docker Cache & Old Logs (--cleanup: safe prune)"
+    echo "  12) Full Uninstall / Wipe Containers & Data (--uninstall)"
+    echo "   0) Exit"
     echo "============================================================"
-    read -r -p "Select an option [0-10]: " choice
+    read -r -p "Select an option [0-12]: " choice
     case "$choice" in
       1)
         run_full_install 0
@@ -429,12 +464,23 @@ show_menu() {
       10)
         show_status_and_health
         ;;
+      11)
+        run_cleanup
+        ;;
+      12)
+        read -r -p "⚠️  This stops and deletes ALL HawkMTA containers, DB volumes, and images. Type YES to confirm: " uconfirm
+        if [ "$uconfirm" = "YES" ]; then
+          run_uninstall
+        else
+          echo "Cancelled."
+        fi
+        ;;
       0)
         echo "Bye!"
         exit 0
         ;;
       *)
-        echo "Invalid option. Enter 0-10."
+        echo "Invalid option. Enter 0-12."
         ;;
     esac
   done
@@ -464,6 +510,14 @@ case "${1:-}" in
     ;;
   --fresh)
     run_full_install 1
+    exit 0
+    ;;
+  --cleanup)
+    run_cleanup
+    exit 0
+    ;;
+  --uninstall)
+    run_uninstall
     exit 0
     ;;
   --update)
