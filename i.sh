@@ -1,15 +1,26 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# HawkMTA Fresh VPS Installer & Universal SSL Setup (2-Core / 2 GB RAM Safe)
+# HawkMTA Universal All-In-One Installer, Repair & SSL Manager (2GB RAM Safe)
+#
 # Usage:
-#   git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh
-#   sudo bash /opt/hawkMTA/i.sh --fresh                                     # Wipe old containers/volumes/cache, pull latest, rebuild from scratch
-#   sudo bash /opt/hawkMTA/i.sh --update                                    # Pull latest code & rebuild containers (keeps DB, creds & SSL)
-#   sudo bash /opt/hawkMTA/i.sh --fix-kumo                                  # Fix KumoMTA spool/logs permissions & restart mailops-mta
-#   sudo bash /opt/hawkMTA/i.sh --ssl-only                                  # Universal IP self-signed SAN cert
-#   sudo bash /opt/hawkMTA/i.sh --ssl meta-insyt.hawkmta.us.ci              # Let's Encrypt SSL for subdomain(s)
-#   sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci             # Add another subdomain to existing SAN cert
-#   sudo bash /opt/hawkMTA/i.sh --ssl-cf hawkmta.us.ci <CF_API_TOKEN>       # Let's Encrypt Wildcard (*.domain) via Cloudflare DNS
+#   Fresh install:
+#     git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh
+#
+#   Fresh wipe & rebuild (deletes old containers/volumes/cache, pulls latest):
+#     sudo bash /opt/hawkMTA/i.sh --fresh
+#
+#   Update code & rebuild (keeps DB, cred.txt & SSL):
+#     sudo bash /opt/hawkMTA/i.sh --update
+#
+#   Fix all container permissions, bind-mounts & restart stack (no rebuild):
+#     sudo bash /opt/hawkMTA/i.sh --fix
+#     sudo bash /opt/hawkMTA/i.sh --fix-kumo
+#
+#   SSL Modes (works for any domain/subdomain/IP):
+#     sudo bash /opt/hawkMTA/i.sh --ssl-cf hawkmta.us.ci <CF_DNS_API_TOKEN> [email]
+#     sudo bash /opt/hawkMTA/i.sh --ssl metainsyt.hawkmta.us.ci [email]
+#     sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci [email]
+#     sudo bash /opt/hawkMTA/i.sh --ssl-only
 # ==============================================================================
 
 set -euo pipefail
@@ -27,11 +38,111 @@ else
 fi
 
 CERT_DIR="${REPO_DIR}/deploy/docker/policy"
+COMPOSE_DIR="${REPO_DIR}/deploy/docker"
 
 detect_public_ip() {
   curl -4fsS --max-time 5 https://api.ipify.org 2>/dev/null \
     || curl -4fsS --max-time 5 https://ifconfig.me 2>/dev/null \
     || hostname -I | awk '{print $1}'
+}
+
+ensure_swap() {
+  if [ -z "$(swapon --show)" ]; then
+    echo "💾 Creating 2 GB swapfile for safe Docker builds on 2 GB RAM VPS..."
+    fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null
+    swapon /swapfile
+    grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+}
+
+install_deps() {
+  echo "📦 Checking base dependencies (git, curl, openssl, ca-certificates)..."
+  if command -v apt-get >/dev/null 2>&1; then
+    apt-get update -y >/dev/null
+    apt-get install -y git curl openssl ca-certificates >/dev/null
+  elif command -v dnf >/dev/null 2>&1; then
+    dnf install -y git curl openssl ca-certificates >/dev/null
+  elif command -v yum >/dev/null 2>&1; then
+    yum install -y git curl openssl ca-certificates >/dev/null
+  fi
+
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "🐳 Installing Docker..."
+    curl -fsSL https://get.docker.com | sh
+  fi
+  systemctl enable --now docker >/dev/null 2>&1 || true
+}
+
+configure_ufw() {
+  if command -v ufw >/dev/null 2>&1; then
+    echo "🛡️  Configuring UFW firewall rules (80, 443, 25, 587, 2525, 143, 993)..."
+    for port in 80/tcp 443/tcp 25/tcp 587/tcp 2525/tcp 143/tcp 993/tcp; do
+      ufw allow "$port" >/dev/null 2>&1 || true
+    done
+    if ufw status 2>/dev/null | grep -q "Status: active"; then
+      ufw reload >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
+prepare_runtime_files() {
+  echo "🔧 Preparing directories, bind-mounts, and container permissions..."
+  mkdir -p \
+    "${REPO_DIR}/backend/data" \
+    "${COMPOSE_DIR}/policy" \
+    "${COMPOSE_DIR}/spool/mail" \
+    "${COMPOSE_DIR}/logs" \
+    "${COMPOSE_DIR}/dovecot" \
+    "${COMPOSE_DIR}/roundcube"
+
+  # Prevent Docker from auto-creating file bind-mounts as directories
+  if [ -d "${COMPOSE_DIR}/dovecot/users" ]; then
+    rm -rf "${COMPOSE_DIR}/dovecot/users"
+  fi
+  [ -f "${COMPOSE_DIR}/dovecot/users" ] || touch "${COMPOSE_DIR}/dovecot/users"
+  chmod 644 "${COMPOSE_DIR}/dovecot/users"
+
+  if [ -d "${REPO_DIR}/cred.txt" ]; then
+    rm -rf "${REPO_DIR}/cred.txt"
+  fi
+
+  # KumoMTA (kumod) runs as uid 999:999 inside mailops-mta & mailops-tsa
+  chown -R 999:999 "${COMPOSE_DIR}/spool" "${COMPOSE_DIR}/logs"
+  chmod -R 775 "${COMPOSE_DIR}/spool" "${COMPOSE_DIR}/logs"
+  chmod -R 775 "${REPO_DIR}/backend/data"
+
+  # Ensure Roundcube post-setup hook is executable
+  if [ -f "${COMPOSE_DIR}/roundcube/entrypoint-custom.sh" ]; then
+    chmod +x "${COMPOSE_DIR}/roundcube/entrypoint-custom.sh"
+  fi
+
+  # Populate deploy/docker/.env with PUBLIC_IP & low-RAM safe ML default
+  local pub_ip
+  pub_ip="$(detect_public_ip)"
+  touch "${COMPOSE_DIR}/.env"
+  if ! grep -q '^PUBLIC_IP=' "${COMPOSE_DIR}/.env"; then
+    echo "PUBLIC_IP=${pub_ip}" >> "${COMPOSE_DIR}/.env"
+  fi
+  if ! grep -q '^ML_ENABLE_TRANSFORMERS=' "${COMPOSE_DIR}/.env"; then
+    echo "ML_ENABLE_TRANSFORMERS=false" >> "${COMPOSE_DIR}/.env"
+  fi
+}
+
+ensure_credentials() {
+  cd "${REPO_DIR}"
+  if [ -f "${REPO_DIR}/cred.txt" ] && [ "${1:-}" != "force" ]; then
+    return 0
+  fi
+  if [ -n "${ADMIN_USER:-}" ] && [ -n "${ADMIN_PASS:-}" ]; then
+    ./rotate-credentials.sh "${ADMIN_USER}" "${ADMIN_PASS}"
+  elif [ -t 0 ]; then
+    ./rotate-credentials.sh
+  else
+    AUTO_PASS="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9@#%^&*_-' | head -c 16)"
+    ./rotate-credentials.sh "admin" "${AUTO_PASS}"
+  fi
 }
 
 reload_tls_containers() {
@@ -40,36 +151,6 @@ reload_tls_containers() {
       docker restart "$c" >/dev/null 2>&1 || true
     fi
   done
-}
-
-install_certbot() {
-  if ! command -v certbot >/dev/null 2>&1; then
-    echo "📦 Installing certbot..."
-    if command -v apt-get >/dev/null 2>&1; then
-      apt-get update -y && apt-get install -y certbot
-    elif command -v dnf >/dev/null 2>&1; then
-      dnf install -y certbot
-    elif command -v yum >/dev/null 2>&1; then
-      yum install -y certbot
-    fi
-  fi
-}
-
-install_le_deploy_hook() {
-  local primary_domain="$1"
-  mkdir -p /etc/letsencrypt/renewal-hooks/deploy
-  cat >/etc/letsencrypt/renewal-hooks/deploy/hawkmta-reload.sh <<EOF
-#!/usr/bin/env bash
-set -e
-if [ -f "/etc/letsencrypt/live/${primary_domain}/fullchain.pem" ]; then
-  cp "/etc/letsencrypt/live/${primary_domain}/fullchain.pem" "${CERT_DIR}/tls.crt"
-  cp "/etc/letsencrypt/live/${primary_domain}/privkey.pem" "${CERT_DIR}/tls.key"
-  chmod 644 "${CERT_DIR}/tls.crt"
-  chmod 600 "${CERT_DIR}/tls.key"
-  docker restart mailops-gateway mailops-dovecot >/dev/null 2>&1 || true
-fi
-EOF
-  chmod +x /etc/letsencrypt/renewal-hooks/deploy/hawkmta-reload.sh
 }
 
 generate_universal_ip_ssl() {
@@ -87,6 +168,36 @@ generate_universal_ip_ssl() {
   echo "✅ TLS certificate written to ${CERT_DIR}/tls.crt"
 }
 
+install_certbot() {
+  if ! command -v certbot >/dev/null 2>&1; then
+    echo "📦 Installing certbot..."
+    if command -v apt-get >/dev/null 2>&1; then
+      apt-get update -y >/dev/null && apt-get install -y certbot >/dev/null
+    elif command -v dnf >/dev/null 2>&1; then
+      dnf install -y certbot >/dev/null
+    elif command -v yum >/dev/null 2>&1; then
+      yum install -y certbot >/dev/null
+    fi
+  fi
+}
+
+install_le_deploy_hook() {
+  local cert_name="$1"
+  mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+  cat >/etc/letsencrypt/renewal-hooks/deploy/hawkmta-reload.sh <<EOF
+#!/usr/bin/env bash
+set -e
+if [ -f "/etc/letsencrypt/live/${cert_name}/fullchain.pem" ]; then
+  cp "/etc/letsencrypt/live/${cert_name}/fullchain.pem" "${CERT_DIR}/tls.crt"
+  cp "/etc/letsencrypt/live/${cert_name}/privkey.pem" "${CERT_DIR}/tls.key"
+  chmod 644 "${CERT_DIR}/tls.crt"
+  chmod 600 "${CERT_DIR}/tls.key"
+  docker restart mailops-gateway mailops-dovecot >/dev/null 2>&1 || true
+fi
+EOF
+  chmod +x /etc/letsencrypt/renewal-hooks/deploy/hawkmta-reload.sh
+}
+
 issue_letsencrypt_domains() {
   local domains_csv="$1"
   local email="${2:-admin@${domains_csv%%,*}}"
@@ -94,7 +205,6 @@ issue_letsencrypt_domains() {
   install_certbot
 
   IFS=',' read -r -a dom_arr <<< "$domains_csv"
-  local primary="${dom_arr[0]}"
   local certbot_args=()
   for d in "${dom_arr[@]}"; do
     d="$(echo "$d" | xargs)"
@@ -156,44 +266,71 @@ EOF
   chmod 600 "${CERT_DIR}/tls.key"
   install_le_deploy_hook "hawkmta-wildcard"
   reload_tls_containers
-  echo "✅ Wildcard SSL active for https://*.${root_domain} (covers every client subdomain automatically!)"
+  echo "✅ Wildcard SSL active for https://*.${root_domain} (covers every client subdomain!)"
 }
 
+print_summary() {
+  local pub_ip
+  pub_ip="$(detect_public_ip)"
+  echo ""
+  echo "============================================================"
+  docker ps --format "table {{.Names}}\t{{.Status}}"
+  echo "============================================================"
+  echo "✅ HawkMTA is live!"
+  echo "   Unlock Web UI : https://${pub_ip}/boss"
+  echo "   Webmail       : https://${pub_ip}/roundcube/"
+  echo "   Credentials   : ${REPO_DIR}/cred.txt"
+  echo "   Wildcard SSL  : sudo bash ${REPO_DIR}/i.sh --ssl-cf <domain> <CF_TOKEN>"
+  echo "   Subdomain SSL : sudo bash ${REPO_DIR}/i.sh --ssl <sub.domain.com>"
+  echo "============================================================"
+}
+
+# ==============================================================================
+# Command Dispatch
+# ==============================================================================
 FRESH_MODE=0
 case "${1:-}" in
   --fresh)
     FRESH_MODE=1
     ;;
   --update)
-    echo "🔄 Pulling latest code from origin/main and rebuilding containers..."
+    echo "🔄 Updating HawkMTA from origin/main and rebuilding..."
     cd "${REPO_DIR}"
     git fetch origin main
     git reset --hard origin/main
     chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
-    cd "${REPO_DIR}/deploy/docker"
-    mkdir -p "${REPO_DIR}/deploy/docker/spool/mail" "${REPO_DIR}/deploy/docker/logs" "${REPO_DIR}/backend/data"
-    chown -R 999:999 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
-    chmod -R 775 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
+    prepare_runtime_files
+    cd "${COMPOSE_DIR}"
     docker compose up -d --build
     docker builder prune -af >/dev/null 2>&1 || true
-    docker ps --format "table {{.Names}}\t{{.Status}}"
-    echo "✅ Update complete!"
+    print_summary
+    exit 0
+    ;;
+  --fix)
+    echo "🔧 Repairing all container permissions, bind-mounts, SSL & restarting stack..."
+    prepare_runtime_files
+    ensure_credentials
+    if [ ! -f "${CERT_DIR}/tls.crt" ] || [ ! -f "${CERT_DIR}/tls.key" ]; then
+      generate_universal_ip_ssl
+    fi
+    configure_ufw
+    cd "${COMPOSE_DIR}"
+    docker compose up -d --remove-orphans
+    docker restart mailops-mta mailops-tsa mailops-dovecot mailops-gateway mailops-backend mailops-web >/dev/null 2>&1 || true
+    print_summary
     exit 0
     ;;
   --fix-kumo)
-    echo "🔧 Fixing KumoMTA spool/logs permissions (uid 999:999) and restarting mailops-mta..."
-    mkdir -p "${REPO_DIR}/deploy/docker/spool/mail" "${REPO_DIR}/deploy/docker/logs" "${REPO_DIR}/backend/data"
-    chown -R 999:999 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
-    chmod -R 775 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
-    docker restart mailops-mta mailops-tsa >/dev/null 2>&1 || true
-    docker ps --filter "name=mailops-mta" --format "table {{.Names}}\t{{.Status}}"
+    echo "🔧 Fixing KumoMTA spool/logs permissions (uid 999:999) and restarting..."
+    prepare_runtime_files
+    docker restart mailops-tsa mailops-mta >/dev/null 2>&1 || true
+    docker ps --filter "name=mailops-" --format "table {{.Names}}\t{{.Status}}"
     exit 0
     ;;
   --ssl-only)
     generate_universal_ip_ssl
     reload_tls_containers
-    PUB_IP="$(detect_public_ip)"
-    echo "✅ Universal IP SSL refreshed for https://${PUB_IP}"
+    echo "✅ Universal IP SSL refreshed for https://$(detect_public_ip)"
     exit 0
     ;;
   --ssl)
@@ -231,35 +368,12 @@ case "${1:-}" in
     ;;
 esac
 
-# 1. Ensure 2 GB swap on low-RAM (2 GB) VPS so Docker builds never OOM
-if [ -z "$(swapon --show)" ]; then
-  echo "💾 Creating 2 GB swapfile for safe Docker build on 2 GB RAM VPS..."
-  fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
-  chmod 600 /swapfile
-  mkswap /swapfile >/dev/null
-  swapon /swapfile
-  grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
-fi
+# ==============================================================================
+# Full Install / --fresh Flow
+# ==============================================================================
+ensure_swap
+install_deps
 
-# 2. Install base dependencies
-echo "📦 Installing git, curl, openssl, ca-certificates..."
-if command -v apt-get >/dev/null 2>&1; then
-  apt-get update -y
-  apt-get install -y git curl openssl ca-certificates
-elif command -v dnf >/dev/null 2>&1; then
-  dnf install -y git curl openssl ca-certificates
-elif command -v yum >/dev/null 2>&1; then
-  yum install -y git curl openssl ca-certificates
-fi
-
-# 3. Install & start Docker if missing
-if ! command -v docker >/dev/null 2>&1; then
-  echo "🐳 Installing Docker..."
-  curl -fsSL https://get.docker.com | sh
-fi
-systemctl enable --now docker >/dev/null 2>&1 || true
-
-# 4. Clone repo if invoked outside an existing clone
 if [ ! -f "${REPO_DIR}/rotate-credentials.sh" ]; then
   echo "📥 Cloning HawkMTA into ${REPO_DIR}..."
   git clone https://github.com/boy-who-codes/zmail-mta.git "${REPO_DIR}"
@@ -268,9 +382,9 @@ fi
 cd "${REPO_DIR}"
 
 if [ "${FRESH_MODE}" -eq 1 ]; then
-  echo "🧹 --fresh enabled: deleting old containers, volumes, images, and resetting repo..."
-  if [ -d "${REPO_DIR}/deploy/docker" ]; then
-    (cd "${REPO_DIR}/deploy/docker" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
+  echo "🧹 --fresh: wiping old containers, volumes, images, and resetting repo..."
+  if [ -d "${COMPOSE_DIR}" ]; then
+    (cd "${COMPOSE_DIR}" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
   fi
   docker system prune -af --volumes >/dev/null 2>&1 || true
   git fetch origin main
@@ -278,49 +392,18 @@ if [ "${FRESH_MODE}" -eq 1 ]; then
   chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
 fi
 
-# 5. Configure Master Credentials (interactive if TTY, auto-generated if piped)
-if [ -n "${ADMIN_USER:-}" ] && [ -n "${ADMIN_PASS:-}" ]; then
-  ./rotate-credentials.sh "${ADMIN_USER}" "${ADMIN_PASS}"
-elif [ -t 0 ]; then
-  ./rotate-credentials.sh
-else
-  AUTO_PASS="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9@#%^&*_-' | head -c 16)"
-  ./rotate-credentials.sh "admin" "${AUTO_PASS}"
+prepare_runtime_files
+ensure_credentials "$([ "${FRESH_MODE}" -eq 1 ] && echo force || echo keep)"
+
+if [ ! -f "${CERT_DIR}/tls.crt" ] || [ ! -f "${CERT_DIR}/tls.key" ] || [ "${FRESH_MODE}" -eq 1 ]; then
+  generate_universal_ip_ssl
 fi
 
-# 6. Generate Universal IP SSL Certificate
-generate_universal_ip_ssl
+configure_ufw
 
-# 7. Configure UFW firewall rules (if UFW is installed)
-if command -v ufw >/dev/null 2>&1; then
-  echo "🛡️  Configuring UFW firewall rules (HTTP/HTTPS/SMTP/IMAP)..."
-  for port in 80/tcp 443/tcp 25/tcp 587/tcp 2525/tcp 143/tcp 993/tcp; do
-    ufw allow "$port" >/dev/null 2>&1 || true
-  done
-  if ufw status 2>/dev/null | grep -q "Status: active"; then
-    ufw reload >/dev/null 2>&1 || true
-  fi
-fi
-
-# 8. Ensure KumoMTA spool/logs directories are writable by kumod (uid 999)
-mkdir -p "${REPO_DIR}/deploy/docker/spool/mail" "${REPO_DIR}/deploy/docker/logs" "${REPO_DIR}/backend/data"
-chown -R 999:999 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
-chmod -R 775 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
-
-# 9. Build & launch containers
-echo "🚀 Building and starting HawkMTA stack..."
-cd "${REPO_DIR}/deploy/docker"
+echo "🚀 Building and starting all HawkMTA containers..."
+cd "${COMPOSE_DIR}"
 docker compose up -d --build
 docker builder prune -af >/dev/null 2>&1 || true
 
-PUB_IP="$(detect_public_ip)"
-echo ""
-echo "============================================================"
-docker ps --format "table {{.Names}}\t{{.Status}}"
-echo "============================================================"
-echo "✅ HawkMTA is live!"
-echo "   Web UI (HTTPS): https://${PUB_IP}"
-echo "   Web UI (HTTP) : http://${PUB_IP}"
-echo "   Credentials   : ${REPO_DIR}/cred.txt"
-echo "   Refresh SSL   : sudo bash ${REPO_DIR}/i.sh --ssl-only"
-echo "============================================================"
+print_summary

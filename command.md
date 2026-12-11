@@ -40,6 +40,21 @@ sudo bash /opt/hawkMTA/i.sh --update
 
 ---
 
+## 3b. Repair All Container Permissions & Restart (`--fix` / `--fix-kumo`)
+
+Fixes all bind-mount directories/files (`spool`, `logs` `999:999` for KumoMTA, `dovecot/users` file, `roundcube/entrypoint-custom.sh`, `.env`, UFW, SSL) and restarts all containers without rebuilding images:
+
+```bash
+sudo bash /opt/hawkMTA/i.sh --fix
+```
+
+Fix only KumoMTA (`mailops-mta` & `mailops-tsa`):
+```bash
+sudo bash /opt/hawkMTA/i.sh --fix-kumo
+```
+
+---
+
 ## 4. SSL Certificate Commands
 
 All certificates are installed to `deploy/docker/policy/tls.crt` and `deploy/docker/policy/tls.key`, and `mailops-gateway` + `mailops-dovecot` are restarted automatically.
