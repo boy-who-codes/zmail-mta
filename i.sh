@@ -101,7 +101,18 @@ fi
 # 6. Generate Universal IP SSL Certificate
 generate_universal_ip_ssl
 
-# 7. Build & launch containers
+# 7. Configure UFW firewall rules (if UFW is installed)
+if command -v ufw >/dev/null 2>&1; then
+  echo "🛡️  Configuring UFW firewall rules (HTTP/HTTPS/SMTP/IMAP)..."
+  for port in 22/tcp 80/tcp 443/tcp 25/tcp 587/tcp 2525/tcp 143/tcp 993/tcp; do
+    ufw allow "$port" >/dev/null 2>&1 || true
+  done
+  if ufw status 2>/dev/null | grep -q "Status: active"; then
+    ufw reload >/dev/null 2>&1 || true
+  fi
+fi
+
+# 8. Build & launch containers
 echo "🚀 Building and starting HawkMTA stack..."
 cd "${REPO_DIR}/deploy/docker"
 docker compose up -d --build
@@ -113,8 +124,8 @@ echo "============================================================"
 docker ps --format "table {{.Names}}\t{{.Status}}"
 echo "============================================================"
 echo "✅ HawkMTA is live!"
-echo "   HTTPS Gateway : https://${PUB_IP}"
-echo "   Web UI Direct : http://${PUB_IP}:3000"
+echo "   Web UI (HTTPS): https://${PUB_IP}"
+echo "   Web UI (HTTP) : http://${PUB_IP}"
 echo "   Credentials   : ${REPO_DIR}/cred.txt"
 echo "   Refresh SSL   : sudo bash ${REPO_DIR}/i.sh --ssl-only"
 echo "============================================================"
