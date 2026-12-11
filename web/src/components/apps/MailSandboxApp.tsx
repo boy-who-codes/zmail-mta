@@ -219,8 +219,8 @@ export const MailSandboxApp: React.FC = () => {
     try {
       setIsSending(true);
       await injectTestMessage(
-        "sandbox@hawkmta.local",
-        "client-verification@acme.com",
+        "sandbox@yourdomain.com",
+        "client-verification@example.com",
         "HawkMTA Operational Verification Seed Test"
       );
       await loadMessages();
@@ -733,13 +733,13 @@ export const MailSandboxApp: React.FC = () => {
                     </div>
                   ) : (
                     <pre className="p-4 rounded-xl bg-[#0a0b0e] border border-[#1e222d] text-[10px] font-mono text-[#8a8f98] overflow-auto">
-{`Received: from hawkmta (${selectedEmail.egress_ip || "127.0.0.1"}) by sandbox.hawkmta.local with ESMTP id ${selectedEmail.id};
+{`Received: from hawkmta (${selectedEmail.egress_ip || "127.0.0.1"}) by mail.${selectedEmail.sender?.split("@")[1] || "yourdomain.com"} with ESMTP id ${selectedEmail.id};
 Date: ${new Date(selectedEmail.created_at).toUTCString()}
 From: ${selectedEmail.sender}
 To: ${selectedEmail.recipient}
 Subject: ${selectedEmail.subject}
-Message-ID: <${selectedEmail.id}@hawkmta.local>
-Authentication-Results: sandbox.hawkmta.local; dkim=pass (2048-bit key); spf=pass; dmarc=pass
+Message-ID: <${selectedEmail.id}@${selectedEmail.sender?.split("@")[1] || "yourdomain.com"}>
+Authentication-Results: mail.${selectedEmail.sender?.split("@")[1] || "yourdomain.com"}; dkim=pass (2048-bit key); spf=pass; dmarc=pass
 X-HawkMTA-Status: ${selectedEmail.status}
 X-HawkMTA-Attempts: ${selectedEmail.attempts}
 Content-Type: text/html; charset=UTF-8`}

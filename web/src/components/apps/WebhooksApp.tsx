@@ -194,7 +194,7 @@ export const WebhooksApp: React.FC = () => {
       const msgs = [];
       for (let i = 1; i <= benchmarkCount; i++) {
         msgs.push({
-          from: "benchmark@mailops.local",
+          from: "benchmark@yourdomain.com",
           to: `subscriber-${i}@bench-test.com`,
           subject: `High-Velocity Stream Benchmark Batch Item #${i}`,
           text: "Message ingested through Redis Stream pipeline buffer.",

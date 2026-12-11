@@ -130,7 +130,7 @@ export const ContactsApp: React.FC = () => {
   const [formLastName, setFormLastName] = useState("");
   const [formCompany, setFormCompany] = useState("");
   const [formStage, setFormStage] = useState<Contact["stage"]>("Lead");
-  const [formList, setFormList] = useState("Enterprise Tier");
+  const [formList, setFormList] = useState("");
 
   const folders = [
     { name: "All Contacts", count: contacts.length },
@@ -437,16 +437,45 @@ export const ContactsApp: React.FC = () => {
 
               <div>
                 <label className="text-[11px] font-medium text-[#8a8f98] block mb-1">Audience Segment Folder</label>
-                <select
-                  value={formList}
-                  onChange={(e) => setFormList(e.target.value)}
-                  className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
-                >
-                  <option value="Enterprise Tier">Enterprise Tier</option>
-                  <option value="Q4 High-Touch">Q4 High-Touch</option>
-                  <option value="Developer Self-Serve">Developer Self-Serve</option>
-                  <option value="Inactive Re-engagement">Inactive Re-engagement</option>
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={formList}
+                    onChange={(e) => setFormList(e.target.value)}
+                    className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                  >
+                    {Array.from(
+                      new Set([
+                        ...contacts.map((c) => c.list).filter(Boolean),
+                        formList,
+                      ].filter(Boolean))
+                    ).length === 0 && (
+                      <option value="" disabled>No segments — click + to add</option>
+                    )}
+                    {Array.from(
+                      new Set([
+                        ...contacts.map((c) => c.list).filter(Boolean),
+                        formList,
+                      ].filter(Boolean))
+                    ).map((seg) => (
+                      <option key={seg} value={seg}>
+                        {seg}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const custom = prompt("Enter new Audience Segment name:");
+                      if (custom && custom.trim()) {
+                        setFormList(custom.trim());
+                      }
+                    }}
+                    title="Add new Audience Segment"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#141720] hover:bg-[#ff2e88] border border-[#262c3b] hover:border-[#ff2e88] text-[#fcfdff] hover:text-white text-xs font-bold transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 

@@ -1502,7 +1502,7 @@ export const MailboxesApp: React.FC = () => {
                     disabled={!!editingMailbox}
                     value={mbEmail}
                     onChange={(e) => setMbEmail(e.target.value)}
-                    placeholder="sarah@growth.hawkmta.local"
+                    placeholder="sender@yourdomain.com"
                     className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none disabled:opacity-50"
                   />
                 </div>

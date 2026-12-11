@@ -62,10 +62,10 @@ const STARTER_TEMPLATES: Array<Partial<Template>> = [
     <h1>Welcome aboard, {{first_name | 'Team Member'}}</h1>
     <p>Your dedicated egress pool has been initialized with automated IP warmup schedules and high-throughput KumoMTA shaping.</p>
     <p>Your primary account identifier is <code>{{account_id | 'acc_primary_01'}}</code>.</p>
-    <a href="{{cta_url | 'https://mailops.local/dashboard'}}" class="button">Launch Mission Control &rarr;</a>
+    <a href="{{cta_url | 'https://yourdomain.com/dashboard'}}" class="button">Launch Mission Control &rarr;</a>
     <div class="footer">
       Sent from high-velocity KumoMTA cluster in {{region | 'us-east-1'}}.<br>
-      <a href="{{unsubscribe_url | 'https://mailops.local/unsub'}}">One-Click Unsubscribe (RFC 8058)</a>
+      <a href="{{unsubscribe_url | 'https://yourdomain.com/unsub'}}">One-Click Unsubscribe (RFC 8058)</a>
     </div>
   </div>
 </body>
@@ -74,16 +74,16 @@ const STARTER_TEMPLATES: Array<Partial<Template>> = [
 
 Your dedicated egress pool is active.
 Account: {{account_id | 'acc_primary_01'}}
-Login URL: {{cta_url | 'https://mailops.local/dashboard'}}
+Login URL: {{cta_url | 'https://yourdomain.com/dashboard'}}
 
-Unsubscribe: {{unsubscribe_url | 'https://mailops.local/unsub'}}`,
+Unsubscribe: {{unsubscribe_url | 'https://yourdomain.com/unsub'}}`,
     sample_data: {
       first_name: "Alex",
       company: "Acme Cloud",
       account_id: "acc_live_9921",
-      cta_url: "https://mailops.local/console",
+      cta_url: "https://yourdomain.com/console",
       region: "us-east-1",
-      unsubscribe_url: "https://mailops.local/unsub?id=9921",
+      unsubscribe_url: "https://yourdomain.com/unsub?id=9921",
     },
   },
 ];

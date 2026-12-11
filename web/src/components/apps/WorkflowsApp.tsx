@@ -162,7 +162,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         status: "idle",
         runsCount: 0,
         config: {
-          sender: "alex@hawkmta.local (DKIM✓)",
+          sender: "alex@yourdomain.com (DKIM✓)",
           subject: "Welcome to HawkMTA Enterprise — Architecture Setup",
           template: "enterprise_welcome_v2",
           stopOnReply: true,
@@ -208,7 +208,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         status: "idle",
         runsCount: 0,
         config: {
-          sender: "solutions@hawkmta.local",
+          sender: "solutions@yourdomain.com",
           subject: "Schedule 1:1 KumoMTA shaping review with CTO",
           template: "onboarding_schedule_call",
           stopOnReply: true,
@@ -226,7 +226,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         status: "idle",
         runsCount: 0,
         config: {
-          sender: "alex@hawkmta.local",
+          sender: "alex@yourdomain.com",
           subject: "Quick reminder: Complete your reverse DNS setup",
           template: "onboarding_followup_reminder",
           stopOnReply: true,
@@ -278,7 +278,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         status: "idle",
         runsCount: 0,
         config: {
-          sender: "dev-rel@hawkmta.local",
+          sender: "dev-rel@yourdomain.com",
           subject: "Your HawkMTA API Key & Node.js / Go quickstart",
           template: "dev_quickstart",
           stopOnReply: false,
@@ -353,7 +353,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         status: "idle",
         runsCount: 0,
         config: {
-          sender: "postmaster@hawkmta.local",
+          sender: "postmaster@yourdomain.com",
           subject: "Keep your dedicated IP warmup schedule active",
           template: "warmup_alert",
         },
@@ -401,7 +401,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         status: "idle",
         runsCount: 0,
         config: {
-          sender: "security@hawkmta.local",
+          sender: "security@yourdomain.com",
           subject: "CRITICAL: DMARC Alignment Failure Detected",
           template: "security_alert",
         },
@@ -699,7 +699,7 @@ export const WorkflowsApp: React.FC = () => {
           status: "idle",
           runsCount: 0,
           config: {
-            sender: "team@hawkmta.local",
+            sender: "team@yourdomain.com",
             subject: "Hello from HawkMTA",
             template: "default_template",
           },
@@ -755,7 +755,7 @@ export const WorkflowsApp: React.FC = () => {
       config:
         item.type === "email"
           ? {
-              sender: "outbound@hawkmta.local",
+              sender: "outbound@yourdomain.com",
               subject: "Important update for {first_name}",
               template: "general_template",
               stopOnReply: true,

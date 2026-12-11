@@ -222,7 +222,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     ],
     uiMockup: {
       header: "Warmup Peer Dialogue Stream",
-      sub: "Active P2P Threads: alex@growth.hawkmta.local ⇄ sarah@growth.hawkmta.local",
+      sub: "Active P2P Threads: alex@yourdomain.com ⇄ sarah@yourdomain.com",
       stats: [
         { label: "Inbox Placement", value: "99.8%", color: "text-[#27a644]" },
         { label: "Spam Rescues", value: "100%", color: "text-[#fcfdff]" },
@@ -286,7 +286,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     ],
     uiMockup: {
       header: "Cryptographic Domain Authentication & RBL Shield",
-      sub: "Domain: growth.hawkmta.local • Reputation Score: 100% Clean",
+      sub: "Domain: yourdomain.com • Reputation Score: 100% Clean",
       stats: [
         { label: "SPF & DKIM", value: "2048-bit PASS", color: "text-[#27a644]" },
         { label: "DMARC Policy", value: "p=quarantine (ALIGN)", color: "text-[#27a644]" },
@@ -407,7 +407,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     ],
     uiMockup: {
       header: "HawkMTA Developer Terminal",
-      sub: "Session: admin@mailops.local • Connected to KumoMTA & Go Core",
+      sub: "Session: admin@yourdomain.com • Connected to KumoMTA & Go Core",
       stats: [
         { label: "MTA Socket", value: "kumomta:2525 (OK)", color: "text-[#27a644]" },
         { label: "CLI Engine", value: "Active", color: "text-white" },
