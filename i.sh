@@ -3,6 +3,8 @@
 # HawkMTA Fresh VPS Installer & Universal SSL Setup (2-Core / 2 GB RAM Safe)
 # Usage:
 #   git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh
+#   sudo bash /opt/hawkMTA/i.sh --fresh                                     # Wipe old containers/volumes/cache, pull latest, rebuild from scratch
+#   sudo bash /opt/hawkMTA/i.sh --update                                    # Pull latest code & rebuild containers (keeps DB, creds & SSL)
 #   sudo bash /opt/hawkMTA/i.sh --ssl-only                                  # Universal IP self-signed SAN cert
 #   sudo bash /opt/hawkMTA/i.sh --ssl meta-insyt.hawkmta.us.ci              # Let's Encrypt SSL for subdomain(s)
 #   sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci             # Add another subdomain to existing SAN cert
@@ -156,7 +158,24 @@ EOF
   echo "✅ Wildcard SSL active for https://*.${root_domain} (covers every client subdomain automatically!)"
 }
 
+FRESH_MODE=0
 case "${1:-}" in
+  --fresh)
+    FRESH_MODE=1
+    ;;
+  --update)
+    echo "🔄 Pulling latest code from origin/main and rebuilding containers..."
+    cd "${REPO_DIR}"
+    git fetch origin main
+    git reset --hard origin/main
+    chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
+    cd "${REPO_DIR}/deploy/docker"
+    docker compose up -d --build
+    docker builder prune -af >/dev/null 2>&1 || true
+    docker ps --format "table {{.Names}}\t{{.Status}}"
+    echo "✅ Update complete!"
+    exit 0
+    ;;
   --ssl-only)
     generate_universal_ip_ssl
     reload_tls_containers
@@ -235,6 +254,17 @@ fi
 
 cd "${REPO_DIR}"
 
+if [ "${FRESH_MODE}" -eq 1 ]; then
+  echo "🧹 --fresh enabled: deleting old containers, volumes, images, and resetting repo..."
+  if [ -d "${REPO_DIR}/deploy/docker" ]; then
+    (cd "${REPO_DIR}/deploy/docker" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
+  fi
+  docker system prune -af --volumes >/dev/null 2>&1 || true
+  git fetch origin main
+  git reset --hard origin/main
+  chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
+fi
+
 # 5. Configure Master Credentials (interactive if TTY, auto-generated if piped)
 if [ -n "${ADMIN_USER:-}" ] && [ -n "${ADMIN_PASS:-}" ]; then
   ./rotate-credentials.sh "${ADMIN_USER}" "${ADMIN_PASS}"
@@ -251,7 +281,7 @@ generate_universal_ip_ssl
 # 7. Configure UFW firewall rules (if UFW is installed)
 if command -v ufw >/dev/null 2>&1; then
   echo "🛡️  Configuring UFW firewall rules (HTTP/HTTPS/SMTP/IMAP)..."
-  for port in 22/tcp 80/tcp 443/tcp 25/tcp 587/tcp 2525/tcp 143/tcp 993/tcp; do
+  for port in 80/tcp 443/tcp 25/tcp 587/tcp 2525/tcp 143/tcp 993/tcp; do
     ufw allow "$port" >/dev/null 2>&1 || true
   done
   if ufw status 2>/dev/null | grep -q "Status: active"; then
