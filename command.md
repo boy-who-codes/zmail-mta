@@ -76,6 +76,31 @@ sudo bash /opt/hawkMTA/i.sh --uninstall
 
 ---
 
+## 3c. Backup, Restore, Doctor, Logs & ML Mode
+
+```bash
+# Backup Postgres, DKIM keys, SSL, .env & cred.txt
+sudo bash /opt/hawkMTA/i.sh --backup
+
+# Restore onto a new or wiped VPS
+sudo bash /opt/hawkMTA/i.sh --restore /opt/hawkmta-backups/hawkmta-backup-YYYYMMDD-HHMMSS.tar.gz
+
+# Pre-flight Port 25, PTR/FCrDNS & service health check
+sudo bash /opt/hawkMTA/i.sh --doctor
+
+# Import Cloudflare 15-year Origin Cert or commercial SSL
+sudo bash /opt/hawkMTA/i.sh --ssl-import /path/to/origin.crt /path/to/origin.key
+
+# Tail container logs (mailops-mta, mailops-backend, mailops-gateway, mailops-dovecot)
+sudo bash /opt/hawkMTA/i.sh --logs mailops-mta
+
+# Toggle Deep-Learning ML Transformers (4+ Core / 8GB+ vs 2 Core / 2-4GB)
+sudo bash /opt/hawkMTA/i.sh --ml-on
+sudo bash /opt/hawkMTA/i.sh --ml-off
+```
+
+---
+
 ## 4. SSL Certificate Commands
 
 All certificates are installed to `deploy/docker/policy/tls.crt` and `deploy/docker/policy/tls.key`, and `mailops-gateway` + `mailops-dovecot` are restarted automatically.

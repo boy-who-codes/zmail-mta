@@ -381,6 +381,172 @@ run_uninstall() {
   echo "✅ All HawkMTA containers, volumes, and Docker images removed."
 }
 
+run_backup() {
+  local out_dir="${1:-/opt/hawkmta-backups}"
+  mkdir -p "${out_dir}"
+  local ts
+  ts="$(date +%Y%m%d-%H%M%S)"
+  local tmp_dir
+  tmp_dir="$(mktemp -d)"
+  local archive="${out_dir}/hawkmta-backup-${ts}.tar.gz"
+
+  echo "💾 Creating HawkMTA backup..."
+  if docker ps --format '{{.Names}}' | grep -q '^mailops-postgres$'; then
+    local pg_user pg_db
+    pg_user="$(grep -E '^POSTGRES_USER=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
+    pg_db="$(grep -E '^POSTGRES_DB=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
+    pg_user="${pg_user:-hawkmta}"
+    pg_db="${pg_db:-hawkmta}"
+    docker exec mailops-postgres pg_dump -U "${pg_user}" "${pg_db}" > "${tmp_dir}/postgres.sql" 2>/dev/null || true
+  fi
+
+  mkdir -p "${tmp_dir}/files"
+  [ -d "${REPO_DIR}/backend/data" ] && cp -a "${REPO_DIR}/backend/data" "${tmp_dir}/files/backend-data"
+  [ -d "${CERT_DIR}" ] && cp -a "${CERT_DIR}" "${tmp_dir}/files/policy"
+  [ -f "${COMPOSE_DIR}/dovecot/users" ] && cp -a "${COMPOSE_DIR}/dovecot/users" "${tmp_dir}/files/dovecot-users"
+  [ -f "${COMPOSE_DIR}/.env" ] && cp -a "${COMPOSE_DIR}/.env" "${tmp_dir}/files/docker.env"
+  [ -f "${REPO_DIR}/cred.txt" ] && cp -a "${REPO_DIR}/cred.txt" "${tmp_dir}/files/cred.txt"
+
+  tar -czf "${archive}" -C "${tmp_dir}" .
+  rm -rf "${tmp_dir}"
+  chmod 600 "${archive}"
+  echo "✅ Backup saved: ${archive}"
+}
+
+run_restore() {
+  local archive="${1:-}"
+  if [ -z "${archive}" ] || [ ! -f "${archive}" ]; then
+    echo "❌ Usage: sudo bash $0 --restore /path/to/hawkmta-backup.tar.gz"
+    exit 1
+  fi
+  local tmp_dir
+  tmp_dir="$(mktemp -d)"
+  tar -xzf "${archive}" -C "${tmp_dir}"
+
+  echo "♻️  Restoring config, DKIM/SSL, credentials, and state..."
+  [ -d "${tmp_dir}/files/backend-data" ] && rm -rf "${REPO_DIR}/backend/data" && cp -a "${tmp_dir}/files/backend-data" "${REPO_DIR}/backend/data"
+  [ -d "${tmp_dir}/files/policy" ] && rm -rf "${CERT_DIR}" && cp -a "${tmp_dir}/files/policy" "${CERT_DIR}"
+  [ -f "${tmp_dir}/files/dovecot-users" ] && cp -a "${tmp_dir}/files/dovecot-users" "${COMPOSE_DIR}/dovecot/users"
+  [ -f "${tmp_dir}/files/docker.env" ] && cp -a "${tmp_dir}/files/docker.env" "${COMPOSE_DIR}/.env"
+  [ -f "${tmp_dir}/files/cred.txt" ] && cp -a "${tmp_dir}/files/cred.txt" "${REPO_DIR}/cred.txt"
+
+  prepare_runtime_files
+  cd "${COMPOSE_DIR}"
+  docker compose up -d postgres
+  sleep 4
+
+  if [ -f "${tmp_dir}/postgres.sql" ] && [ -s "${tmp_dir}/postgres.sql" ]; then
+    local pg_user pg_db
+    pg_user="$(grep -E '^POSTGRES_USER=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
+    pg_db="$(grep -E '^POSTGRES_DB=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
+    pg_user="${pg_user:-hawkmta}"
+    pg_db="${pg_db:-hawkmta}"
+    echo "🗄️  Restoring Postgres database..."
+    docker exec -i mailops-postgres psql -U "${pg_user}" -d "${pg_db}" < "${tmp_dir}/postgres.sql" >/dev/null
+  fi
+
+  rm -rf "${tmp_dir}"
+  docker compose up -d --remove-orphans
+  docker restart mailops-backend mailops-mta mailops-dovecot mailops-gateway mailops-web >/dev/null 2>&1 || true
+  echo "✅ Restore complete!"
+}
+
+run_doctor() {
+  local pub_ip ptr fwd
+  pub_ip="$(detect_public_ip)"
+  echo ""
+  echo "============================================================"
+  echo "   HawkMTA Pre-Flight Deliverability & Network Doctor"
+  echo "============================================================"
+  echo "   Public IP : ${pub_ip}"
+
+  if command -v dig >/dev/null 2>&1; then
+    ptr="$(dig +short -x "${pub_ip}" | sed 's/\.$//' | head -n 1 || true)"
+    fwd="$( [ -n "$ptr" ] && dig +short A "$ptr" | head -n 1 || true )"
+  else
+    ptr="$(getent hosts "${pub_ip}" | awk '{print $2}' | head -n 1 || true)"
+    fwd="$( [ -n "$ptr" ] && getent ahostsv4 "$ptr" | awk '{print $1; exit}' || true )"
+  fi
+  echo "   PTR (rDNS): ${ptr:-NONE}"
+  if [ -n "$ptr" ] && [ "$fwd" = "$pub_ip" ]; then
+    echo "   FCrDNS    : ✅ MATCHED (${ptr} -> ${fwd})"
+  else
+    echo "   FCrDNS    : ⚠️  UNMATCHED (set PTR in VPS panel + grey-cloud A record)"
+  fi
+
+  echo "------------------------------------------------------------"
+  echo "   Outbound Port 25 Egress:"
+  for target in "aspmx.l.google.com:25|Gmail MX" "mta5.am0.yahoodns.net:25|Yahoo MX" "mx01.mail.icloud.com:25|Apple iCloud MX"; do
+    local hostport="${target%%|*}"
+    local label="${target##*|}"
+    local h="${hostport%%:*}"
+    local p="${hostport##*:}"
+    if timeout 4 bash -c "</dev/tcp/${h}/${p}" 2>/dev/null; then
+      echo "     ✅ ${label} (${hostport}) : OPEN"
+    else
+      echo "     ❌ ${label} (${hostport}) : BLOCKED / TIMED OUT"
+    fi
+  done
+
+  echo "------------------------------------------------------------"
+  echo "   Core Services:"
+  echo -n "     Gateway /healthz : "
+  curl -sk --max-time 3 https://127.0.0.1/healthz || echo "UNREACHABLE"
+  echo -n "     Redis PING       : "
+  docker exec mailops-redis redis-cli PING 2>/dev/null || echo "UNREACHABLE"
+  echo -n "     Postgres         : "
+  docker exec mailops-postgres pg_isready -U hawkmta 2>/dev/null || echo "UNREACHABLE"
+  echo "============================================================"
+}
+
+import_custom_ssl() {
+  local crt_path="${1:-}"
+  local key_path="${2:-}"
+  if [ -z "$crt_path" ] || [ -z "$key_path" ] || [ ! -f "$crt_path" ] || [ ! -f "$key_path" ]; then
+    echo "❌ Usage: sudo bash $0 --ssl-import /path/to/origin.crt /path/to/origin.key"
+    exit 1
+  fi
+  openssl x509 -in "$crt_path" -noout >/dev/null
+  openssl pkey -in "$key_path" -noout >/dev/null
+  mkdir -p "${CERT_DIR}"
+  cp "$crt_path" "${CERT_DIR}/tls.crt"
+  cp "$key_path" "${CERT_DIR}/tls.key"
+  chmod 644 "${CERT_DIR}/tls.crt"
+  chown root:999 "${CERT_DIR}/tls.key"
+  chmod 640 "${CERT_DIR}/tls.key"
+  reload_tls_containers
+  docker restart mailops-mta >/dev/null 2>&1 || true
+  echo "✅ Custom SSL certificate installed and services reloaded."
+}
+
+toggle_ml_transformers() {
+  local mode="$1"
+  touch "${COMPOSE_DIR}/.env"
+  sed -i '/^ML_ENABLE_TRANSFORMERS=/d' "${COMPOSE_DIR}/.env"
+  echo "ML_ENABLE_TRANSFORMERS=${mode}" >> "${COMPOSE_DIR}/.env"
+  cd "${COMPOSE_DIR}"
+  docker compose up -d ml
+  echo "✅ ML_ENABLE_TRANSFORMERS set to ${mode} (mailops-ml recreated)."
+}
+
+show_service_logs() {
+  local svc="${1:-}"
+  if [ -z "$svc" ]; then
+    echo "Services: 1) mailops-mta  2) mailops-backend  3) mailops-gateway  4) mailops-dovecot  5) mailops-roundcube  6) mailops-web"
+    read -r -p "Pick [1-6]: " sidx
+    case "$sidx" in
+      1) svc="mailops-mta" ;;
+      2) svc="mailops-backend" ;;
+      3) svc="mailops-gateway" ;;
+      4) svc="mailops-dovecot" ;;
+      5) svc="mailops-roundcube" ;;
+      6) svc="mailops-web" ;;
+      *) echo "Invalid selection."; return ;;
+    esac
+  fi
+  docker logs --tail 50 "$svc" 2>&1 || true
+}
+
 show_menu() {
   while true; do
     local pub_ip cpu_cores mem_info disk_info up_count primary_dom ssl_sub
@@ -412,10 +578,16 @@ show_menu() {
     echo "   9) Rotate Admin Credentials (rotate-credentials.sh)"
     echo "  10) Live Container Status & SSL Health"
     echo "  11) Cleanup Docker Cache & Old Logs (--cleanup: safe prune)"
-    echo "  12) Full Uninstall / Wipe Containers & Data (--uninstall)"
+    echo "  12) Backup DB, Creds, DKIM & SSL (--backup)"
+    echo "  13) Restore from Backup (--restore)"
+    echo "  14) Pre-Flight Port 25 & rDNS Doctor (--doctor)"
+    echo "  15) Import Custom / Cloudflare Origin SSL (--ssl-import)"
+    echo "  16) View Container Logs (--logs)"
+    echo "  17) Toggle ML Transformers ON/OFF (--ml-on / --ml-off)"
+    echo "  18) Full Uninstall / Wipe Containers & Data (--uninstall)"
     echo "   0) Exit"
     echo "============================================================"
-    read -r -p "Select an option [0-12]: " choice
+    read -r -p "Select an option [0-18]: " choice
     case "$choice" in
       1)
         run_full_install 0
@@ -468,6 +640,33 @@ show_menu() {
         run_cleanup
         ;;
       12)
+        read -r -p "Backup directory [/opt/hawkmta-backups]: " bdir
+        run_backup "${bdir:-/opt/hawkmta-backups}"
+        ;;
+      13)
+        read -r -p "Path to backup .tar.gz: " bfile
+        [ -n "$bfile" ] && run_restore "$bfile"
+        ;;
+      14)
+        run_doctor
+        ;;
+      15)
+        read -r -p "Path to certificate (.crt/.pem): " cpath
+        read -r -p "Path to private key (.key): " kpath
+        [ -n "$cpath" ] && [ -n "$kpath" ] && import_custom_ssl "$cpath" "$kpath"
+        ;;
+      16)
+        show_service_logs
+        ;;
+      17)
+        read -r -p "Deep-Learning ML Transformers [1] ON (4+ Core / 8GB+)  [2] OFF (2 Core / 2-4GB): " mlc
+        if [ "$mlc" = "1" ]; then
+          toggle_ml_transformers "true"
+        else
+          toggle_ml_transformers "false"
+        fi
+        ;;
+      18)
         read -r -p "⚠️  This stops and deletes ALL HawkMTA containers, DB volumes, and images. Type YES to confirm: " uconfirm
         if [ "$uconfirm" = "YES" ]; then
           run_uninstall
@@ -480,7 +679,7 @@ show_menu() {
         exit 0
         ;;
       *)
-        echo "Invalid option. Enter 0-12."
+        echo "Invalid option. Enter 0-18."
         ;;
     esac
   done
@@ -518,6 +717,34 @@ case "${1:-}" in
     ;;
   --uninstall)
     run_uninstall
+    exit 0
+    ;;
+  --backup)
+    run_backup "${2:-/opt/hawkmta-backups}"
+    exit 0
+    ;;
+  --restore)
+    run_restore "${2:-}"
+    exit 0
+    ;;
+  --doctor)
+    run_doctor
+    exit 0
+    ;;
+  --ssl-import)
+    import_custom_ssl "${2:-}" "${3:-}"
+    exit 0
+    ;;
+  --logs)
+    show_service_logs "${2:-}"
+    exit 0
+    ;;
+  --ml-on)
+    toggle_ml_transformers "true"
+    exit 0
+    ;;
+  --ml-off)
+    toggle_ml_transformers "false"
     exit 0
     ;;
   --update)
