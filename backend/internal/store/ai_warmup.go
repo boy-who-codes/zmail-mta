@@ -23,7 +23,7 @@ var (
 	aiWarmupLoaded   bool
 	aiWarmupThreads  = make([]models.AIWarmupThread, 0)
 	aiWarmupSettings = models.AIWarmupSettings{
-		Enabled:              false,
+		Enabled:              true,
 		DailyExchangeTarget:  15,
 		ReplyRateTarget:      45,
 		EnableSpamProtection: true,
