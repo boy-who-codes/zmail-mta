@@ -170,6 +170,9 @@ case "${1:-}" in
     git reset --hard origin/main
     chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
     cd "${REPO_DIR}/deploy/docker"
+    mkdir -p "${REPO_DIR}/deploy/docker/spool/mail" "${REPO_DIR}/deploy/docker/logs" "${REPO_DIR}/backend/data"
+    chown -R 999:999 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
+    chmod -R 775 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
     docker compose up -d --build
     docker builder prune -af >/dev/null 2>&1 || true
     docker ps --format "table {{.Names}}\t{{.Status}}"
@@ -289,7 +292,12 @@ if command -v ufw >/dev/null 2>&1; then
   fi
 fi
 
-# 8. Build & launch containers
+# 8. Ensure KumoMTA spool/logs directories are writable by kumod (uid 999)
+mkdir -p "${REPO_DIR}/deploy/docker/spool/mail" "${REPO_DIR}/deploy/docker/logs" "${REPO_DIR}/backend/data"
+chown -R 999:999 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
+chmod -R 775 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
+
+# 9. Build & launch containers
 echo "🚀 Building and starting HawkMTA stack..."
 cd "${REPO_DIR}/deploy/docker"
 docker compose up -d --build
