@@ -167,5 +167,22 @@ func (s *Store) AuthenticateSMTP(username, password string) (bool, string, error
 		}
 	}
 
+	// 3. Check Mailboxes (Roundcube / IMAP / Thunderbird sending with mailbox email & password)
+	for _, mb := range s.mailboxes {
+		if strings.EqualFold(mb.Email, cleanUser) || (mb.SMTPUser != "" && strings.EqualFold(mb.SMTPUser, cleanUser)) {
+			if !mb.Enabled {
+				return false, "", fmt.Errorf("mailbox '%s' is disabled", cleanUser)
+			}
+			if (mb.Password != "" && mb.Password == cleanPass) || (mb.PasswordHash != "" && mb.PasswordHash == providedHash) {
+				pool := mb.IPPoolID
+				if pool == "" {
+					pool = "default"
+				}
+				return true, pool, nil
+			}
+			return false, "", errors.New("invalid password")
+		}
+	}
+
 	return false, "", errors.New("user not found or invalid credentials")
 }
