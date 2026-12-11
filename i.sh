@@ -109,9 +109,11 @@ prepare_runtime_files() {
     rm -rf "${REPO_DIR}/cred.txt"
   fi
 
-  # KumoMTA (kumod) runs as uid 999:999 inside mailops-mta & mailops-tsa
+  # KumoMTA (kumod) runs as uid 999:999; Dovecot (vmail) runs as uid 5000:5000
   chown -R 999:999 "${COMPOSE_DIR}/spool" "${COMPOSE_DIR}/logs"
   chmod -R 775 "${COMPOSE_DIR}/spool" "${COMPOSE_DIR}/logs"
+  chown -R 5000:5000 "${COMPOSE_DIR}/spool/mail"
+  chmod -R 777 "${COMPOSE_DIR}/spool/mail"
   chmod -R 775 "${REPO_DIR}/backend/data"
 
   # Ensure Roundcube post-setup hook is executable
