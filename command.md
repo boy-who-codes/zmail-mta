@@ -4,12 +4,22 @@ All installation, update, wipe/rebuild, credential rotation, and SSL commands ar
 
 ---
 
+## 0. Interactive Universal Operations Menu (Recommended)
+
+Run `i.sh` with no flags (or `--menu`) to open the interactive multi-client CLI manager (Install, Fresh Wipe, Update, Fix, Domain/SSL Switch, Cloudflare Wildcard, Credential Rotation, Live Status):
+
+```bash
+sudo bash /opt/hawkMTA/i.sh
+```
+
+---
+
 ## 1. Fresh VPS Install (2-Core / 2 GB RAM Safe)
 
 Clones the repository, creates a 2 GB swapfile (if none exists), installs Docker & dependencies, configures admin credentials, generates a universal IP SSL certificate, configures UFW ports (`80, 443, 25, 587, 2525, 143, 993`), and builds/starts all containers:
 
 ```bash
-git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh
+git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh --install
 ```
 
 Non-interactive (pass admin username & password via env):

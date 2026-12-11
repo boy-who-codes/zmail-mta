@@ -3,11 +3,13 @@
 # HawkMTA Universal All-In-One Installer, Repair & SSL Manager (2GB RAM Safe)
 #
 # Usage:
-#   Fresh install:
-#     git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh
+#   Interactive CLI Menu (default when run with no flags in a terminal):
+#     sudo bash /opt/hawkMTA/i.sh
+#     sudo bash /opt/hawkMTA/i.sh --menu
 #
-#   Fresh wipe & rebuild (deletes old containers/volumes/cache, pulls latest):
-#     sudo bash /opt/hawkMTA/i.sh --fresh
+#   Direct CLI Flags (for automation / headless use):
+#     sudo bash /opt/hawkMTA/i.sh --install                                   # Full fresh install
+#     sudo bash /opt/hawkMTA/i.sh --fresh                                     # Wipe old containers/volumes/cache, pull latest, rebuild from scratch
 #
 #   Update code & rebuild (keeps DB, cred.txt & SSL):
 #     sudo bash /opt/hawkMTA/i.sh --update
@@ -301,13 +303,168 @@ print_summary() {
   echo "============================================================"
 }
 
+show_status_and_health() {
+  local pub_ip
+  pub_ip="$(detect_public_ip)"
+  echo ""
+  echo "============================================================"
+  echo "  HawkMTA Container Status (Public IP: ${pub_ip})"
+  echo "============================================================"
+  docker ps -a --filter "name=mailops-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+  echo "------------------------------------------------------------"
+  echo -n "  Gateway HTTPS /healthz : "
+  curl -sk --max-time 3 https://127.0.0.1/healthz || echo "unreachable"
+  if [ -f "${CERT_DIR}/tls.crt" ]; then
+    echo "  Active SSL Cert        : $(openssl x509 -in "${CERT_DIR}/tls.crt" -noout -subject -enddate 2>/dev/null | tr '\n' ' ')"
+  fi
+  echo "============================================================"
+}
+
+run_full_install() {
+  local fresh_mode="${1:-0}"
+  ensure_swap
+  install_deps
+
+  if [ ! -f "${REPO_DIR}/rotate-credentials.sh" ]; then
+    echo "📥 Cloning HawkMTA into ${REPO_DIR}..."
+    git clone https://github.com/boy-who-codes/zmail-mta.git "${REPO_DIR}"
+  fi
+
+  cd "${REPO_DIR}"
+
+  if [ "${fresh_mode}" -eq 1 ]; then
+    echo "🧹 --fresh: wiping old containers, volumes, images, and resetting repo..."
+    if [ -d "${COMPOSE_DIR}" ]; then
+      (cd "${COMPOSE_DIR}" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
+    fi
+    docker system prune -af --volumes >/dev/null 2>&1 || true
+    git fetch origin main
+    git reset --hard origin/main
+    chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
+  fi
+
+  prepare_runtime_files
+  ensure_credentials "$([ "${fresh_mode}" -eq 1 ] && echo force || echo keep)"
+
+  if [ ! -f "${CERT_DIR}/tls.crt" ] || [ ! -f "${CERT_DIR}/tls.key" ] || [ "${fresh_mode}" -eq 1 ]; then
+    generate_universal_ip_ssl
+  fi
+
+  configure_ufw
+
+  echo "🚀 Building and starting all HawkMTA containers..."
+  cd "${COMPOSE_DIR}"
+  docker compose up -d --build
+  docker builder prune -af >/dev/null 2>&1 || true
+
+  print_summary
+}
+
+show_menu() {
+  while true; do
+    local pub_ip
+    pub_ip="$(detect_public_ip)"
+    echo ""
+    echo "============================================================"
+    echo "   HawkMTA Universal Production Manager  (IP: ${pub_ip})"
+    echo "============================================================"
+    echo "  1) Fresh Install (Stack + 2GB Swap + UFW + Universal SSL)"
+    echo "  2) Clean Wipe & Rebuild (--fresh: deletes old data/cache)"
+    echo "  3) Update Code & Rebuild (--update: keeps DB, creds & SSL)"
+    echo "  4) Repair All Containers & Permissions (--fix: fast restart)"
+    echo "  5) Set / Switch Client Domain + SSL (--set-domain)"
+    echo "  6) Issue Cloudflare Wildcard SSL (*.domain) (--ssl-cf)"
+    echo "  7) Issue / Add Subdomain SSL (--ssl / --ssl-add)"
+    echo "  8) Refresh Universal IP Self-Signed SSL (--ssl-only)"
+    echo "  9) Rotate Admin Credentials (rotate-credentials.sh)"
+    echo " 10) Live Container Status & SSL Health"
+    echo "  0) Exit"
+    echo "============================================================"
+    read -r -p "Select an option [0-10]: " choice
+    case "$choice" in
+      1)
+        run_full_install 0
+        ;;
+      2)
+        read -r -p "⚠️  This deletes all containers, DB volumes, and cache. Continue? [y/N]: " confirm
+        if [[ "$confirm" =~ ^[Yy]$ ]]; then
+          run_full_install 1
+        else
+          echo "Cancelled."
+        fi
+        ;;
+      3)
+        bash "$0" --update
+        ;;
+      4)
+        bash "$0" --fix
+        ;;
+      5)
+        read -r -p "Enter client domain/subdomain (e.g. mail.client.com): " dom
+        read -r -p "Admin email for Let's Encrypt [admin@${dom}]: " em
+        [ -n "$dom" ] && bash "$0" --set-domain "$dom" "${em:-admin@${dom}}"
+        ;;
+      6)
+        read -r -p "Enter root domain (e.g. hawkmta.us.ci): " rdom
+        read -r -s -p "Enter Cloudflare DNS API Token: " cftok
+        echo ""
+        read -r -p "Admin email [admin@${rdom}]: " em
+        [ -n "$rdom" ] && [ -n "$cftok" ] && bash "$0" --ssl-cf "$rdom" "$cftok" "${em:-admin@${rdom}}"
+        ;;
+      7)
+        read -r -p "Mode: [1] New SAN cert (--ssl)  [2] Add to existing (--ssl-add): " smode
+        read -r -p "Enter subdomain(s) (comma-separated): " sdoms
+        if [ "$smode" = "2" ]; then
+          [ -n "$sdoms" ] && bash "$0" --ssl-add "$sdoms"
+        else
+          [ -n "$sdoms" ] && bash "$0" --ssl "$sdoms"
+        fi
+        ;;
+      8)
+        bash "$0" --ssl-only
+        ;;
+      9)
+        cd "${REPO_DIR}" && ./rotate-credentials.sh
+        ;;
+      10)
+        show_status_and_health
+        ;;
+      0)
+        echo "Bye!"
+        exit 0
+        ;;
+      *)
+        echo "Invalid option. Enter 0-10."
+        ;;
+    esac
+  done
+}
+
 # ==============================================================================
 # Command Dispatch
 # ==============================================================================
-FRESH_MODE=0
+if [ $# -eq 0 ]; then
+  if [ -t 0 ]; then
+    show_menu
+    exit 0
+  else
+    run_full_install 0
+    exit 0
+  fi
+fi
+
 case "${1:-}" in
+  --menu)
+    show_menu
+    exit 0
+    ;;
+  --install)
+    run_full_install 0
+    exit 0
+    ;;
   --fresh)
-    FRESH_MODE=1
+    run_full_install 1
+    exit 0
     ;;
   --update)
     echo "🔄 Updating HawkMTA from origin/main and rebuilding..."
@@ -403,43 +560,3 @@ case "${1:-}" in
     exit 0
     ;;
 esac
-
-# ==============================================================================
-# Full Install / --fresh Flow
-# ==============================================================================
-ensure_swap
-install_deps
-
-if [ ! -f "${REPO_DIR}/rotate-credentials.sh" ]; then
-  echo "📥 Cloning HawkMTA into ${REPO_DIR}..."
-  git clone https://github.com/boy-who-codes/zmail-mta.git "${REPO_DIR}"
-fi
-
-cd "${REPO_DIR}"
-
-if [ "${FRESH_MODE}" -eq 1 ]; then
-  echo "🧹 --fresh: wiping old containers, volumes, images, and resetting repo..."
-  if [ -d "${COMPOSE_DIR}" ]; then
-    (cd "${COMPOSE_DIR}" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
-  fi
-  docker system prune -af --volumes >/dev/null 2>&1 || true
-  git fetch origin main
-  git reset --hard origin/main
-  chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
-fi
-
-prepare_runtime_files
-ensure_credentials "$([ "${FRESH_MODE}" -eq 1 ] && echo force || echo keep)"
-
-if [ ! -f "${CERT_DIR}/tls.crt" ] || [ ! -f "${CERT_DIR}/tls.key" ] || [ "${FRESH_MODE}" -eq 1 ]; then
-  generate_universal_ip_ssl
-fi
-
-configure_ufw
-
-echo "🚀 Building and starting all HawkMTA containers..."
-cd "${COMPOSE_DIR}"
-docker compose up -d --build
-docker builder prune -af >/dev/null 2>&1 || true
-
-print_summary
