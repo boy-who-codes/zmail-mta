@@ -5,6 +5,7 @@
 #   git clone https://github.com/boy-who-codes/zmail-mta.git /opt/hawkMTA && sudo bash /opt/hawkMTA/i.sh
 #   sudo bash /opt/hawkMTA/i.sh --fresh                                     # Wipe old containers/volumes/cache, pull latest, rebuild from scratch
 #   sudo bash /opt/hawkMTA/i.sh --update                                    # Pull latest code & rebuild containers (keeps DB, creds & SSL)
+#   sudo bash /opt/hawkMTA/i.sh --fix-kumo                                  # Fix KumoMTA spool/logs permissions & restart mailops-mta
 #   sudo bash /opt/hawkMTA/i.sh --ssl-only                                  # Universal IP self-signed SAN cert
 #   sudo bash /opt/hawkMTA/i.sh --ssl meta-insyt.hawkmta.us.ci              # Let's Encrypt SSL for subdomain(s)
 #   sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci             # Add another subdomain to existing SAN cert
@@ -177,6 +178,15 @@ case "${1:-}" in
     docker builder prune -af >/dev/null 2>&1 || true
     docker ps --format "table {{.Names}}\t{{.Status}}"
     echo "✅ Update complete!"
+    exit 0
+    ;;
+  --fix-kumo)
+    echo "🔧 Fixing KumoMTA spool/logs permissions (uid 999:999) and restarting mailops-mta..."
+    mkdir -p "${REPO_DIR}/deploy/docker/spool/mail" "${REPO_DIR}/deploy/docker/logs" "${REPO_DIR}/backend/data"
+    chown -R 999:999 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
+    chmod -R 775 "${REPO_DIR}/deploy/docker/spool" "${REPO_DIR}/deploy/docker/logs"
+    docker restart mailops-mta mailops-tsa >/dev/null 2>&1 || true
+    docker ps --filter "name=mailops-mta" --format "table {{.Names}}\t{{.Status}}"
     exit 0
     ;;
   --ssl-only)
