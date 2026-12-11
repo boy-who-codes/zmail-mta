@@ -163,6 +163,8 @@ export const CampaignsApp: React.FC = () => {
       if (mbPoolList && mbPoolList.length > 0 && !selectedPoolId) {
         setSelectedPoolId(mbPoolList[0].id);
         setSelectedStrategy(mbPoolList[0].strategy);
+      } else if (!mbPoolList || mbPoolList.length === 0) {
+        setSenderMode("single");
       }
     } catch (err) {
       console.error("Failed loading campaign dependencies:", err);

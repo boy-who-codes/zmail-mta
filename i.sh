@@ -121,6 +121,15 @@ prepare_runtime_files() {
     chmod +x "${COMPOSE_DIR}/roundcube/entrypoint-custom.sh"
   fi
 
+  # Ensure tls.key is readable by both root (nginx/dovecot) and kumod (gid 999)
+  if [ -f "${CERT_DIR}/tls.key" ]; then
+    chown root:999 "${CERT_DIR}/tls.key"
+    chmod 640 "${CERT_DIR}/tls.key"
+  fi
+  if [ -f "${CERT_DIR}/tls.crt" ]; then
+    chmod 644 "${CERT_DIR}/tls.crt"
+  fi
+
   # Populate deploy/docker/.env with PUBLIC_IP & low-RAM safe ML default
   local pub_ip
   pub_ip="$(detect_public_ip)"
@@ -166,8 +175,9 @@ generate_universal_ip_ssl() {
     -out "${CERT_DIR}/tls.crt" \
     -subj "/CN=${pub_ip}" \
     -addext "subjectAltName=IP:${pub_ip},IP:127.0.0.1,DNS:localhost"
-  chmod 600 "${CERT_DIR}/tls.key"
   chmod 644 "${CERT_DIR}/tls.crt"
+  chown root:999 "${CERT_DIR}/tls.key"
+  chmod 640 "${CERT_DIR}/tls.key"
   echo "✅ TLS certificate written to ${CERT_DIR}/tls.crt"
 }
 
@@ -194,7 +204,8 @@ if [ -f "/etc/letsencrypt/live/${cert_name}/fullchain.pem" ]; then
   cp "/etc/letsencrypt/live/${cert_name}/fullchain.pem" "${CERT_DIR}/tls.crt"
   cp "/etc/letsencrypt/live/${cert_name}/privkey.pem" "${CERT_DIR}/tls.key"
   chmod 644 "${CERT_DIR}/tls.crt"
-  chmod 600 "${CERT_DIR}/tls.key"
+  chown root:999 "${CERT_DIR}/tls.key"
+  chmod 640 "${CERT_DIR}/tls.key"
   docker restart mailops-gateway mailops-dovecot >/dev/null 2>&1 || true
 fi
 EOF
@@ -226,7 +237,8 @@ issue_letsencrypt_domains() {
   cp "/etc/letsencrypt/live/hawkmta-san/fullchain.pem" "${CERT_DIR}/tls.crt"
   cp "/etc/letsencrypt/live/hawkmta-san/privkey.pem" "${CERT_DIR}/tls.key"
   chmod 644 "${CERT_DIR}/tls.crt"
-  chmod 600 "${CERT_DIR}/tls.key"
+  chown root:999 "${CERT_DIR}/tls.key"
+  chmod 640 "${CERT_DIR}/tls.key"
   echo "$domains_csv" > "${CERT_DIR}/ssl-domains.txt"
   install_le_deploy_hook "hawkmta-san"
 
@@ -266,7 +278,8 @@ EOF
   cp "/etc/letsencrypt/live/hawkmta-wildcard/fullchain.pem" "${CERT_DIR}/tls.crt"
   cp "/etc/letsencrypt/live/hawkmta-wildcard/privkey.pem" "${CERT_DIR}/tls.key"
   chmod 644 "${CERT_DIR}/tls.crt"
-  chmod 600 "${CERT_DIR}/tls.key"
+  chown root:999 "${CERT_DIR}/tls.key"
+  chmod 640 "${CERT_DIR}/tls.key"
   install_le_deploy_hook "hawkmta-wildcard"
   reload_tls_containers
   echo "✅ Wildcard SSL active for https://*.${root_domain} (covers every client subdomain!)"

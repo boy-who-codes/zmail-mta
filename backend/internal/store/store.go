@@ -326,6 +326,7 @@ func NewStore(dataFile string) *Store {
 		s.syncShapingTomlLocked()
 	}
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	ml.SetTransformersEnabled(s.systemSettings.EnableMLTransformers)
 	go ml.SyncSidecarToggle(s.systemSettings.EnableMLTransformers)
 	s.saveCh = make(chan struct{}, 1)
@@ -1106,6 +1107,7 @@ func (s *Store) AddIPPool(name, poolType string, ips []string) *models.IPPool {
 		}
 	}
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	s.saveLocked()
 	return &pool
 }
@@ -1135,6 +1137,7 @@ func (s *Store) UpdateIPPool(pool models.IPPool) error {
 	}
 	s.pools[pool.ID] = existing
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	s.saveLocked()
 	return nil
 }
@@ -1148,6 +1151,7 @@ func (s *Store) DeleteIPPool(id string) error {
 	}
 	delete(s.pools, id)
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	s.saveLocked()
 	return nil
 }
@@ -1180,6 +1184,7 @@ func (s *Store) AddSendingIP(ip models.SendingIP) error {
 	}
 	s.ips[ip.IP] = ip
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	s.saveLocked()
 	return nil
 }
@@ -1209,6 +1214,7 @@ func (s *Store) UpdateSendingIP(ip models.SendingIP) error {
 	}
 	s.ips[ip.IP] = existing
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	s.saveLocked()
 	return nil
 }
@@ -1222,6 +1228,7 @@ func (s *Store) DeleteSendingIP(ipStr string) error {
 	}
 	delete(s.ips, ipStr)
 	s.syncSourcesTomlLocked()
+	s.syncDovecotUsersLocked()
 	s.saveLocked()
 	return nil
 }
