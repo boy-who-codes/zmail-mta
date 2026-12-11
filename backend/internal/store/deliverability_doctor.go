@@ -35,12 +35,13 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 	go func() {
 		defer wg.Done()
 		targets := []struct {
-			Host     string
+			Domain   string
+			Fallback string
 			Provider string
 		}{
-			{Host: "aspmx.l.google.com:25", Provider: "Google Workspace / Gmail MX"},
-			{Host: "mta5.am0.yahoodns.net:25", Provider: "Yahoo Mail MX"},
-			{Host: "mx01.mail.icloud.com:25", Provider: "Apple iCloud Mail MX"},
+			{Domain: "gmail.com", Fallback: "gmail-smtp-in.l.google.com", Provider: "Google Workspace / Gmail MX"},
+			{Domain: "yahoo.com", Fallback: "mta5.am0.yahoodns.net", Provider: "Yahoo Mail MX"},
+			{Domain: "icloud.com", Fallback: "mx01.mail.icloud.com", Provider: "Apple iCloud Mail MX"},
 		}
 
 		var targetWg sync.WaitGroup
@@ -48,8 +49,21 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 
 		for idx, t := range targets {
 			targetWg.Add(1)
-			go func(i int, host, prov string) {
+			go func(i int, domain, fallback, prov string) {
 				defer targetWg.Done()
+				mxHost := fallback
+				if mxRecords, mxErr := net.DefaultResolver.LookupMX(ctx, domain); mxErr == nil && len(mxRecords) > 0 {
+					best := mxRecords[0]
+					for _, rec := range mxRecords[1:] {
+						if rec.Pref < best.Pref {
+							best = rec
+						}
+					}
+					if trimmed := strings.TrimSuffix(best.Host, "."); trimmed != "" {
+						mxHost = trimmed
+					}
+				}
+				host := net.JoinHostPort(mxHost, "25")
 				t0 := time.Now()
 				res := models.PortTargetTest{
 					Target:   host,
@@ -75,7 +89,7 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 					res.Banner = strings.TrimSpace(banner)
 				}
 				targetResults[i] = res
-			}(idx, t.Host, t.Provider)
+			}(idx, t.Domain, t.Fallback, t.Provider)
 		}
 		targetWg.Wait()
 

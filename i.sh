@@ -475,16 +475,22 @@ run_doctor() {
   fi
 
   echo "------------------------------------------------------------"
-  echo "   Outbound Port 25 Egress:"
-  for target in "aspmx.l.google.com:25|Gmail MX" "mta5.am0.yahoodns.net:25|Yahoo MX" "mx01.mail.icloud.com:25|Apple iCloud MX"; do
-    local hostport="${target%%|*}"
-    local label="${target##*|}"
-    local h="${hostport%%:*}"
-    local p="${hostport##*:}"
-    if timeout 4 bash -c "</dev/tcp/${h}/${p}" 2>/dev/null; then
-      echo "     ✅ ${label} (${hostport}) : OPEN"
+  echo "   Outbound Port 25 Egress (Live MX Lookup):"
+  for target in "gmail.com|gmail-smtp-in.l.google.com|Gmail MX" "yahoo.com|mta5.am0.yahoodns.net|Yahoo MX" "icloud.com|mx01.mail.icloud.com|Apple iCloud MX"; do
+    local dom="${target%%|*}"
+    local rest="${target#*|}"
+    local fallback="${rest%%|*}"
+    local label="${rest##*|}"
+    local h="$fallback"
+    if command -v dig >/dev/null 2>&1; then
+      local live_mx
+      live_mx="$(dig +short MX "$dom" 2>/dev/null | sort -n | head -n 1 | awk '{print $2}' | sed 's/\.$//')"
+      [ -n "$live_mx" ] && h="$live_mx"
+    fi
+    if timeout 4 bash -c "</dev/tcp/${h}/25" 2>/dev/null; then
+      echo "     ✅ ${label} (${h}:25) : OPEN"
     else
-      echo "     ❌ ${label} (${hostport}) : BLOCKED / TIMED OUT"
+      echo "     ❌ ${label} (${h}:25) : BLOCKED / TIMED OUT"
     fi
   done
 
