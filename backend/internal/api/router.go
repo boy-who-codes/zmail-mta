@@ -704,9 +704,19 @@ func (s *Server) handleInjectMessage(w http.ResponseWriter, r *http.Request) {
 	authUser := "app-client"
 
 	// Multi-tenant API Key & RBAC authentication (Phase 6)
-	authHeader := r.Header.Get("Authorization")
+	// Only validate as API key when X-API-Key or Bearer mops_... is sent;
+	// Web UI requests send Bearer <session-token> which is already verified by authenticateRequest.
+	authHeader := strings.TrimSpace(r.Header.Get("X-API-Key"))
 	if authHeader == "" {
-		authHeader = r.Header.Get("X-API-Key")
+		rawAuth := strings.TrimSpace(r.Header.Get("Authorization"))
+		if strings.HasPrefix(strings.ToLower(rawAuth), "bearer mops_") {
+			authHeader = rawAuth
+		}
+	}
+	if authHeader == "" {
+		if sessUser, err := s.authenticateRequest(r); err == nil && sessUser != nil {
+			authUser = sessUser.Username
+		}
 	}
 	if authHeader != "" {
 		apiKey, subaccount, err := s.store.ValidateAPIKey(authHeader, "mail:send")
@@ -1941,10 +1951,13 @@ func (s *Server) handleBulkIngest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate API Key & Subaccount if provided
-	authHeader := r.Header.Get("Authorization")
+	// Validate API Key & Subaccount if programmatic mops_ key / X-API-Key is provided
+	authHeader := strings.TrimSpace(r.Header.Get("X-API-Key"))
 	if authHeader == "" {
-		authHeader = r.Header.Get("X-API-Key")
+		rawAuth := strings.TrimSpace(r.Header.Get("Authorization"))
+		if strings.HasPrefix(strings.ToLower(rawAuth), "bearer mops_") {
+			authHeader = rawAuth
+		}
 	}
 	if authHeader != "" {
 		_, subaccount, err := s.store.ValidateAPIKey(authHeader, "mail:send")
