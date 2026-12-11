@@ -778,7 +778,7 @@ func (s *Store) AddDomainWithDNS(domainName, selector, dkimPublicKey string) (*m
 		spfRecord = "v=spf1 ~all"
 	}
 
-	dmarcRecord := fmt.Sprintf("v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@%s", domainName)
+	dmarcRecord := fmt.Sprintf("v=DMARC1; p=none; rua=mailto:dmarc-reports@%s", domainName)
 	mxRecord := fmt.Sprintf("10 mail.%s", domainName)
 
 	id := fmt.Sprintf("dom-%d", len(s.domains)+1)
@@ -3074,13 +3074,8 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 				recipients = append(recipients, ct.Email)
 			}
 		}
-		// If still empty, add default test seeds
 		if len(recipients) == 0 {
-			recipients = []string{
-				"client-lead@acme.com",
-				"admin@domain.test",
-				"test-lead@enterprise.com",
-			}
+			return nil, fmt.Errorf("no recipients specified and contact list is empty")
 		}
 	}
 

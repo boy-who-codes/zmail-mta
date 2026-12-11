@@ -56,9 +56,10 @@ local function get_dkim_signer_for_domain(domain)
   if not domain or domain == '' then
     return nil
   end
+  domain = string.lower(domain):gsub('^%s+', ''):gsub('%s+$', '')
 
   local entry = dkim_signer_cache[domain]
-  if entry and (os.time() - entry.ts) < 600 then
+  if entry and (os.time() - entry.ts) < 60 then
     return entry.signer
   end
 
@@ -68,7 +69,12 @@ local function get_dkim_signer_for_domain(domain)
     return req:send()
   end)
 
-  if ok and res and res:status_code() == 200 then
+  if not ok or not res then
+    kumo.log_error('DKIM key fetch failed for domain=' .. domain)
+    return nil
+  end
+
+  if res:status_code() == 200 then
     local parse_ok, dkim_info = pcall(kumo.serde.json_parse, res:text())
     if parse_ok and dkim_info and dkim_info.private_key_pem and dkim_info.selector then
       local signer_ok, signer = pcall(function()
@@ -84,8 +90,14 @@ local function get_dkim_signer_for_domain(domain)
       if signer_ok and signer then
         dkim_signer_cache[domain] = { signer = signer, ts = os.time() }
         return signer
+      else
+        kumo.log_error('DKIM signer build failed for domain=' .. domain .. ': ' .. tostring(signer))
       end
+    else
+      kumo.log_error('DKIM key JSON missing private_key_pem/selector for domain=' .. domain)
     end
+  else
+    kumo.log_error('DKIM key endpoint returned HTTP ' .. tostring(res:status_code()) .. ' for domain=' .. domain)
   end
   return nil
 end
@@ -314,15 +326,15 @@ kumo.on('smtp_server_message_received', function(msg)
   end)
 
   -- Phase 4: Native RFC 6376 DKIM Cryptographic Signing
-  pcall(function()
+  local sign_ok, sign_err = pcall(function()
     local from_hdr = msg:from_header()
     local sender_domain = nil
     if from_hdr and from_hdr.domain then
-      sender_domain = from_hdr.domain
+      sender_domain = string.lower(from_hdr.domain)
     else
       local _, at_sym = string.find(sender, '@')
       if at_sym then
-        sender_domain = string.sub(sender, at_sym + 1):gsub('>$', '')
+        sender_domain = string.lower(string.sub(sender, at_sym + 1):gsub('>$', ''))
       end
     end
 
@@ -333,6 +345,9 @@ kumo.on('smtp_server_message_received', function(msg)
       end
     end
   end)
+  if not sign_ok then
+    kumo.log_error('DKIM sign error: ' .. tostring(sign_err))
+  end
 
   local subject = msg:get_first_named_header_value('Subject') or 'Operational Delivery Message'
   local content_type = msg:get_first_named_header_value('Content-Type') or 'text/plain'
