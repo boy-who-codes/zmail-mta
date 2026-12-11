@@ -1739,8 +1739,9 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 	subURL := fmt.Sprintf("%s/subscribe?id=%s", baseURL, escapedRecip)
 	privacyURL := fmt.Sprintf("%s/privacy-preferences?id=%s", baseURL, escapedRecip)
 	compAddr := s.systemSettings.CompanyAddress
+	mbEmail, mbPass, hasMB := s.findMailboxCredentialsLocked(req.From)
 
-	go func(f, t, subj, p, htmlBody, textBody, mid, uURL, sURL, pURL, uLabel, sLabel, prLabel, addr string, enforceFooter, enforceRFC bool) {
+	go func(f, t, subj, p, htmlBody, textBody, mid, uURL, sURL, pURL, uLabel, sLabel, prLabel, addr string, enforceFooter, enforceRFC bool, sentEmail, sentPass string, archiveSent bool) {
 		conn, err := net.DialTimeout("tcp", smtpTarget, 4*time.Second)
 		if err != nil {
 			log.Printf("[InjectMessage] dial error to %s: %v", smtpTarget, err)
@@ -1804,7 +1805,10 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		_, _ = w.Write(msgBuf.Bytes())
 		_ = w.Close()
 		_ = c.Quit()
-	}(req.From, req.To, req.Subject, pool, req.HTML, req.Text, msgID, unsubURL, subURL, privacyURL, compCfg.UnsubscribeLabel, compCfg.SubscribeLabel, compCfg.PrivacyPortalLabel, compAddr, compCfg.EnforceFooter, compCfg.EnforceOneClickRFC8058)
+		if archiveSent {
+			appendMessageToDovecotSent(sentEmail, sentPass, msgBuf.String())
+		}
+	}(req.From, req.To, req.Subject, pool, req.HTML, req.Text, msgID, unsubURL, subURL, privacyURL, compCfg.UnsubscribeLabel, compCfg.SubscribeLabel, compCfg.PrivacyPortalLabel, compAddr, compCfg.EnforceFooter, compCfg.EnforceOneClickRFC8058, mbEmail, mbPass, hasMB)
 
 	egressIP := s.getPoolPrimaryIPLocked(pool)
 
@@ -3271,8 +3275,9 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 		msgBuf.WriteString("Content-Type: text/html; charset=utf-8\r\n\r\n")
 		msgBuf.WriteString(renderedBody)
 
-		// Socket delivery to KumoMTA / SMTP port 2525
-		go func(f, t, rawMsg string) {
+		// Socket delivery to KumoMTA / SMTP port 2525 + archive to Roundcube/Dovecot Sent
+		mbEmail, mbPass, hasMB := s.findMailboxCredentialsLocked(activeFromEmail)
+		go func(f, t, rawMsg, sentEmail, sentPass string, archiveSent bool) {
 			conn, err := net.DialTimeout("tcp", smtpTarget, 3*time.Second)
 			if err != nil {
 				return
@@ -3301,7 +3306,10 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 			_, _ = w.Write([]byte(rawMsg))
 			_ = w.Close()
 			_ = c.Quit()
-		}(cmp.FromEmail, cleanRecip, msgBuf.String())
+			if archiveSent {
+				appendMessageToDovecotSent(sentEmail, sentPass, rawMsg)
+			}
+		}(activeFromEmail, cleanRecip, msgBuf.String(), mbEmail, mbPass, hasMB)
 
 		egressIP := s.getPoolPrimaryIPLocked(pool)
 
