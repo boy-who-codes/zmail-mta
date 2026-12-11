@@ -90,7 +90,14 @@ Appends a new subdomain to `deploy/docker/policy/ssl-domains.txt` and expands th
 sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci
 ```
 
-### D. Universal IP Self-Signed SAN SSL (`--ssl-only`)
+### D. Switch Server to a New Client Domain (`--set-domain`)
+Updates `PRIMARY_DOMAIN`, `SMTP_HOSTNAME`, and `IMAP_HOSTNAME` in `deploy/docker/.env`, issues a fresh Let's Encrypt SSL cert for the new domain, and restarts the containers (freeing your staging domain like `hawkmta.us.ci` for future testing):
+
+```bash
+sudo bash /opt/hawkMTA/i.sh --set-domain mail.clientbrand.com
+```
+
+### E. Universal IP Self-Signed SAN SSL (`--ssl-only`)
 Regenerates a self-signed SAN certificate for the server's current public IPv4 (useful for IP-only access or Cloudflare **Full** SSL mode):
 
 ```bash

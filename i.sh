@@ -16,10 +16,11 @@
 #     sudo bash /opt/hawkMTA/i.sh --fix
 #     sudo bash /opt/hawkMTA/i.sh --fix-kumo
 #
-#   SSL Modes (works for any domain/subdomain/IP):
+#   SSL & Domain Switching Modes (works for any domain/subdomain/IP):
 #     sudo bash /opt/hawkMTA/i.sh --ssl-cf hawkmta.us.ci <CF_DNS_API_TOKEN> [email]
 #     sudo bash /opt/hawkMTA/i.sh --ssl metainsyt.hawkmta.us.ci [email]
 #     sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci [email]
+#     sudo bash /opt/hawkMTA/i.sh --set-domain clientbrand.com [email]         # Switch server domain + SSL cleanly
 #     sudo bash /opt/hawkMTA/i.sh --ssl-only
 # ==============================================================================
 
@@ -356,6 +357,26 @@ case "${1:-}" in
       MERGED="$2"
     fi
     issue_letsencrypt_domains "$MERGED" "${3:-}"
+    exit 0
+    ;;
+  --set-domain)
+    if [ -z "${2:-}" ]; then
+      echo "Usage: sudo bash $0 --set-domain clientbrand.com [email]"
+      exit 1
+    fi
+    NEW_DOM="$2"
+    echo "🌐 Switching primary server domain to: ${NEW_DOM}..."
+    touch "${COMPOSE_DIR}/.env"
+    sed -i '/^PRIMARY_DOMAIN=/d;/^SMTP_HOSTNAME=/d;/^IMAP_HOSTNAME=/d' "${COMPOSE_DIR}/.env"
+    {
+      echo "PRIMARY_DOMAIN=${NEW_DOM}"
+      echo "SMTP_HOSTNAME=mail.${NEW_DOM}"
+      echo "IMAP_HOSTNAME=imap.${NEW_DOM}"
+    } >> "${COMPOSE_DIR}/.env"
+    issue_letsencrypt_domains "${NEW_DOM}" "${3:-}"
+    cd "${COMPOSE_DIR}"
+    docker compose up -d --remove-orphans
+    echo "✅ Server switched to ${NEW_DOM}. Old staging domain is now free."
     exit 0
     ;;
   --ssl-cf)
