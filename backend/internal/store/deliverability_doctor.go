@@ -40,7 +40,7 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 		}{
 			{Host: "aspmx.l.google.com:25", Provider: "Google Workspace / Gmail MX"},
 			{Host: "mta5.am0.yahoodns.net:25", Provider: "Yahoo Mail MX"},
-			{Host: "mx1.mail.icloud.com:25", Provider: "Apple iCloud Mail MX"},
+			{Host: "mx01.mail.icloud.com:25", Provider: "Apple iCloud Mail MX"},
 		}
 
 		var targetWg sync.WaitGroup
@@ -56,7 +56,7 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 					Provider: prov,
 				}
 
-				dialer := net.Dialer{Timeout: 3 * time.Second}
+				dialer := net.Dialer{Timeout: 5 * time.Second}
 				conn, err := dialer.DialContext(ctx, "tcp", host)
 				res.LatencyMs = time.Since(t0).Milliseconds()
 				if err != nil {
