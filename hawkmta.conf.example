@@ -1,0 +1,33 @@
+# ==============================================================================
+# HawkMTA Client Auto-Configuration Profile
+# Copy to hawkmta.conf (gitignored), fill in client values, and run:
+#   sudo bash /opt/hawkMTA/i.sh --config /opt/hawkMTA/hawkmta.conf
+# ==============================================================================
+
+# Admin Login (stored in cred.txt; leave ADMIN_PASS blank to auto-generate)
+ADMIN_USER="admin"
+ADMIN_PASS=""
+
+# Client Primary Domain / Subdomain (leave blank for IP-only install)
+CLIENT_DOMAIN=""
+
+# SSL Mode: selfsigned | letsencrypt | cloudflare | custom
+SSL_MODE="selfsigned"
+SSL_EMAIL=""
+
+# Cloudflare Wildcard SSL (only needed when SSL_MODE="cloudflare")
+CLOUDFLARE_ROOT_DOMAIN=""
+CLOUDFLARE_API_TOKEN=""
+
+# Custom / Cloudflare Origin SSL paths (only needed when SSL_MODE="custom")
+CUSTOM_SSL_CRT=""
+CUSTOM_SSL_KEY=""
+
+# Hardware & System Tuning
+# Set true on 4+ Core / 8-16 GB RAM servers; keep false on 2 Core / 2-4 GB VPS
+ENABLE_ML_TRANSFORMERS="false"
+SWAP_SIZE_GB="2"
+OPEN_UFW_PORTS="true"
+
+# Set "true" to wipe existing containers/DB/volumes before applying config
+FRESH_WIPE="false"

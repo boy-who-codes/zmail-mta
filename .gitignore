@@ -45,3 +45,4 @@ __pycache__/
 /backend/internal/store/test-mailbox-state.json*
 /landing/.vercel/
 /.vite/
+/hawkmta.conf

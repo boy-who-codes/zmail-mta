@@ -553,6 +553,173 @@ show_service_logs() {
   docker logs --tail 50 "$svc" 2>&1 || true
 }
 
+run_auto_config() {
+  local cfg_file="${1:-${REPO_DIR}/hawkmta.conf}"
+  if [ ! -f "$cfg_file" ]; then
+    echo "❌ Config file not found: $cfg_file"
+    echo "   Copy ${REPO_DIR}/hawkmta.conf.example to ${REPO_DIR}/hawkmta.conf and edit it, or use Option 19 (Wizard)."
+    exit 1
+  fi
+
+  echo "⚙️  Loading deployment profile from: $cfg_file"
+  # shellcheck disable=SC1090
+  source "$cfg_file"
+
+  local admin_user="${ADMIN_USER:-admin}"
+  local admin_pass="${ADMIN_PASS:-}"
+  local client_dom="${CLIENT_DOMAIN:-}"
+  local ssl_mode="${SSL_MODE:-selfsigned}"
+  local ssl_email="${SSL_EMAIL:-admin@${client_dom:-example.com}}"
+  local cf_root="${CLOUDFLARE_ROOT_DOMAIN:-}"
+  local cf_token="${CLOUDFLARE_API_TOKEN:-}"
+  local crt_path="${CUSTOM_SSL_CRT:-}"
+  local key_path="${CUSTOM_SSL_KEY:-}"
+  local ml_tf="${ENABLE_ML_TRANSFORMERS:-false}"
+  local swap_gb="${SWAP_SIZE_GB:-2}"
+  local open_ufw="${OPEN_UFW_PORTS:-true}"
+  local fresh_wipe="${FRESH_WIPE:-false}"
+
+  if [ "${swap_gb}" != "0" ] && [ -z "$(swapon --show)" ]; then
+    echo "💾 Creating ${swap_gb} GB swapfile..."
+    fallocate -l "${swap_gb}G" /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count="$((swap_gb * 1024))" status=none
+    chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+    grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+
+  install_deps
+  cd "${REPO_DIR}"
+
+  if [ "$fresh_wipe" = "true" ]; then
+    echo "🧹 FRESH_WIPE=true: wiping old containers, volumes, and cache..."
+    (cd "${COMPOSE_DIR}" && docker compose down -v --remove-orphans >/dev/null 2>&1 || true)
+    docker system prune -af --volumes >/dev/null 2>&1 || true
+    git fetch origin main && git reset --hard origin/main
+    chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
+  fi
+
+  prepare_runtime_files
+
+  # Apply domain + ML config to deploy/docker/.env
+  touch "${COMPOSE_DIR}/.env"
+  sed -i '/^ML_ENABLE_TRANSFORMERS=/d' "${COMPOSE_DIR}/.env"
+  echo "ML_ENABLE_TRANSFORMERS=${ml_tf}" >> "${COMPOSE_DIR}/.env"
+  if [ -n "$client_dom" ]; then
+    sed -i '/^PRIMARY_DOMAIN=/d;/^SMTP_HOSTNAME=/d;/^IMAP_HOSTNAME=/d' "${COMPOSE_DIR}/.env"
+    {
+      echo "PRIMARY_DOMAIN=${client_dom}"
+      echo "SMTP_HOSTNAME=mail.${client_dom}"
+      echo "IMAP_HOSTNAME=imap.${client_dom}"
+    } >> "${COMPOSE_DIR}/.env"
+  fi
+
+  if [ -n "$admin_pass" ]; then
+    ./rotate-credentials.sh "$admin_user" "$admin_pass"
+  elif [ ! -f "${REPO_DIR}/cred.txt" ] || [ "$fresh_wipe" = "true" ]; then
+    local gen_pass
+    gen_pass="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9@#%^&*_-' | head -c 16)"
+    ./rotate-credentials.sh "$admin_user" "$gen_pass"
+  fi
+
+  # Ensure valid cert exists before starting containers
+  if [ ! -f "${CERT_DIR}/tls.crt" ] || [ ! -f "${CERT_DIR}/tls.key" ] || [ "$fresh_wipe" = "true" ]; then
+    generate_universal_ip_ssl
+  fi
+
+  [ "$open_ufw" = "true" ] && configure_ufw
+
+  echo "🚀 Building & launching HawkMTA stack..."
+  cd "${COMPOSE_DIR}"
+  docker compose up -d --build
+  docker builder prune -af >/dev/null 2>&1 || true
+
+  case "$ssl_mode" in
+    cloudflare)
+      if [ -n "$cf_root" ] && [ -n "$cf_token" ]; then
+        issue_cloudflare_wildcard_ssl "$cf_root" "$cf_token" "$ssl_email"
+      else
+        echo "⚠️  SSL_MODE=cloudflare set but CLOUDFLARE_ROOT_DOMAIN or CLOUDFLARE_API_TOKEN is empty; keeping universal IP SSL."
+      fi
+      ;;
+    letsencrypt)
+      if [ -n "$client_dom" ]; then
+        issue_letsencrypt_domains "$client_dom" "$ssl_email"
+      else
+        echo "⚠️  SSL_MODE=letsencrypt set but CLIENT_DOMAIN is empty; keeping universal IP SSL."
+      fi
+      ;;
+    custom)
+      if [ -n "$crt_path" ] && [ -n "$key_path" ]; then
+        import_custom_ssl "$crt_path" "$key_path"
+      fi
+      ;;
+    selfsigned|auto|*)
+      generate_universal_ip_ssl
+      reload_tls_containers
+      ;;
+  esac
+
+  print_summary
+  run_doctor
+}
+
+run_config_wizard() {
+  local cfg_out="${REPO_DIR}/hawkmta.conf"
+  echo ""
+  echo "============================================================"
+  echo "   HawkMTA Guided Client Deployment Wizard"
+  echo "============================================================"
+  read -r -p "Admin Username [admin]: " w_user
+  w_user="${w_user:-admin}"
+  read -r -s -p "Admin Password (leave blank to auto-generate): " w_pass
+  echo ""
+  read -r -p "Client Domain/Subdomain (blank for IP-only): " w_dom
+  echo "SSL Mode: 1) selfsigned  2) letsencrypt  3) cloudflare (wildcard)  4) custom"
+  read -r -p "Choose SSL Mode [1]: " w_ssl_idx
+  local w_ssl="selfsigned" w_cf_root="" w_cf_tok="" w_crt="" w_key="" w_email=""
+  case "$w_ssl_idx" in
+    2) w_ssl="letsencrypt" ;;
+    3)
+      w_ssl="cloudflare"
+      read -r -p "Cloudflare Root Domain (e.g. hawkmta.us.ci): " w_cf_root
+      read -r -s -p "Cloudflare DNS API Token: " w_cf_tok
+      echo ""
+      ;;
+    4)
+      w_ssl="custom"
+      read -r -p "Certificate Path (.crt): " w_crt
+      read -r -p "Private Key Path (.key): " w_key
+      ;;
+  esac
+  if [ "$w_ssl" = "letsencrypt" ] || [ "$w_ssl" = "cloudflare" ]; then
+    read -r -p "SSL Notification Email [admin@${w_dom:-${w_cf_root:-example.com}}]: " w_email
+  fi
+  read -r -p "Enable Heavy ML Transformers? (only for 4+ Core / 8GB+ RAM) [y/N]: " w_ml_ans
+  local w_ml="false"
+  [[ "$w_ml_ans" =~ ^[Yy]$ ]] && w_ml="true"
+  read -r -p "Wipe existing containers/DB first (FRESH_WIPE)? [y/N]: " w_fresh_ans
+  local w_fresh="false"
+  [[ "$w_fresh_ans" =~ ^[Yy]$ ]] && w_fresh="true"
+
+  cat >"$cfg_out" <<EOF
+ADMIN_USER="${w_user}"
+ADMIN_PASS="${w_pass}"
+CLIENT_DOMAIN="${w_dom}"
+SSL_MODE="${w_ssl}"
+SSL_EMAIL="${w_email}"
+CLOUDFLARE_ROOT_DOMAIN="${w_cf_root}"
+CLOUDFLARE_API_TOKEN="${w_cf_tok}"
+CUSTOM_SSL_CRT="${w_crt}"
+CUSTOM_SSL_KEY="${w_key}"
+ENABLE_ML_TRANSFORMERS="${w_ml}"
+SWAP_SIZE_GB="2"
+OPEN_UFW_PORTS="true"
+FRESH_WIPE="${w_fresh}"
+EOF
+  chmod 600 "$cfg_out"
+  echo "✅ Saved profile to ${cfg_out}. Starting auto-configuration..."
+  run_auto_config "$cfg_out"
+}
+
 show_menu() {
   while true; do
     local pub_ip cpu_cores mem_info disk_info up_count primary_dom ssl_sub
@@ -591,9 +758,10 @@ show_menu() {
     echo "  16) View Container Logs (--logs)"
     echo "  17) Toggle ML Transformers ON/OFF (--ml-on / --ml-off)"
     echo "  18) Full Uninstall / Wipe Containers & Data (--uninstall)"
+    echo "  19) Guided Client Config Wizard & Auto-Deploy (--wizard / --config)"
     echo "   0) Exit"
     echo "============================================================"
-    read -r -p "Select an option [0-18]: " choice
+    read -r -p "Select an option [0-19]: " choice
     case "$choice" in
       1)
         run_full_install 0
@@ -680,12 +848,15 @@ show_menu() {
           echo "Cancelled."
         fi
         ;;
+      19)
+        run_config_wizard
+        ;;
       0)
         echo "Bye!"
         exit 0
         ;;
       *)
-        echo "Invalid option. Enter 0-18."
+        echo "Invalid option. Enter 0-19."
         ;;
     esac
   done
@@ -707,6 +878,14 @@ fi
 case "${1:-}" in
   --menu)
     show_menu
+    exit 0
+    ;;
+  --config)
+    run_auto_config "${2:-${REPO_DIR}/hawkmta.conf}"
+    exit 0
+    ;;
+  --wizard)
+    run_config_wizard
     exit 0
     ;;
   --install)

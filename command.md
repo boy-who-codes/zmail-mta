@@ -12,6 +12,16 @@ Run `i.sh` with no flags (or `--menu`) to open the interactive multi-client CLI 
 sudo bash /opt/hawkMTA/i.sh
 ```
 
+### Auto-Configure Server from a Client Config File (`--config` / `--wizard`)
+Copy [`hawkmta.conf.example`](./hawkmta.conf.example) to `hawkmta.conf`, fill in the client's domain, SSL mode, credentials, and hardware tier, then run:
+```bash
+sudo bash /opt/hawkMTA/i.sh --config /opt/hawkMTA/hawkmta.conf
+```
+Or launch the guided wizard:
+```bash
+sudo bash /opt/hawkMTA/i.sh --wizard
+```
+
 ---
 
 ## 1. Fresh VPS Install (2-Core / 2 GB RAM Safe)
