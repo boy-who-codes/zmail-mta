@@ -23,7 +23,7 @@ var (
 	aiWarmupLoaded   bool
 	aiWarmupThreads  = make([]models.AIWarmupThread, 0)
 	aiWarmupSettings = models.AIWarmupSettings{
-		Enabled:              true,
+		Enabled:              false,
 		DailyExchangeTarget:  15,
 		ReplyRateTarget:      45,
 		EnableSpamProtection: true,
@@ -177,28 +177,28 @@ func (s *Store) UpdateAIWarmupSettings(settings models.AIWarmupSettings) models.
 // TriggerAIWarmupRound dispatches a live conversational warmup exchange through KumoMTA
 func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
 	mailboxes := s.GetMailboxes()
-	var warmingMailboxes []models.Mailbox
+	var candidateMailboxes []models.Mailbox
 	for _, m := range mailboxes {
 		if m.WarmupEnabled && m.Enabled {
-			warmingMailboxes = append(warmingMailboxes, m)
+			candidateMailboxes = append(candidateMailboxes, m)
 		}
 	}
-
-	senderEmail := "sarah@zekea.me"
-	if len(warmingMailboxes) > 0 {
-		senderEmail = warmingMailboxes[rand.Intn(len(warmingMailboxes))].Email
-	} else if len(mailboxes) > 0 {
-		senderEmail = mailboxes[0].Email
+	if len(candidateMailboxes) < 2 {
+		candidateMailboxes = nil
+		for _, m := range mailboxes {
+			if m.Enabled {
+				candidateMailboxes = append(candidateMailboxes, m)
+			}
+		}
+	}
+	if len(candidateMailboxes) < 2 {
+		return nil, fmt.Errorf("at least 2 active mailboxes are required for live AI warmup exchange (never sends to fake domains)")
 	}
 
-	peerPool := []string{
-		"alex.morgan@nextgencloud.org",
-		"devon.chen@vectorpulse.io",
-		"priya.patel@datascaletech.com",
-		"marcus.vance@corestack.net",
-		"claire.dupuis@agileops.dev",
-	}
-	peerEmail := peerPool[rand.Intn(len(peerPool))]
+	senderIdx := rand.Intn(len(candidateMailboxes))
+	peerIdx := (senderIdx + 1 + rand.Intn(len(candidateMailboxes)-1)) % len(candidateMailboxes)
+	senderEmail := candidateMailboxes[senderIdx].Email
+	peerEmail := candidateMailboxes[peerIdx].Email
 
 	tpl := conversationTemplates[rand.Intn(len(conversationTemplates))]
 	now := time.Now().UTC()
