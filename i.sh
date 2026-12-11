@@ -556,14 +556,14 @@ show_service_logs() {
 show_menu() {
   while true; do
     local pub_ip cpu_cores mem_info disk_info up_count primary_dom ssl_sub
-    pub_ip="$(detect_public_ip)"
+    pub_ip="$(detect_public_ip || echo 'unknown')"
     cpu_cores="$(nproc 2>/dev/null || echo '?')"
-    mem_info="$(free -h 2>/dev/null | awk '/^Mem:/ {print $3 "/" $2}')"
-    disk_info="$(df -h / 2>/dev/null | awk 'NR==2 {print $4 " free (" $5 " used)"}')"
-    up_count="$(docker ps --filter "name=mailops-" --format '{{.Names}}' 2>/dev/null | wc -l | tr -d ' ')"
+    mem_info="$(free -h 2>/dev/null | awk '/^Mem:/ {print $3 "/" $2}' || echo '?')"
+    disk_info="$(df -h / 2>/dev/null | awk 'NR==2 {print $4 " free (" $5 " used)"}' || echo '?')"
+    up_count="$(command -v docker >/dev/null 2>&1 && docker ps --filter "name=mailops-" --format '{{.Names}}' 2>/dev/null | wc -l | tr -d ' ' || echo '0')"
     primary_dom="$(grep -E '^PRIMARY_DOMAIN=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
     [ -z "$primary_dom" ] && primary_dom="IP-only (${pub_ip})"
-    ssl_sub="$(openssl x509 -in "${CERT_DIR}/tls.crt" -noout -subject 2>/dev/null | sed 's/subject=//' || echo 'none')"
+    ssl_sub="$(command -v openssl >/dev/null 2>&1 && [ -f "${CERT_DIR}/tls.crt" ] && openssl x509 -in "${CERT_DIR}/tls.crt" -noout -subject 2>/dev/null | sed 's/subject=//' || echo 'none')"
 
     echo ""
     echo "============================================================"
