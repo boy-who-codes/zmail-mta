@@ -941,6 +941,7 @@ case "${1:-}" in
     prepare_runtime_files
     cd "${COMPOSE_DIR}"
     docker compose up -d --build
+    docker restart mailops-roundcube mailops-gateway mailops-dovecot mailops-mta >/dev/null 2>&1 || true
     docker builder prune -af >/dev/null 2>&1 || true
     print_summary
     exit 0
