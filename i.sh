@@ -132,12 +132,16 @@ prepare_runtime_files() {
     chmod 644 "${CERT_DIR}/tls.crt"
   fi
 
-  # Populate deploy/docker/.env with PUBLIC_IP & low-RAM safe ML default
-  local pub_ip
+  # Populate deploy/docker/.env with PUBLIC_IP, system SMTP_HOSTNAME & low-RAM safe ML default
+  local pub_ip sys_host
   pub_ip="$(detect_public_ip)"
+  sys_host="$(hostname -f 2>/dev/null || hostname 2>/dev/null || true)"
   touch "${COMPOSE_DIR}/.env"
   if ! grep -q '^PUBLIC_IP=' "${COMPOSE_DIR}/.env"; then
     echo "PUBLIC_IP=${pub_ip}" >> "${COMPOSE_DIR}/.env"
+  fi
+  if [ -n "$sys_host" ] && ! grep -q '^SMTP_HOSTNAME=' "${COMPOSE_DIR}/.env"; then
+    echo "SMTP_HOSTNAME=${sys_host}" >> "${COMPOSE_DIR}/.env"
   fi
   if ! grep -q '^ML_ENABLE_TRANSFORMERS=' "${COMPOSE_DIR}/.env"; then
     echo "ML_ENABLE_TRANSFORMERS=false" >> "${COMPOSE_DIR}/.env"

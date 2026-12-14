@@ -145,9 +145,13 @@ func (m *Manager) GenerateSourcesToml(ips map[string]models.SendingIP, pools map
 	sb.WriteString("# MailOps KumoMTA Outbound Sources & Multi-IP Pools Configuration\n")
 	sb.WriteString(fmt.Sprintf("# Generated: %s\n\n", time.Now().UTC().Format(time.RFC3339)))
 
-	// 1. Default fallback source
+	// 1. Default fallback source (uses system SMTP_HOSTNAME for EHLO when available)
 	sb.WriteString("[source.\"default\"]\n")
-	sb.WriteString("source_address = \"0.0.0.0\"\n\n")
+	sb.WriteString("source_address = \"0.0.0.0\"\n")
+	if defaultEHLO := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME")); defaultEHLO != "" && defaultEHLO != "mta.local" && defaultEHLO != "mail.local" {
+		sb.WriteString(fmt.Sprintf("ehlo_domain = %q\n", defaultEHLO))
+	}
+	sb.WriteString("\n")
 
 	definedSources := make(map[string]bool)
 	definedSources["default"] = true

@@ -20,7 +20,7 @@ services:
   # 1. High-Speed Inbound & Outbound MTA Daemon
   kumomta:
     container_name: hawkmta-mta
-    hostname: ${SMTP_HOSTNAME:-mta.local}
+    hostname: ${SMTP_HOSTNAME:-hawkmta}
     image: ghcr.io/kumocorp/kumomta:latest
     restart: unless-stopped
     command: ["/opt/kumomta/sbin/kumod", "--policy", "/opt/kumomta/etc/policy/init.lua", "--user", "kumod"]
