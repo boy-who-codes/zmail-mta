@@ -688,24 +688,10 @@ func (s *Store) selectMailboxForRecipientLocked(poolID, campaignID, recipient st
 		if !exists || !mb.Enabled {
 			continue
 		}
-		if s.systemSettings.RequireVerifiedDomain && !mb.IsVerified {
-			rejectionReason = "domain_unverified"
-			continue
-		}
-		if mb.DailySent >= mb.DailyLimit {
+		// Layer 2 (Sender Daily Limit): KumoMTA shaping handles connection/sec pacing
+		if mb.DailyLimit > 0 && mb.DailySent >= mb.DailyLimit {
 			rejectionReason = "daily_quota_exhausted"
 			continue
-		}
-		if mb.HourlySent >= mb.HourlyLimit {
-			rejectionReason = "hourly_quota_exhausted"
-			continue
-		}
-		if s.systemSettings.EnforceMinInterval && mb.MinIntervalSeconds > 0 && !mb.LastSentAt.IsZero() {
-			elapsed := now.Sub(mb.LastSentAt).Seconds()
-			if elapsed < float64(mb.MinIntervalSeconds) {
-				rejectionReason = "min_interval_throttle"
-				continue
-			}
 		}
 
 		ratio := 0.0

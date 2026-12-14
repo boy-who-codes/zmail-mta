@@ -154,10 +154,10 @@ func NewStore(dataFile string) *Store {
 		systemSettings: models.SystemSettings{
 			MailboxRotationEnabled:  true,
 			EnforceSenderContinuity: true,
-			EnforceMinInterval:      true,
+			EnforceMinInterval:      false,
 			DefaultRotationStrategy: "least_utilized",
 			DefaultIPPool:           "default",
-			RequireVerifiedDomain:   true,
+			RequireVerifiedDomain:   false,
 			OneClickUnsubscribe:     true,
 			CustomLegalFooter:       "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
 			CompanyAddress:          "HawkMTA Infrastructure Group • San Francisco, CA",
