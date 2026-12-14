@@ -851,6 +851,8 @@ func (s *Store) UpdateDomainDKIM(domainName, selector, pubKey, privKey string) {
 		if strings.EqualFold(d.DomainName, domainName) {
 			d.DKIMSelector = selector
 			d.DKIMPublicKey = pubKey
+			d.DKIMStatus = "pending"
+			d.VerifiedAt = time.Time{}
 			if privKey != "" {
 				d.DKIMPrivateKey = privKey
 			}

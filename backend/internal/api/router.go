@@ -514,7 +514,18 @@ func (s *Server) handleVerifyDomain(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	res, err := dns.CheckDomain(ctx, body.Domain, body.Selector, body.IP)
+	expectedDKIM := ""
+	for _, d := range s.store.GetDomains() {
+		if strings.EqualFold(d.DomainName, body.Domain) {
+			expectedDKIM = d.DKIMPublicKey
+			if body.Selector == "k202611" && d.DKIMSelector != "" {
+				body.Selector = d.DKIMSelector
+			}
+			break
+		}
+	}
+
+	res, err := dns.CheckDomainWithDKIM(ctx, body.Domain, body.Selector, body.IP, expectedDKIM)
 	if err != nil {
 		http.Error(w, `{"error": "verification lookup failed"}`, http.StatusInternalServerError)
 		return
