@@ -7,6 +7,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -191,14 +192,46 @@ func (s *Store) TriggerAIWarmupRound() (*models.AIWarmupThread, error) {
 			}
 		}
 	}
-	if len(candidateMailboxes) < 2 {
-		return nil, fmt.Errorf("at least 2 active mailboxes are required for live AI warmup exchange (never sends to fake domains)")
+	if len(candidateMailboxes) == 0 {
+		return nil, fmt.Errorf("at least 1 active mailbox is required for warmup")
+	}
+
+	aiWarmupMu.RLock()
+	customSeeds := append([]string(nil), aiWarmupSettings.SeedMailboxes...)
+	aiWarmupMu.RUnlock()
+
+	var validSeeds []string
+	for _, sAddr := range customSeeds {
+		clean := strings.TrimSpace(strings.ToLower(sAddr))
+		if strings.Contains(clean, "@") {
+			validSeeds = append(validSeeds, clean)
+		}
 	}
 
 	senderIdx := rand.Intn(len(candidateMailboxes))
-	peerIdx := (senderIdx + 1 + rand.Intn(len(candidateMailboxes)-1)) % len(candidateMailboxes)
 	senderEmail := candidateMailboxes[senderIdx].Email
-	peerEmail := candidateMailboxes[peerIdx].Email
+	var peerEmail string
+
+	if len(validSeeds) > 0 {
+		// Pick from user's real added seed mailboxes (filtering out self if identical)
+		pool := make([]string, 0, len(validSeeds))
+		for _, sAddr := range validSeeds {
+			if !strings.EqualFold(sAddr, senderEmail) {
+				pool = append(pool, sAddr)
+			}
+		}
+		if len(pool) > 0 {
+			peerEmail = pool[rand.Intn(len(pool))]
+		}
+	}
+
+	if peerEmail == "" {
+		if len(candidateMailboxes) < 2 {
+			return nil, fmt.Errorf("add at least 1 custom warmup mailbox (e.g. Gmail/Outlook) or create 2+ active mailboxes")
+		}
+		peerIdx := (senderIdx + 1 + rand.Intn(len(candidateMailboxes)-1)) % len(candidateMailboxes)
+		peerEmail = candidateMailboxes[peerIdx].Email
+	}
 
 	tpl := conversationTemplates[rand.Intn(len(conversationTemplates))]
 	now := time.Now().UTC()

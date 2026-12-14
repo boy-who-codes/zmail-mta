@@ -1733,6 +1733,7 @@ export interface AIWarmupSettings {
   enable_spam_protection: boolean;
   enable_auto_star: boolean;
   selected_topics: string[];
+  seed_mailboxes?: string[];
 }
 
 export async function fetchAIWarmupStats(): Promise<AIWarmupNetworkStats> {

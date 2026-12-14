@@ -48,4 +48,5 @@ type AIWarmupSettings struct {
 	EnableSpamProtection  bool     `json:"enable_spam_protection"`
 	EnableAutoStar        bool     `json:"enable_auto_star"`
 	SelectedTopics        []string `json:"selected_topics"`
+	SeedMailboxes         []string `json:"seed_mailboxes"`
 }

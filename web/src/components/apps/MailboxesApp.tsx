@@ -87,6 +87,8 @@ export const MailboxesApp: React.FC = () => {
   const [aiStats, setAiStats] = useState<AIWarmupNetworkStats | null>(null);
   const [aiThreads, setAiThreads] = useState<AIWarmupThread[]>([]);
   const [aiSettings, setAiSettings] = useState<AIWarmupSettings | null>(null);
+  const [newSeedEmail, setNewSeedEmail] = useState("");
+  const [savingSeed, setSavingSeed] = useState(false);
   const [triggeringAi, setTriggeringAi] = useState(false);
   const [selectedThread, setSelectedThread] = useState<AIWarmupThread | null>(null);
 
@@ -1309,6 +1311,102 @@ export const MailboxesApp: React.FC = () => {
                 </div>
                 <div className="text-[10px] text-[#62666d]">Seed inboxes in global rotation</div>
               </div>
+            </div>
+
+            {/* Custom User-Added Warmup Seed Mailboxes */}
+            <div className="p-4 rounded-xl bg-[#0e1015] border border-[#20242e] space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-semibold text-white flex items-center gap-1.5">
+                    <Inbox className="w-3.5 h-3.5 text-[#ff2e88]" />
+                    <span>Your Custom Warmup Seed Mailboxes ({aiSettings?.seed_mailboxes?.length || 0})</span>
+                  </h3>
+                  <p className="text-[11px] text-[#8a8f98] mt-0.5">
+                    Add your own real Gmail, Outlook, Yahoo, or secondary domain inboxes for live IP &amp; domain warmup.
+                  </p>
+                </div>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const clean = newSeedEmail.trim().toLowerCase();
+                    if (!clean || !clean.includes("@")) return;
+                    const current = aiSettings || {
+                      enabled: true,
+                      daily_exchange_target: 15,
+                      reply_rate_target: 45,
+                      enable_spam_protection: true,
+                      enable_auto_star: true,
+                      selected_topics: [],
+                      seed_mailboxes: [],
+                    };
+                    const existing = current.seed_mailboxes || [];
+                    if (existing.includes(clean)) {
+                      setNewSeedEmail("");
+                      return;
+                    }
+                    try {
+                      setSavingSeed(true);
+                      const updated = await updateAIWarmupSettings({
+                        ...current,
+                        seed_mailboxes: [...existing, clean],
+                      });
+                      setAiSettings(updated);
+                      setNewSeedEmail("");
+                      setNotice(`Added warmup seed mailbox: ${clean}`);
+                    } catch (err: any) {
+                      alert(err?.message || "Failed to save seed mailbox");
+                    } finally {
+                      setSavingSeed(false);
+                    }
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    type="email"
+                    required
+                    placeholder="your-seed@gmail.com"
+                    value={newSeedEmail}
+                    onChange={(e) => setNewSeedEmail(e.target.value)}
+                    className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-white/40 w-56"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingSeed}
+                    className="px-3 py-1.5 rounded-lg bg-[#ff2e88] hover:bg-[#ff52a8] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{savingSeed ? "Saving..." : "Add"}</span>
+                  </button>
+                </form>
+              </div>
+
+              {(aiSettings?.seed_mailboxes?.length || 0) > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {(aiSettings?.seed_mailboxes || []).map((addr) => (
+                    <span
+                      key={addr}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141720] border border-[#262c3b] text-xs font-mono text-[#f7f8f8]"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
+                      <span>{addr}</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!aiSettings) return;
+                          const next = (aiSettings.seed_mailboxes || []).filter((x) => x !== addr);
+                          const updated = await updateAIWarmupSettings({ ...aiSettings, seed_mailboxes: next });
+                          setAiSettings(updated);
+                        }}
+                        className="text-[#8a8f98] hover:text-red-400 ml-1 cursor-pointer"
+                        title="Remove seed mailbox"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Main Split: Conversations Stream & Thread Inspector */}
