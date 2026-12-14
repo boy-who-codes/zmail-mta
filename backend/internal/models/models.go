@@ -34,8 +34,9 @@ type Domain struct {
 	DKIMPrivateKey string    `json:"dkim_private_key,omitempty"`
 	SPFRecord      string    `json:"spf_record,omitempty"`
 	DMARCRecord    string    `json:"dmarc_record,omitempty"`
-	MXRecord       string    `json:"mx_record,omitempty"`
-	CreatedAt      time.Time `json:"created_at"`
+	MXRecord        string    `json:"mx_record,omitempty"`
+	ProfileImageURL string    `json:"profile_image_url,omitempty"`
+	CreatedAt       time.Time `json:"created_at"`
 	VerifiedAt     time.Time `json:"verified_at"`
 }
 
@@ -343,6 +344,7 @@ type Mailbox struct {
 	SMTPUser           string    `json:"smtp_user,omitempty"`
 	TLSMode            string    `json:"tls_mode,omitempty"` // "starttls", "tls13", "opportunistic"
 	SignatureHTML      string    `json:"signature_html,omitempty"`
+	ProfileImageURL    string    `json:"profile_image_url,omitempty"`
 	WarmupEnabled      bool      `json:"warmup_enabled"`
 	WarmupDay          int       `json:"warmup_day,omitempty"`          // e.g. Day 1 - 14
 	WarmupTargetLimit  int       `json:"warmup_target_limit,omitempty"` // Final target daily limit (e.g. 400)

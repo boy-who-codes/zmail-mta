@@ -113,9 +113,11 @@ func (p *PostgresDB) migrate() error {
 			spf_record TEXT NOT NULL DEFAULT '',
 			dmarc_record TEXT NOT NULL DEFAULT '',
 			mx_record TEXT NOT NULL DEFAULT '',
+			profile_image_url TEXT NOT NULL DEFAULT '',
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			verified_at TIMESTAMPTZ
 		);`,
+		`ALTER TABLE domains ADD COLUMN IF NOT EXISTS profile_image_url TEXT NOT NULL DEFAULT '';`,
 		`CREATE TABLE IF NOT EXISTS mailboxes (
 			id TEXT PRIMARY KEY,
 			email TEXT UNIQUE NOT NULL,
@@ -322,12 +324,12 @@ func (p *PostgresDB) SyncNormalizedState(s NormalizedSyncState) error {
 	}
 	for _, d := range s.Domains {
 		if _, err := tx.Exec(
-			`INSERT INTO domains (id, domain_name, is_primary, spf_status, dkim_status, dmarc_status, ptr_status, dkim_selector, dkim_public_key, dkim_private_key, spf_record, dmarc_record, mx_record, created_at, verified_at)
-			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+			`INSERT INTO domains (id, domain_name, is_primary, spf_status, dkim_status, dmarc_status, ptr_status, dkim_selector, dkim_public_key, dkim_private_key, spf_record, dmarc_record, mx_record, profile_image_url, created_at, verified_at)
+			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
 			d.ID, strings.ToLower(strings.TrimSpace(d.DomainName)), d.IsPrimary,
 			d.SPFStatus, d.DKIMStatus, d.DMARCStatus, d.PTRStatus,
 			d.DKIMSelector, d.DKIMPublicKey, d.DKIMPrivateKey,
-			d.SPFRecord, d.DMARCRecord, d.MXRecord, d.CreatedAt, d.VerifiedAt,
+			d.SPFRecord, d.DMARCRecord, d.MXRecord, d.ProfileImageURL, d.CreatedAt, d.VerifiedAt,
 		); err != nil {
 			return err
 		}

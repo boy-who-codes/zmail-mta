@@ -133,6 +133,8 @@ export const MailboxesApp: React.FC = () => {
   const [credCopied, setCredCopied] = useState(false);
   const [mbTLSMode, setMbTLSMode] = useState("starttls");
   const [mbSignature, setMbSignature] = useState("");
+  const [mbProfileImage, setMbProfileImage] = useState("");
+  const [domainProfileImages, setDomainProfileImages] = useState<Record<string, string>>({});
   const [mbWarmup, setMbWarmup] = useState(true);
 
   // Handshake Tester & Warmup Ticker State
@@ -170,6 +172,13 @@ export const MailboxesApp: React.FC = () => {
       const domNames: string[] = (dRes || [])
         .map((d: any) => d.domain || d.DomainName || d.domain_name)
         .filter(Boolean);
+      const domImgs: Record<string, string> = {};
+      for (const d of dRes || []) {
+        const name = d.domain || d.DomainName || d.domain_name;
+        const img = d.profile_image_url || "";
+        if (name && img) domImgs[name] = img;
+      }
+      setDomainProfileImages(domImgs);
       setAvailableDomains(domNames);
       if (domNames.length > 0 && !mbDomain) {
         setMbDomain(domNames[0]);
@@ -284,6 +293,7 @@ export const MailboxesApp: React.FC = () => {
           min_interval_seconds: Number(mbMinInterval),
           weight: Number(mbWeight),
           signature_html: mbSignature,
+          profile_image_url: mbProfileImage,
           warmup_enabled: mbWarmup,
           password: mbSMTPPass || undefined,
         });
@@ -307,6 +317,7 @@ export const MailboxesApp: React.FC = () => {
           smtp_user: mbSMTPUser || mbEmail,
           tls_mode: mbTLSMode,
           signature_html: mbSignature,
+          profile_image_url: mbProfileImage,
           warmup_enabled: mbWarmup,
         });
         showToast(`Sender Mailbox "${mbEmail}" registered & verified.`);
@@ -366,6 +377,7 @@ export const MailboxesApp: React.FC = () => {
     setMbMinInterval(mb.min_interval_seconds);
     setMbWeight(mb.weight);
     setMbSignature(mb.signature_html || "");
+    setMbProfileImage(mb.profile_image_url || "");
     setMbWarmup(mb.warmup_enabled);
     setMbSMTPHost("127.0.0.1");
     setMbSMTPPort(2525);
@@ -859,9 +871,17 @@ export const MailboxesApp: React.FC = () => {
                       <tr key={mb.id} className="hover:bg-[#131620] transition-colors">
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-white/[0.08] border border-white/[0.2] text-[#fcfdff] flex items-center justify-center font-bold text-xs">
-                              {mb.display_name ? mb.display_name[0] : "M"}
-                            </div>
+                            {(mb.profile_image_url || domainProfileImages[mb.domain]) ? (
+                              <img
+                                src={mb.profile_image_url || domainProfileImages[mb.domain]}
+                                alt={mb.display_name || mb.email}
+                                className="w-7 h-7 rounded-full object-cover border border-white/[0.2] shrink-0"
+                              />
+                            ) : (
+                              <div className="w-7 h-7 rounded-full bg-white/[0.08] border border-white/[0.2] text-[#fcfdff] flex items-center justify-center font-bold text-xs shrink-0">
+                                {mb.display_name ? mb.display_name[0] : "M"}
+                              </div>
+                            )}
                             <div>
                               <div className="font-semibold text-[#f7f8f8]">{mb.display_name}</div>
                               <div className="text-[11px] text-[#8a8f98] font-mono flex items-center gap-1.5">
@@ -1756,6 +1776,66 @@ export const MailboxesApp: React.FC = () => {
                     onChange={(e) => setMbMinInterval(Number(e.target.value))}
                     className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
                   />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-[#8a8f98]">
+                    Profile Image <span className="font-normal text-[#62666d]">(Optional — overrides domain default)</span>
+                  </label>
+                  {mbProfileImage && (
+                    <button
+                      type="button"
+                      onClick={() => setMbProfileImage("")}
+                      className="text-[10px] text-[#8a8f98] hover:text-white"
+                    >
+                      Reset to domain default
+                    </button>
+                  )}
+                </div>
+                <div className="mt-1.5 flex items-center gap-2.5">
+                  {(mbProfileImage || domainProfileImages[mbDomain]) ? (
+                    <img
+                      src={mbProfileImage || domainProfileImages[mbDomain]}
+                      alt="Profile preview"
+                      className="w-9 h-9 rounded-full object-cover border border-white/20 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/15 flex items-center justify-center text-xs font-bold text-[#fcfdff] shrink-0">
+                      {(mbDisplayName || mbEmail || "M")[0].toUpperCase()}
+                    </div>
+                  )}
+                  <input
+                    type="text"
+                    value={mbProfileImage}
+                    onChange={(e) => setMbProfileImage(e.target.value)}
+                    placeholder={domainProfileImages[mbDomain] ? "Using domain default (paste URL to override)" : "https://yourdomain.com/avatar.png"}
+                    className="flex-1 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
+                  />
+                  <label className="px-3 py-2 rounded-xl bg-[#181b24] hover:bg-[#232734] border border-[#262c3b] text-xs text-[#d0d6e0] cursor-pointer shrink-0">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size > 512 * 1024) {
+                          showToast("Please choose an image under 512KB.");
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            setMbProfileImage(reader.result);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 

@@ -864,6 +864,21 @@ func (s *Store) UpdateDomainDKIM(domainName, selector, pubKey, privKey string) {
 	}
 }
 
+// UpdateDomainProfileImage sets or clears the optional universal profile image URL for a domain.
+func (s *Store) UpdateDomainProfileImage(domainName, imageURL string) (*models.Domain, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for id, d := range s.domains {
+		if strings.EqualFold(d.DomainName, domainName) || id == domainName {
+			d.ProfileImageURL = strings.TrimSpace(imageURL)
+			s.domains[id] = d
+			s.saveLocked()
+			return &d, nil
+		}
+	}
+	return nil, fmt.Errorf("domain not found")
+}
+
 // DeleteDomain removes a domain from storage
 func (s *Store) DeleteDomain(idOrName string) error {
 	s.mu.Lock()

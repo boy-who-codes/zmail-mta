@@ -129,6 +129,16 @@ export async function verifyDomain(domain: string, selector = "k202611") {
   return res.json();
 }
 
+export async function updateDomainProfileImage(domain: string, profileImageUrl: string) {
+  const res = await fetch(`${API_BASE}/api/v1/domains/profile-image`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain, profile_image_url: profileImageUrl }),
+  });
+  if (!res.ok) throw new Error("Failed to update domain profile image");
+  return res.json();
+}
+
 export async function generateDkimKey(domain: string, selector = "k202611") {
   const res = await fetch(`${API_BASE}/api/v1/dkim/generate`, {
     method: "POST",
@@ -1367,6 +1377,7 @@ export interface Mailbox {
   smtp_user?: string;
   tls_mode?: string;
   signature_html?: string;
+  profile_image_url?: string;
   warmup_enabled: boolean;
   bounce_rate: number;
   spam_rate: number;

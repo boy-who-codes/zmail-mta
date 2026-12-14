@@ -329,6 +329,7 @@ func (s *Store) UpdateMailbox(m models.Mailbox) (*models.Mailbox, error) {
 	if m.SignatureHTML != "" {
 		existing.SignatureHTML = m.SignatureHTML
 	}
+	existing.ProfileImageURL = strings.TrimSpace(m.ProfileImageURL)
 	if m.Password != "" && m.Password != existing.Password {
 		existing.Password = m.Password
 		existing.PasswordHash = hashPassword(m.Password)

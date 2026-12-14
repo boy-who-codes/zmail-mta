@@ -129,6 +129,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/domains/check-local", s.handleCheckLocalDomain)
 	s.mux.HandleFunc("DELETE /api/v1/domains", s.handleDeleteDomain)
 	s.mux.HandleFunc("POST /api/v1/domains/primary", s.handleSetPrimaryDomain)
+	s.mux.HandleFunc("PUT /api/v1/domains/profile-image", s.handleUpdateDomainProfileImage)
 	s.mux.HandleFunc("POST /api/v1/domains/verify", s.handleVerifyDomain)
 	s.mux.HandleFunc("POST /api/v1/domains/cloudflare/sync", s.handleCloudflareSync)
 	s.mux.HandleFunc("GET /api/v1/domains/cloudflare/status", s.handleCloudflareStatus)
@@ -494,6 +495,24 @@ func (s *Server) handleCheckLocalDomain(w http.ResponseWriter, r *http.Request) 
 		"domain":   domain,
 		"is_local": isLocal,
 	})
+}
+
+func (s *Server) handleUpdateDomainProfileImage(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Domain          string `json:"domain"`
+		ProfileImageURL string `json:"profile_image_url"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.Domain) == "" {
+		http.Error(w, `{"error": "domain is required"}`, http.StatusBadRequest)
+		return
+	}
+	dom, err := s.store.UpdateDomainProfileImage(strings.TrimSpace(body.Domain), body.ProfileImageURL)
+	if err != nil {
+		http.Error(w, `{"error": "`+err.Error()+`"}`, http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(dom)
 }
 
 func (s *Server) handleVerifyDomain(w http.ResponseWriter, r *http.Request) {

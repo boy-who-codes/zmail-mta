@@ -43,6 +43,7 @@ import {
   setPrimaryDomain,
   verifyDomain,
   generateDkimKey,
+  updateDomainProfileImage,
   syncCloudflareDNS,
   fetchCloudflareStatus,
   saveCloudflareCredentials,
@@ -76,6 +77,7 @@ interface DomainRecord {
   spfRecord: string;
   dmarcRecord: string;
   mxRecord: string;
+  profileImageUrl?: string;
 }
 
 interface DnsCheckResult {
@@ -151,6 +153,8 @@ export const DnsDomainsApp: React.FC = () => {
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [showDoctorModal, setShowDoctorModal] = useState<boolean>(false);
+  const [domainProfileImgInput, setDomainProfileImgInput] = useState<string>("");
+  const [savingDomainProfileImg, setSavingDomainProfileImg] = useState<boolean>(false);
 
   // rDNS / PTR Checker State
   const [rdnsTargetInput, setRdnsTargetInput] = useState<string>("");
@@ -296,6 +300,7 @@ export const DnsDomainsApp: React.FC = () => {
             spfRecord: d.spf_record || "v=spf1 ~all",
             dmarcRecord: d.dmarc_record || `v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@${d.domain_name}`,
             mxRecord: d.mx_record || `10 mail.${d.domain_name}`,
+            profileImageUrl: d.profile_image_url || "",
           }))
         );
         if (!selectedDomain || !data.some((d: any) => d.domain_name === selectedDomain)) {
@@ -1014,6 +1019,105 @@ _dmarc 3600 IN TXT "${dmarcValue}"
 
             {/* DNS Records Table Cards */}
             <div className="space-y-3">
+              {/* Universal Domain Profile Image (Optional) */}
+              <div className="p-3.5 rounded-xl bg-[#0c0d10] border border-[#23252a] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {currentDomainObj?.profileImageUrl ? (
+                    <img
+                      src={currentDomainObj.profileImageUrl}
+                      alt={selectedDomain}
+                      className="w-10 h-10 rounded-full object-cover border border-white/20 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-white/[0.08] border border-white/15 flex items-center justify-center text-sm font-bold text-[#fcfdff] shrink-0 uppercase">
+                      {selectedDomain?.[0] || "D"}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#f7f8f8] flex items-center gap-2">
+                      <span>Universal Mailbox Profile Image</span>
+                      <span className="text-[10px] font-normal px-1.5 py-0.5 rounded bg-white/[0.06] text-[#8a8f98]">Optional</span>
+                    </div>
+                    <p className="text-[11px] text-[#8a8f98] mt-0.5">
+                      Default avatar for all mailboxes on <span className="font-mono text-[#d0d6e0]">{selectedDomain}</span> (can be overridden per mailbox).
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={domainProfileImgInput}
+                    onChange={(e) => setDomainProfileImgInput(e.target.value)}
+                    placeholder={currentDomainObj?.profileImageUrl || "https://yourdomain.com/logo.png"}
+                    className="w-52 px-2.5 py-1.5 rounded-lg bg-[#141516] border border-[#23252a] text-xs text-[#f7f8f8] font-mono focus:outline-none focus:border-white/40"
+                  />
+                  <label className="px-2.5 py-1.5 rounded-lg bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[11px] text-[#d0d6e0] cursor-pointer">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size > 512 * 1024) {
+                          alert("Please choose an image under 512KB.");
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            setDomainProfileImgInput(reader.result);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={savingDomainProfileImg}
+                    onClick={async () => {
+                      if (!selectedDomain) return;
+                      try {
+                        setSavingDomainProfileImg(true);
+                        await updateDomainProfileImage(selectedDomain, domainProfileImgInput.trim());
+                        await loadDomains();
+                        setLiveCheckStatus("Saved domain profile image!");
+                        setTimeout(() => setLiveCheckStatus(""), 3000);
+                      } catch {
+                        alert("Failed to save domain profile image");
+                      } finally {
+                        setSavingDomainProfileImg(false);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#fcfdff] text-[#010102] text-xs font-semibold hover:bg-white/90 disabled:opacity-50"
+                  >
+                    {savingDomainProfileImg ? "Saving..." : "Save"}
+                  </button>
+                  {(currentDomainObj?.profileImageUrl || domainProfileImgInput) && (
+                    <button
+                      type="button"
+                      disabled={savingDomainProfileImg}
+                      onClick={async () => {
+                        if (!selectedDomain) return;
+                        try {
+                          setSavingDomainProfileImg(true);
+                          setDomainProfileImgInput("");
+                          await updateDomainProfileImage(selectedDomain, "");
+                          await loadDomains();
+                        } finally {
+                          setSavingDomainProfileImg(false);
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[11px] text-[#8a8f98]"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {/* Record 1: DKIM */}
               <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2.5">
                 <div className="flex items-center justify-between">
