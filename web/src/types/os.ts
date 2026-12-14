@@ -6,7 +6,6 @@ export type AppId =
   | "analytics"
   | "contacts"
   | "suppressions"
-  | "inbound"
   | "subaccounts"
   | "webhooks"
   | "templates"
@@ -182,7 +181,7 @@ export interface SystemNotification {
   title: string;
   message: string;
   timestamp: string;
-  type: "info" | "success" | "warning" | "heartbeat";
+  type: "info" | "success" | "warning" | "error" | "heartbeat";
   appId?: AppId;
   read: boolean;
 }

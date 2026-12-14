@@ -30,7 +30,7 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     color: "#27a644",
     borderColor: "border-[#27a644]/40",
     bgColor: "bg-[#27a644]/10",
-    description: "Test inbox placement before sending, manage blocked addresses, and track spam complaints",
+    description: "Test inbox placement before sending and manage blocked or bounced addresses",
   },
   {
     id: "network",
@@ -160,18 +160,6 @@ export const APPS: AppDefinition[] = [
     minWidth: 820,
     minHeight: 520,
     description: "Automatically block bounced emails, spam complaints, and unsubscribed contacts so you don't email them again",
-  },
-  {
-    id: "inbound",
-    title: "Inbound MX & RFC 5965 ARF Loop",
-    shortTitle: "Inbound MX",
-    iconName: "Inbox",
-    category: "Deliverability & Reputation",
-    defaultWidth: 1080,
-    defaultHeight: 700,
-    minWidth: 840,
-    minHeight: 520,
-    description: "Receive incoming replies and spam reports automatically and keep your contact lists clean",
   },
   {
     id: "dns",

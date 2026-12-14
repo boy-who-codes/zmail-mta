@@ -40,7 +40,6 @@ import { CampaignsApp } from "../apps/CampaignsApp";
 import { WorkflowsApp } from "../apps/WorkflowsApp";
 import { ContactsApp } from "../apps/ContactsApp";
 import { SuppressionApp } from "../apps/SuppressionApp";
-import { InboundApp } from "../apps/InboundApp";
 import { SubaccountsApp } from "../apps/SubaccountsApp";
 import { WebhooksApp } from "../apps/WebhooksApp";
 import { TemplatesApp } from "../apps/TemplatesApp";
@@ -68,7 +67,6 @@ const APP_COMPONENT_MAP: Record<string, React.FC> = {
   workflows: WorkflowsApp,
   contacts: ContactsApp,
   suppressions: SuppressionApp,
-  inbound: InboundApp,
   subaccounts: SubaccountsApp,
   webhooks: WebhooksApp,
   templates: TemplatesApp,

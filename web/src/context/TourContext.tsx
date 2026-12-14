@@ -318,37 +318,6 @@ export const APP_TOURS: Record<string, AppTourConfig> = {
       },
     ],
   },
-  inbound: {
-    appId: "inbound",
-    appName: "Inbound & ARF",
-    iconName: "Inbox",
-    category: "Deliverability & Reputation",
-    steps: [
-      {
-        title: "Inbound MX Capture & Reply Attribution",
-        tagline: "Two-Way Replies & Automatic Sequence Stop",
-        description:
-          "View incoming replies captured by your server, inspect raw RFC 5322 headers/SPF/DKIM results, and configure inbound routing rules to forward events to webhooks.",
-        badge: "1. Inbound",
-        highlights: [
-          "Prospect replies automatically stop active drip sequences for that lead",
-          "Create Inbound Routes to match recipient patterns and forward payloads",
-          "Inspect full raw MIME message bodies and authentication verdicts",
-        ],
-      },
-      {
-        title: "RFC 5965 Abuse Feedback Loop (ARF)",
-        tagline: "Auto-Suppress ISP Spam Complaints",
-        description:
-          "When an ISP sends a Feedback Loop (ARF) complaint report, HawkMTA parses the complaining recipient and adds them to Suppressions immediately.",
-        badge: "2. ARF Loop",
-        highlights: [
-          "Click Simulate ARF Report to test how abuse feedback auto-suppresses recipients",
-          "Protects domain reputation by never emailing complainers a second time",
-        ],
-      },
-    ],
-  },
   dns: {
     appId: "dns",
     appName: "DNS & Domains",

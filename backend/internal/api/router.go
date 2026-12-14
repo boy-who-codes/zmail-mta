@@ -182,6 +182,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/suppressions/export-csv", s.handleExportSuppressionsCSV)
 	s.mux.HandleFunc("GET /api/v1/bounces", s.handleGetBounces)
 	s.mux.HandleFunc("POST /api/v1/bounces", s.handleRecordBounce)
+	s.mux.HandleFunc("GET /api/v1/notifications", s.handleGetNotifications)
 
 	// Warmup Scheduler Endpoints (Phase 4)
 	s.mux.HandleFunc("GET /api/v1/warmup/plans", s.handleGetWarmupPlans)
@@ -1403,6 +1404,88 @@ func (s *Server) handleGetWarmupStats(w http.ResponseWriter, r *http.Request) {
 // ============================================================================
 // CAMPAIGN HANDLERS
 // ============================================================================
+
+func (s *Server) handleGetNotifications(w http.ResponseWriter, r *http.Request) {
+	type notificationItem struct {
+		ID        string `json:"id"`
+		Title     string `json:"title"`
+		Message   string `json:"message"`
+		Timestamp string `json:"timestamp"`
+		Type      string `json:"type"` // info | warning | error | success
+		AppID     string `json:"appId,omitempty"`
+		Read      bool   `json:"read"`
+	}
+
+	items := make([]notificationItem, 0, 12)
+	sys := s.store.GetSystemStatus()
+	if sys.Status != "healthy" {
+		items = append(items, notificationItem{
+			ID:        "notif-sys-health",
+			Title:     "Server Health Attention",
+			Message:   fmt.Sprintf("MTA status is %s (queue depth: %d)", sys.Status, sys.QueueDepthTotal),
+			Timestamp: "Live",
+			Type:      "warning",
+			AppID:     "kumomta",
+		})
+	} else {
+		items = append(items, notificationItem{
+			ID:        "notif-sys-online",
+			Title:     "Email Engine Online",
+			Message:   fmt.Sprintf("%d/%d nodes healthy • Queue depth: %d", sys.NodesOnline, sys.NodesTotal, sys.QueueDepthTotal),
+			Timestamp: "Live",
+			Type:      "success",
+			AppID:     "kumomta",
+		})
+	}
+
+	for _, d := range s.store.GetDomains() {
+		if d.DKIMStatus != "valid" || d.SPFStatus != "valid" {
+			items = append(items, notificationItem{
+				ID:        "notif-dom-" + d.ID,
+				Title:     "DNS Verification Pending",
+				Message:   fmt.Sprintf("%s needs SPF (%s) / DKIM (%s) verification", d.DomainName, d.SPFStatus, d.DKIMStatus),
+				Timestamp: d.CreatedAt.Format("Jan 02 15:04"),
+				Type:      "warning",
+				AppID:     "dns",
+			})
+		}
+	}
+
+	supps := s.store.GetSuppressions("", "")
+	for i := len(supps) - 1; i >= 0 && len(items) < 10; i-- {
+		sp := supps[i]
+		if sp.Status != "active" {
+			continue
+		}
+		items = append(items, notificationItem{
+			ID:        "notif-supp-" + sp.ID,
+			Title:     "Address Suppressed (" + sp.Reason + ")",
+			Message:   sp.Email + " blocked from future sends",
+			Timestamp: sp.CreatedAt.Format("Jan 02 15:04"),
+			Type:      "error",
+			AppID:     "suppressions",
+		})
+	}
+
+	for _, c := range s.store.GetCampaigns() {
+		if len(items) >= 12 {
+			break
+		}
+		if c.Status == "running" || c.Status == "active" || c.Status == "completed" {
+			items = append(items, notificationItem{
+				ID:        "notif-cmp-" + c.ID,
+				Title:     "Campaign " + strings.ToUpper(c.Status[:1]) + c.Status[1:],
+				Message:   fmt.Sprintf("%s (%d sent)", c.Name, c.SentCount),
+				Timestamp: "Recent",
+				Type:      "info",
+				AppID:     "campaigns",
+			})
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(items)
+}
 
 func (s *Server) handleGetCampaigns(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(s.store.GetCampaigns())

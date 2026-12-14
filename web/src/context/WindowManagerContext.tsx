@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { AppId, WindowInstance, ClusterStatus, SystemNotification, AuthUser } from "../types/os";
 import { APPS, INITIAL_CLUSTER_STATUS, INITIAL_NOTIFICATIONS } from "../data/mockData";
-import { fetchSystemStatus, getAuthMe, clearAuthSession } from "../lib/api";
+import { fetchSystemStatus, fetchNotifications, getAuthMe, clearAuthSession } from "../lib/api";
 import { getRoundcubeUrl } from "../lib/roundcube";
 
 export type WallpaperId = "obsidian" | "midnight" | "matrix" | "aurora" | "slate" | "cosmic";
@@ -188,6 +188,22 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       } catch {
         // Fallback or backend offline
       }
+      try {
+        const rawNotifs = await fetchNotifications();
+        if (Array.isArray(rawNotifs)) {
+          let readIds: string[] = [];
+          try {
+            readIds = JSON.parse(localStorage.getItem("hawkmta_read_notifications") || "[]");
+          } catch {}
+          const readSet = new Set(readIds);
+          setNotifications(
+            rawNotifs.map((n: SystemNotification) => ({
+              ...n,
+              read: readSet.has(n.id) || Boolean(n.read),
+            }))
+          );
+        }
+      } catch {}
     };
     updateStatus();
     const interval = setInterval(updateStatus, 5000);
@@ -409,7 +425,13 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
   };
 
   const markAllNotificationsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setNotifications((prev) => {
+      try {
+        const ids = prev.map((n) => n.id);
+        localStorage.setItem("hawkmta_read_notifications", JSON.stringify(ids));
+      } catch {}
+      return prev.map((n) => ({ ...n, read: true }));
+    });
   };
 
   return (

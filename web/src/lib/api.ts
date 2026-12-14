@@ -45,6 +45,24 @@ export async function fetchSystemStatus() {
   return res.json();
 }
 
+export async function fetchNotifications() {
+  let headers: Record<string, string> = {};
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem("mailops_auth_session");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.token) {
+          headers["Authorization"] = `Bearer ${parsed.token}`;
+        }
+      }
+    } catch {}
+  }
+  const res = await fetch(`${API_BASE}/api/v1/notifications`, { headers });
+  if (!res.ok) throw new Error("Failed to fetch notifications");
+  return res.json();
+}
+
 export async function fetchNodes() {
   const res = await fetch(`${API_BASE}/api/v1/nodes`);
   if (!res.ok) throw new Error("Failed to fetch nodes");

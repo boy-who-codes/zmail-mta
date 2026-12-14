@@ -578,34 +578,6 @@ const GUIDE_SECTIONS: GuideSection[] = [
     },
   },
   {
-    id: "inbound",
-    appId: "inbound",
-    title: "Inbound MX Capture & RFC 5965 ARF",
-    shortDesc: "Inspect prospect replies, auto-stop sequences, and route inbound webhooks",
-    icon: Mail,
-    category: "Deliverability",
-    overview:
-      "Captures inbound replies and ISP Feedback Loop (ARF) complaints, verifies SPF/DKIM on incoming mail, and stops active outreach sequences when a prospect replies.",
-    howToUse: [
-      "1. Open 'Inbound & ARF' to read incoming messages and inspect raw RFC 5322 headers.",
-      "2. Add Inbound Routes to forward matching recipient patterns to external webhook URLs.",
-      "3. Use 'Simulate ARF Report' to verify abuse complaints auto-suppress the complainant.",
-    ],
-    proTips: [
-      "Ensure port 25 inbound MX DNS points to your mail hostname so replies reach HawkMTA.",
-    ],
-    uiMockup: {
-      header: "Inbound MX & ARF Processor",
-      sub: "Two-Way Reply Attribution",
-      stats: [
-        { label: "Reply Auto-Stop", value: "Active", color: "text-[#27a644]" },
-        { label: "ARF Parser", value: "RFC 5965", color: "text-white" },
-        { label: "MIME Inspector", value: "Live", color: "text-[#3b9eff]" },
-      ],
-      previewType: "inbound",
-    },
-  },
-  {
     id: "smtp_connect",
     appId: "smtp_connect",
     title: "SMTP Connect & External App Relay",
