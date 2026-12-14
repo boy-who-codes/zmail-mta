@@ -20,7 +20,7 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     color: "#fcfdff",
     borderColor: "border-white/20",
     bgColor: "bg-white/10",
-    description: "Campaign dispatch, mailbox pools, webmail, and automated sequences",
+    description: "Create and send email campaigns, manage sender mailboxes, read webmail, and automate follow-ups",
   },
   {
     id: "deliverability",
@@ -30,7 +30,7 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     color: "#27a644",
     borderColor: "border-[#27a644]/40",
     bgColor: "bg-[#27a644]/10",
-    description: "Inbox placement seed testing, RFC bounce suppressions, and inbound MX ARF loops",
+    description: "Test inbox placement before sending, manage blocked addresses, and track spam complaints",
   },
   {
     id: "network",
@@ -40,7 +40,7 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     color: "#3b9eff",
     borderColor: "border-[#3b9eff]/40",
     bgColor: "bg-[#3b9eff]/10",
-    description: "Domain authentication (SPF/DKIM/DMARC), dedicated IP pools, and SMTP relay connectors",
+    description: "Verify sending domains, manage dedicated sending IPs, and connect external email apps",
   },
   {
     id: "monitoring",
@@ -50,7 +50,7 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     color: "#a855f7",
     borderColor: "border-[#a855f7]/40",
     bgColor: "bg-[#a855f7]/10",
-    description: "Real-time delivery analytics, KumoMTA server engine status, and webhook event buses",
+    description: "View delivery reports, check email server health, and send live event notifications",
   },
   {
     id: "system",
@@ -60,7 +60,7 @@ export const APP_CATEGORIES: AppCategoryMeta[] = [
     color: "#f59e0b",
     borderColor: "border-[#f59e0b]/40",
     bgColor: "bg-[#f59e0b]/10",
-    description: "Multi-tenant API keys, system controls, server resource monitoring, console, and documentation",
+    description: "Manage team accounts, server resources, diagnostic tools, settings, and help guides",
   },
 ];
 
@@ -75,7 +75,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 680,
     minWidth: 820,
     minHeight: 520,
-    description: "Full CRUD campaign manager: Create, schedule, inspect, pause, edit, duplicate, and delete email broadcasts",
+    description: "Create, schedule, edit, pause, and track your email campaigns from one place",
   },
   {
     id: "mailboxes",
@@ -87,7 +87,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Automated sender rotation, mailbox pools, daily/hourly quotas, and thread continuity",
+    description: "Manage your sender email accounts, daily sending limits, and automatic sender rotation",
   },
   {
     id: "webmail",
@@ -99,7 +99,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Full-featured Roundcube webmail: read, reply, organize folders, and manage Dovecot mailboxes directly in a new window",
+    description: "Open your inbox in a new window to read, reply, and organize emails directly",
   },
   {
     id: "workflows",
@@ -111,7 +111,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 540,
-    description: "Folder-based sequence manager with visual DAG canvas, saved sequence folders, and step inspector",
+    description: "Build automated follow-up email sequences that stop automatically when someone replies",
   },
   {
     id: "templates",
@@ -123,7 +123,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 720,
     minWidth: 860,
     minHeight: 540,
-    description: "Handlebars/Liquid template editor, side-by-side desktop/mobile preview, and Google/Yahoo Feb 2024 deliverability radar",
+    description: "Design reusable email templates, preview them on desktop and mobile, and check for spam triggers",
   },
   {
     id: "contacts",
@@ -135,7 +135,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 650,
     minWidth: 780,
     minHeight: 500,
-    description: "Manage contact audiences, create subscribers, edit attributes, folder segments, and bulk GDPR purge",
+    description: "Organize your contact lists, update subscriber details, group audiences, and remove inactive contacts",
   },
   {
     id: "sandbox",
@@ -147,7 +147,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 680,
     minWidth: 820,
     minHeight: 520,
-    description: "Pre-flight seed testing, spam filter analysis, and live inbox vs. spam placement reports across Gmail, Outlook & Yahoo",
+    description: "Send a test email before launching to see if it lands in the inbox or spam across Gmail, Outlook, and Yahoo",
   },
   {
     id: "suppressions",
@@ -159,7 +159,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 680,
     minWidth: 820,
     minHeight: 520,
-    description: "RFC 3463/1893 bounce processor, ISP feedback loops, automated suppression list, and pre-send circuit breaker",
+    description: "Automatically block bounced emails, spam complaints, and unsubscribed contacts so you don't email them again",
   },
   {
     id: "inbound",
@@ -171,7 +171,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Real-time ESMTP listener, RFC 5965 ARF abuse report parser, auto-suppression loop, and webhook routing engine",
+    description: "Receive incoming replies and spam reports automatically and keep your contact lists clean",
   },
   {
     id: "dns",
@@ -183,7 +183,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 640,
     minWidth: 750,
     minHeight: 500,
-    description: "Verify sending domains, SPF records, DKIM signatures, DMARC, and reverse DNS",
+    description: "Check and verify your domain's email setup so providers like Gmail and Yahoo trust your messages",
   },
   {
     id: "ippools",
@@ -195,7 +195,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 600,
     minWidth: 720,
     minHeight: 460,
-    description: "Manage dedicated sending IP addresses, IP groups, and new IP warm-up schedules",
+    description: "Organize your dedicated sending IP addresses and gradually warm up new IPs for better inbox placement",
   },
   {
     id: "smtp_connect",
@@ -207,7 +207,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 620,
     minWidth: 720,
     minHeight: 480,
-    description: "Connect external mail tools, Google Workspace, Outlook, and configure sending limits and quotas",
+    description: "Connect your own email tools, Google Workspace, or Outlook accounts and control how fast they send",
   },
   {
     id: "analytics",
@@ -219,7 +219,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 680,
     minWidth: 820,
     minHeight: 520,
-    description: "Interactive throughput line graphs, delivery outcome donut charts, and mailbox provider breakdown",
+    description: "Track how many emails were sent, delivered, opened, or bounced with clear charts and provider breakdowns",
   },
   {
     id: "kumomta",
@@ -231,7 +231,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 680,
     minWidth: 800,
     minHeight: 520,
-    description: "Real-time MTA status, outgoing delivery queues, traffic shaping, and server controls",
+    description: "Check your email server status, view outgoing mail queues, and control sending speeds",
   },
   {
     id: "webhooks",
@@ -243,7 +243,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Redis Stream ingestion pipeline for 10M+ scale, distributed consumer workers, and HMAC-SHA256 event webhook streaming",
+    description: "Send instant notifications to your other apps whenever an email is delivered, opened, or bounced",
   },
   {
     id: "subaccounts",
@@ -255,7 +255,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 690,
     minWidth: 840,
     minHeight: 520,
-    description: "Manage customer sub-accounts, tenant sending quotas, dedicated IP pool assignment, and granular API keys",
+    description: "Create separate workspaces for clients or teams with their own sending limits and access keys",
   },
   {
     id: "infrastructure",
@@ -267,7 +267,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 620,
     minWidth: 740,
     minHeight: 480,
-    description: "Check server performance, active services, storage capacity, and security protection",
+    description: "Monitor your server's CPU, memory, storage, running services, and security status",
   },
   {
     id: "terminal",
@@ -279,7 +279,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 520,
     minWidth: 640,
     minHeight: 400,
-    description: "Run diagnostic checks, inspect server logs, and test network connectivity",
+    description: "Run quick server checks, view system logs, and test network connections",
   },
   {
     id: "settings",
@@ -291,7 +291,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 560,
     minWidth: 700,
     minHeight: 440,
-    description: "Manage organization access, security controls, sending credentials, and appearance",
+    description: "Manage team access, security preferences, sending credentials, and app appearance",
   },
   {
     id: "docs",
@@ -303,7 +303,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Interactive visual guides, architectural diagrams, and step-by-step instructions for every HawkMTA app",
+    description: "Browse step-by-step guides and visual walkthroughs for every tool in HawkMTA",
   },
 ];
 
