@@ -51,7 +51,47 @@ end)
 sources:setup { '/opt/kumomta/etc/policy/sources.toml' }
 
 -- Phase 4: Native Wire-Speed Cryptographic DKIM Signing (RFC 6376)
+-- Reads locally synced dkim_keys.json first (zero HTTP dependency), with HTTP fallback.
 local dkim_signer_cache = {}
+local dkim_file_cache = { data = nil, ts = 0 }
+local function load_dkim_keys_file()
+  local now = os.time()
+  if dkim_file_cache.data and (now - dkim_file_cache.ts) < 15 then
+    return dkim_file_cache.data
+  end
+  local content = read_file_content('/opt/kumomta/etc/policy/dkim_keys.json')
+  if content then
+    local ok, parsed = pcall(kumo.serde.json_parse, content)
+    if ok and type(parsed) == 'table' then
+      dkim_file_cache = { data = parsed, ts = now }
+      return parsed
+    end
+  end
+  return nil
+end
+
+local function build_dkim_signer(domain, dkim_info)
+  if not dkim_info or not dkim_info.private_key_pem or not dkim_info.selector then
+    return nil
+  end
+  local signer_ok, signer = pcall(function()
+    return kumo.dkim.rsa_sha256_signer {
+      domain = domain,
+      selector = dkim_info.selector,
+      headers = { 'From', 'To', 'Subject', 'Date', 'Message-ID', 'MIME-Version', 'Content-Type' },
+      key = {
+        key_data = dkim_info.private_key_pem,
+      },
+    }
+  end)
+  if signer_ok and signer then
+    dkim_signer_cache[domain] = { signer = signer, ts = os.time() }
+    return signer
+  end
+  kumo.log_error('DKIM signer build failed for domain=' .. domain .. ': ' .. tostring(signer))
+  return nil
+end
+
 local function get_dkim_signer_for_domain(domain)
   if not domain or domain == '' then
     return nil
@@ -59,10 +99,20 @@ local function get_dkim_signer_for_domain(domain)
   domain = string.lower(domain):gsub('^%s+', ''):gsub('%s+$', '')
 
   local entry = dkim_signer_cache[domain]
-  if entry and (os.time() - entry.ts) < 60 then
+  if entry and (os.time() - entry.ts) < 15 then
     return entry.signer
   end
 
+  -- 1. Try local atomic policy file first (works even if Go backend is restarting)
+  local file_keys = load_dkim_keys_file()
+  if file_keys and file_keys[domain] then
+    local signer = build_dkim_signer(domain, file_keys[domain])
+    if signer then
+      return signer
+    end
+  end
+
+  -- 2. Fallback to Go backend HTTP endpoint
   local ok, res = pcall(function()
     local client = kumo.http.build_client({})
     local req = client:get('http://hawkmta-backend:8080/api/v1/dkim/key?domain=' .. domain)
@@ -76,34 +126,41 @@ local function get_dkim_signer_for_domain(domain)
 
   if res:status_code() == 200 then
     local parse_ok, dkim_info = pcall(kumo.serde.json_parse, res:text())
-    if parse_ok and dkim_info and dkim_info.private_key_pem and dkim_info.selector then
-      local signer_ok, signer = pcall(function()
-        return kumo.dkim.rsa_sha256_signer {
-          domain = domain,
-          selector = dkim_info.selector,
-          headers = { 'From', 'To', 'Subject', 'Date', 'Message-ID', 'MIME-Version', 'Content-Type' },
-          key = {
-            key_data = dkim_info.private_key_pem,
-          },
-        }
-      end)
-      if signer_ok and signer then
-        dkim_signer_cache[domain] = { signer = signer, ts = os.time() }
-        return signer
-      else
-        kumo.log_error('DKIM signer build failed for domain=' .. domain .. ': ' .. tostring(signer))
-      end
-    else
-      kumo.log_error('DKIM key JSON missing private_key_pem/selector for domain=' .. domain)
+    if parse_ok and dkim_info then
+      return build_dkim_signer(domain, dkim_info)
     end
+    kumo.log_error('DKIM key JSON parse failed for domain=' .. domain)
   else
     kumo.log_error('DKIM key endpoint returned HTTP ' .. tostring(res:status_code()) .. ' for domain=' .. domain)
   end
   return nil
 end
 
--- Helper: Check if domain is registered locally in MailOps
+-- Helper: Check if domain is registered locally in HawkMTA (reads local_domains.json first)
 local local_domains_cache = {}
+local local_domains_file_cache = { set = nil, ts = 0 }
+local function load_local_domains_file()
+  local now = os.time()
+  if local_domains_file_cache.set and (now - local_domains_file_cache.ts) < 15 then
+    return local_domains_file_cache.set
+  end
+  local content = read_file_content('/opt/kumomta/etc/policy/local_domains.json')
+  if content then
+    local ok, list = pcall(kumo.serde.json_parse, content)
+    if ok and type(list) == 'table' then
+      local set = {}
+      for _, d in ipairs(list) do
+        if type(d) == 'string' and d ~= '' then
+          set[string.lower(d)] = true
+        end
+      end
+      local_domains_file_cache = { set = set, ts = now }
+      return set
+    end
+  end
+  return nil
+end
+
 local function is_domain_local(domain)
   if not domain or domain == '' then
     return false
@@ -113,8 +170,13 @@ local function is_domain_local(domain)
     return true
   end
 
+  local file_set = load_local_domains_file()
+  if file_set ~= nil then
+    return file_set[clean] == true
+  end
+
   local entry = local_domains_cache[clean]
-  if entry and (os.time() - entry.ts) < 60 then
+  if entry and (os.time() - entry.ts) < 15 then
     return entry.is_local
   end
 

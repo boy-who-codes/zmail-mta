@@ -310,6 +310,7 @@ func NewStore(dataFile string) *Store {
 	}
 	s.syncRelayHostsLocked()
 	s.syncSuppressionListLocked()
+	s.syncDomainsAndDKIMToPolicyLocked()
 
 	// Initialize default rate limits if none exist
 	if len(s.rateLimits) == 0 {
@@ -485,6 +486,23 @@ func (s *Store) saveLocked() {
 	if s.pg != nil {
 		if pgErr := s.pg.SaveSnapshot(state); pgErr != nil {
 			log.Printf("[STORE] Postgres snapshot sync warning: %v", pgErr)
+		}
+		if pgErr := s.pg.SyncNormalizedState(db.NormalizedSyncState{
+			Domains:      state.Domains,
+			Mailboxes:    state.Mailboxes,
+			Campaigns:    state.Campaigns,
+			Workflows:    state.Workflows,
+			Templates:    state.Templates,
+			IPPools:      state.IPPools,
+			Subaccounts:  state.Subaccounts,
+			APIKeys:      state.APIKeys,
+			Contacts:     state.Contacts,
+			Suppressions: state.Suppressions,
+		}); pgErr != nil {
+			log.Printf("[STORE] Postgres normalized table sync warning: %v", pgErr)
+		} else {
+			// Postgres is primary store; skip rewriting mailops-state.json on every mutation.
+			return
 		}
 	}
 
@@ -800,6 +818,7 @@ func (s *Store) AddDomainWithDNS(domainName, selector, dkimPublicKey string) (*m
 		VerifiedAt:     time.Time{},
 	}
 	s.domains[id] = dom
+	s.syncDomainsAndDKIMToPolicyLocked()
 	s.saveLocked()
 	return &dom, nil
 }
@@ -817,6 +836,7 @@ func (s *Store) UpdateDomainStatus(domainName, spf, dkimStatus, dmarc, ptr strin
 				d.VerifiedAt = time.Now().UTC()
 			}
 			s.domains[id] = d
+			s.syncDomainsAndDKIMToPolicyLocked()
 			s.saveLocked()
 			return
 		}
@@ -834,6 +854,7 @@ func (s *Store) UpdateDomainDKIM(domainName, selector, pubKey, privKey string) {
 				d.DKIMPrivateKey = privKey
 			}
 			s.domains[id] = d
+			s.syncDomainsAndDKIMToPolicyLocked()
 			s.saveLocked()
 			return
 		}
@@ -847,11 +868,61 @@ func (s *Store) DeleteDomain(idOrName string) error {
 	for id, d := range s.domains {
 		if id == idOrName || strings.EqualFold(d.DomainName, idOrName) {
 			delete(s.domains, id)
+			s.syncDomainsAndDKIMToPolicyLocked()
 			s.saveLocked()
 			return nil
 		}
 	}
 	return fmt.Errorf("domain not found")
+}
+
+// writePolicyJSONLocked atomically writes a JSON file to all active KumoMTA policy directories.
+func writePolicyJSONLocked(filename string, payload any) {
+	data, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return
+	}
+	dirs := []string{
+		"/opt/kumomta/etc/policy",
+		"/app/policy",
+		"./deploy/docker/policy",
+	}
+	for _, dir := range dirs {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			continue
+		}
+		target := filepath.Join(dir, filename)
+		tmp := target + ".tmp"
+		if err := os.WriteFile(tmp, data, 0644); err == nil {
+			_ = os.Rename(tmp, target)
+		}
+	}
+}
+
+// syncDomainsAndDKIMToPolicyLocked exports local domains and DKIM signing keys so KumoMTA
+// can route and sign mail locally without depending on live HTTP calls to the Go backend.
+func (s *Store) syncDomainsAndDKIMToPolicyLocked() {
+	type policyDKIMEntry struct {
+		Selector      string `json:"selector"`
+		PrivateKeyPEM string `json:"private_key_pem"`
+	}
+	localDomains := make([]string, 0, len(s.domains))
+	dkimKeys := make(map[string]policyDKIMEntry, len(s.domains))
+	for _, d := range s.domains {
+		name := strings.ToLower(strings.TrimSpace(d.DomainName))
+		if name == "" {
+			continue
+		}
+		localDomains = append(localDomains, name)
+		if d.DKIMPrivateKey != "" && d.DKIMSelector != "" {
+			dkimKeys[name] = policyDKIMEntry{
+				Selector:      d.DKIMSelector,
+				PrivateKeyPEM: d.DKIMPrivateKey,
+			}
+		}
+	}
+	writePolicyJSONLocked("local_domains.json", localDomains)
+	writePolicyJSONLocked("dkim_keys.json", dkimKeys)
 }
 
 func (s *Store) syncRelayHostsLocked() {
