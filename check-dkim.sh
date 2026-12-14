@@ -24,16 +24,30 @@ if [[ ! -f "$DKIM_FILE" ]]; then
 fi
 
 python3 - "$DOMAIN" "$DKIM_FILE" <<'PYEOF'
-import sys, json, subprocess, base64, re
+import sys, json, subprocess, base64, re, urllib.request
 
 domain, path = sys.argv[1], sys.argv[2]
-data = json.load(open(path))
-if domain not in data:
-    print(f"ERROR: Domain '{domain}' not found in {path}")
-    print("Available domains:", ", ".join(data.keys()) or "(none)")
-    sys.exit(1)
+data = {}
+try:
+    data = json.load(open(path))
+except Exception:
+    data = {}
 
-entry = data[domain]
+entry = data.get(domain)
+if not entry:
+    # Fallback to live backend API (in case backend hasn't synced dkim_keys.json yet)
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:8080/api/v1/dkim/key?domain={domain}", timeout=5) as resp:
+            if resp.status == 200:
+                entry = json.loads(resp.read().decode())
+    except Exception:
+        entry = None
+
+if not entry:
+    print(f"ERROR: Domain '{domain}' not found in {path} or backend API (127.0.0.1:8080)")
+    print("Available in file:", ", ".join(data.keys()) or "(none)")
+    print("Tip: Run ./i.sh --update if you haven't rebuilt the backend yet.")
+    sys.exit(1)
 selector = entry["selector"]
 pem = entry["private_key_pem"]
 
