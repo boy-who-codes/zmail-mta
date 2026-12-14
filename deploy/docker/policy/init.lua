@@ -149,11 +149,29 @@ kumo.on('init', function()
   local tls_cert = read_file_content('/opt/kumomta/etc/policy/tls.crt')
   local tls_key = read_file_content('/opt/kumomta/etc/policy/tls.key')
 
+  local merged_relay_hosts = { '127.0.0.0/8', '172.16.0.0/12', '10.0.0.0/8', '192.168.0.0/16' }
+  local seen_cidrs = {}
+  for _, cidr in ipairs(merged_relay_hosts) do
+    seen_cidrs[cidr] = true
+  end
+  local rh_content = read_file_content('/opt/kumomta/etc/policy/relay_hosts.json')
+  if rh_content then
+    local ok_rh, rh_list = pcall(kumo.serde.json_parse, rh_content)
+    if ok_rh and type(rh_list) == 'table' then
+      for _, cidr in ipairs(rh_list) do
+        if type(cidr) == 'string' and cidr ~= '' and not seen_cidrs[cidr] then
+          table.insert(merged_relay_hosts, cidr)
+          seen_cidrs[cidr] = true
+        end
+      end
+    end
+  end
+
   local listener_opts = {
     listen = '0.0.0.0:2525',
-    -- Restrict unauthenticated relay strictly to internal Docker/RFC1918 networks.
-    -- External clients must authenticate via smtp_server_auth_plain.
-    relay_hosts = { '127.0.0.0/8', '172.16.0.0/12', '10.0.0.0/8', '192.168.0.0/16' },
+    -- Internal Docker/RFC1918 networks + dynamic relay_hosts.json whitelist.
+    -- External non-whitelisted clients must authenticate via smtp_server_auth_plain.
+    relay_hosts = merged_relay_hosts,
   }
 
   if tls_cert and tls_key and #tls_cert > 0 and #tls_key > 0 then
@@ -342,6 +360,8 @@ kumo.on('smtp_server_message_received', function(msg)
       local signer = get_dkim_signer_for_domain(sender_domain)
       if signer then
         msg:dkim_sign(signer)
+      else
+        kumo.log_error('DKIM signer unavailable for sender_domain=' .. sender_domain .. ' (email sent unsigned)')
       end
     end
   end)

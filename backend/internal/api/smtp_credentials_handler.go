@@ -163,11 +163,19 @@ func (s *Server) handleTestSMTPConnection(w http.ResponseWriter, r *http.Request
 	host := strings.TrimSpace(req.Host)
 	port := req.Port
 
-	if host == "" || host == "127.0.0.1" || host == "localhost" {
+	pubIP := strings.TrimSpace(os.Getenv("PUBLIC_IP"))
+	primDom := strings.TrimSpace(os.Getenv("PRIMARY_DOMAIN"))
+	smtpHost := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME"))
+	isSelfHost := host == "" || host == "127.0.0.1" || host == "localhost" ||
+		(pubIP != "" && host == pubIP) ||
+		(primDom != "" && strings.EqualFold(host, primDom)) ||
+		(smtpHost != "" && strings.EqualFold(host, smtpHost))
+
+	if isSelfHost {
 		if kumoSMTP := os.Getenv("KUMO_SMTP"); kumoSMTP != "" {
 			parts := strings.Split(kumoSMTP, ":")
 			host = parts[0]
-			if len(parts) > 1 && port <= 0 {
+			if len(parts) > 1 && (port <= 0 || port == 587 || port == 25 || port == 2525) {
 				if p, err := strconv.Atoi(parts[1]); err == nil {
 					port = p
 				}

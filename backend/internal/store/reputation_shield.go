@@ -140,12 +140,16 @@ func (s *Store) ProcessKumoDeliveryEvent(ev KumoDeliveryEvent) (bool, string) {
 		}
 		return false, "recorded delivery"
 
-	case "bounce", "adminbounce":
+	case "adminbounce":
+		// Admin queue clears/expirations are not recipient hard bounces; never suppress or trip breaker
+		return false, "recorded adminbounce (no suppression)"
+
+	case "bounce":
 		bandit.RecordOutcome(pool, isp, false)
 		if ev.EgressIP != "" {
 			bandit.RecordOutcome(ev.EgressIP, isp, false)
 		}
-		if ev.Recipient != "" {
+		if ev.Recipient != "" && ev.ResponseCode >= 500 && ev.ResponseCode < 600 && !strings.Contains(ev.ResponseText, "MAILOPS SUPPRESSION") {
 			s.mu.Lock()
 			_, _ = s.addSuppressionLocked(
 				ev.Recipient,
