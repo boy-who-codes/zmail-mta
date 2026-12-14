@@ -720,6 +720,7 @@ func (s *Store) GetDomainDKIMKey(domainName string) (*dkim.KeyPair, bool) {
 					d.DKIMPublicKey = kp.PublicKeyTXT
 					d.DKIMPrivateKey = kp.PrivateKeyPEM
 					s.domains[id] = d
+					s.syncDomainsAndDKIMToPolicyLocked()
 					s.saveLocked()
 					return kp, true
 				}

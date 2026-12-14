@@ -415,16 +415,9 @@ func (s *Server) handleAddDomain(w http.ResponseWriter, r *http.Request) {
 	cleanDomain = strings.TrimPrefix(cleanDomain, "https://")
 	cleanDomain = strings.Split(cleanDomain, "/")[0]
 
-	// 1. Auto-generate 2048-bit DKIM keypair
+	// 1. Add domain and atomically generate a single matching 2048-bit DKIM keypair (public + private)
 	selector := "k202611"
-	pubKey := ""
-	keypair, err := dkim.GenerateRSAKeyPair(selector, cleanDomain)
-	if err == nil && keypair != nil {
-		pubKey = keypair.PublicKeyTXT
-	}
-
-	// 2. Add domain with generated DKIM, SPF, DMARC, MX
-	dom, err := s.store.AddDomainWithDNS(cleanDomain, selector, pubKey)
+	dom, err := s.store.AddDomainWithDNS(cleanDomain, selector, "")
 	if err != nil {
 		http.Error(w, `{"error": "failed to add domain"}`, http.StatusInternalServerError)
 		return
