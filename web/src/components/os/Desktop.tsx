@@ -205,9 +205,9 @@ export const Desktop: React.FC = () => {
         {/* Desktop Workspace (Window Container & Desktop Icons) */}
         <div className="relative flex-1 min-h-0 w-full overflow-hidden flex flex-col">
           {/* Top Category Filter & View Mode Bar */}
-          <div className="z-10 px-4 py-2 flex items-center justify-between gap-3 flex-wrap pointer-events-auto bg-black/25 backdrop-blur-sm border-b border-white/5">
+          <div className="z-10 px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 pointer-events-auto bg-black/25 backdrop-blur-sm border-b border-white/5">
             {/* Category Selector Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 flex-1 min-w-0">
               <button
                 onClick={() => setSelectedCategory("all")}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
@@ -386,7 +386,7 @@ export const Desktop: React.FC = () => {
               </div>
             ) : (
               /* COMPACT GRID VIEW (WITH CATEGORY BADGES) */
-              <div className="flex flex-col flex-wrap max-h-[calc(100vh-140px)] gap-2 z-0 pointer-events-auto content-start">
+              <div className="grid grid-cols-3 sm:flex sm:flex-col sm:flex-wrap sm:max-h-[calc(100vh-140px)] gap-2 z-0 pointer-events-auto content-start justify-items-center sm:justify-items-start">
                 {visibleApps.map((app) => {
                   const Icon = ICON_MAP[app.iconName] || Server;
                   const cat = APP_CATEGORIES.find((c) => c.name === app.category);

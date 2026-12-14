@@ -26,6 +26,15 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
   const hasTour = !!APP_TOURS[instance.appId];
 
   const isFocused = activeWindowId === instance.id;
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   const isDragging = useRef(false);
   const dragStart = useRef({ mouseX: 0, mouseY: 0, winX: 0, winY: 0 });
 
@@ -40,7 +49,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
   // Title bar drag
   const handleTitleBarMouseDown = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest("button")) return;
-    if (instance.isMaximized) return;
+    if (instance.isMaximized || isMobile) return;
 
     focusWindow(instance.id);
     isDragging.current = true;
@@ -141,17 +150,19 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
     return null;
   }
 
+  const effectiveFull = instance.isMaximized || isMobile;
+
   return (
     <div
       onMouseDown={handleMouseDown}
       style={
-        instance.isMaximized
+        effectiveFull
           ? {
               position: "fixed",
               top: "36px",
               left: "0px",
               width: "100vw",
-              height: "calc(100vh - 36px)",
+              height: isMobile ? "calc(100dvh - 36px - 62px)" : "calc(100dvh - 36px)",
               zIndex: 10000 + (instance.zIndex % 100),
             }
           : {
@@ -162,8 +173,8 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
             }
       }
       className={`${
-        instance.isMaximized
-          ? "fixed top-9 left-0 w-screen h-[calc(100vh-36px)] rounded-none border-x-0 border-b-0 border-t"
+        effectiveFull
+          ? "fixed top-9 left-0 w-screen rounded-none border-x-0 border-b-0 border-t"
           : "absolute top-0 left-0 rounded-xl border"
       } flex flex-col overflow-hidden shadow-2xl transition-colors duration-150 ${
         isFocused
@@ -186,16 +197,16 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
         }`}
       >
         {/* Sleek Minimal Window Controls */}
-        <div className="flex items-center gap-2 group/lights w-20">
+        <div className="flex items-center gap-2 group/lights w-24 sm:w-20 shrink-0">
           <button
             onClick={(e) => {
               e.stopPropagation();
               closeWindow(instance.id);
             }}
             title="Close"
-            className="w-3 h-3 rounded-full bg-white/15 hover:bg-red-500/80 border border-white/10 hover:border-red-500/80 flex items-center justify-center text-black transition-all active:scale-90"
+            className="w-5 h-5 sm:w-3 sm:h-3 rounded-full bg-red-500/75 sm:bg-white/15 hover:bg-red-500/80 border border-white/10 hover:border-red-500/80 flex items-center justify-center text-black transition-all active:scale-90"
           >
-            <X className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity text-white" />
+            <X className="w-3 h-3 sm:w-2 sm:h-2 opacity-100 sm:opacity-0 sm:group-hover/lights:opacity-100 transition-opacity text-white" />
           </button>
           <button
             onClick={(e) => {
@@ -203,9 +214,9 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
               minimizeWindow(instance.id);
             }}
             title="Minimize"
-            className="w-3 h-3 rounded-full bg-white/15 hover:bg-white/40 border border-white/10 hover:border-white/40 flex items-center justify-center text-black transition-all active:scale-90"
+            className="w-5 h-5 sm:w-3 sm:h-3 rounded-full bg-white/20 sm:bg-white/15 hover:bg-white/40 border border-white/10 hover:border-white/40 flex items-center justify-center text-black transition-all active:scale-90"
           >
-            <Minus className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity text-white" />
+            <Minus className="w-3 h-3 sm:w-2 sm:h-2 opacity-100 sm:opacity-0 sm:group-hover/lights:opacity-100 transition-opacity text-white" />
           </button>
           <button
             onClick={(e) => {
@@ -213,26 +224,26 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
               toggleMaximizeWindow(instance.id);
             }}
             title="Zoom / Maximize"
-            className="w-3 h-3 rounded-full bg-white/15 hover:bg-white/40 border border-white/10 hover:border-white/40 flex items-center justify-center text-black transition-all active:scale-90"
+            className="hidden sm:flex w-3 h-3 rounded-full bg-white/15 hover:bg-white/40 border border-white/10 hover:border-white/40 items-center justify-center text-black transition-all active:scale-90"
           >
             <Square className="w-2 h-2 opacity-0 group-hover/lights:opacity-100 transition-opacity text-white" />
           </button>
         </div>
 
         {/* Window Title & Sync Status */}
-        <div className="flex items-center gap-2 text-xs font-medium tracking-tight truncate max-w-[60%]">
-          <span className={isFocused ? "text-[#f7f8f8]" : "text-[#8a8f98]"}>
+        <div className="flex items-center gap-2 text-xs font-medium tracking-tight truncate max-w-[55%] sm:max-w-[60%]">
+          <span className={isFocused ? "text-[#f7f8f8] truncate" : "text-[#8a8f98] truncate"}>
             {instance.title}
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#18191a] text-[#8a8f98] border border-[#23252a] font-mono">
+          <span className="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded bg-[#18191a] text-[#8a8f98] border border-[#23252a] font-mono">
             live
           </span>
         </div>
 
         {/* Right Action buttons */}
-        <div className="flex justify-end items-center gap-1.5">
+        <div className="flex justify-end items-center gap-1.5 shrink-0">
           {/* Side-by-Side Snapping Controls */}
-          <div className="flex items-center bg-[#18191a] border border-[#23252a] rounded p-0.5 gap-0.5">
+          <div className="hidden md:flex items-center bg-[#18191a] border border-[#23252a] rounded p-0.5 gap-0.5">
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -296,12 +307,12 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ instance, children }) 
       </div>
 
       {/* Window Body */}
-      <div className="flex-1 overflow-auto bg-[#0a0a0c] relative flex flex-col text-[#f7f8f8]">
+      <div className="flex-1 overflow-auto bg-[#0a0a0c] relative flex flex-col text-[#f7f8f8] hawkmta-window-body">
         {children}
       </div>
 
       {/* 8-Way Resize Handles (Edges + Corners) */}
-      {!instance.isMaximized && (
+      {!effectiveFull && (
         <>
           <div onMouseDown={handleResizeMouseDown("n")} className="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />
           <div onMouseDown={handleResizeMouseDown("s")} className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-30" />

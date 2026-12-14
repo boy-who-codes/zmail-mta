@@ -256,7 +256,7 @@ export const TopMenuBar: React.FC = () => {
         </div>
 
         {/* Desktop Menu Ribbon */}
-        <div className="flex items-center gap-0.5 text-[#8a8f98]">
+        <div className="hidden lg:flex items-center gap-0.5 text-[#8a8f98]">
           {/* APPS BY CATEGORY MENU */}
           <div className="relative hawkmta-menu-item">
             <button
@@ -814,8 +814,8 @@ export const TopMenuBar: React.FC = () => {
             {currentUser?.role === "master_admin" ? (
               <>
                 <div className="w-2 h-2 rounded-full bg-[#fcfdff]" />
-                <span className="font-medium text-[#f7f8f8]">Admin</span>
-                <span className="text-[10px] text-[#fcfdff] bg-white/[0.08] px-1 rounded font-mono">Master</span>
+                <span className="font-medium text-[#f7f8f8] hidden sm:inline">Admin</span>
+                <span className="hidden sm:inline text-[10px] text-[#fcfdff] bg-white/[0.08] px-1 rounded font-mono">Master</span>
               </>
             ) : (
               <>
@@ -875,10 +875,10 @@ export const TopMenuBar: React.FC = () => {
         <button
           onClick={logout}
           title="Log Out of HawkMTA"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 hover:text-red-300 font-semibold text-xs transition-all cursor-pointer shadow-sm active:scale-95"
+          className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 hover:text-red-300 font-semibold text-xs transition-all cursor-pointer shadow-sm active:scale-95"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Log Out</span>
+          <span className="hidden sm:inline">Log Out</span>
         </button>
 
         {/* Date and Clock */}

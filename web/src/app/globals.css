@@ -82,3 +82,41 @@ code, pre, kbd, samp, .font-mono {
 .animate-heartbeat {
   animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Mobile-first responsive adjustments for OS app windows */
+@media (max-width: 767px) {
+  .hawkmta-window-body {
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hawkmta-window-body table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hawkmta-window-body .grid-cols-3,
+  .hawkmta-window-body .grid-cols-4,
+  .hawkmta-window-body .grid-cols-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .hawkmta-window-body .w-64,
+  .hawkmta-window-body .w-72,
+  .hawkmta-window-body .w-80,
+  .hawkmta-window-body .w-96 {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 479px) {
+  .hawkmta-window-body .grid-cols-2,
+  .hawkmta-window-body .grid-cols-3,
+  .hawkmta-window-body .grid-cols-4,
+  .hawkmta-window-body .grid-cols-5 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+}
