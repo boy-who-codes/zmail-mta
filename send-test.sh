@@ -133,10 +133,10 @@ except Exception as e:
     sys.exit(1)
 PYEOF
 
-if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^mailops-mta$'; then
+if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^hawkmta-mta$'; then
   echo ""
   echo "Waiting 3s for KumoMTA delivery log..."
   sleep 3
-  echo "--- Recent KumoMTA logs (mailops-mta) ---"
-  docker logs --tail 15 mailops-mta 2>&1 | tail -n 15
+  echo "--- Recent KumoMTA logs (hawkmta-mta) ---"
+  docker logs --tail 15 hawkmta-mta 2>&1 | tail -n 15
 fi

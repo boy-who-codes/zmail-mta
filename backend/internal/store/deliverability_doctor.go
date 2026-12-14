@@ -318,7 +318,7 @@ func (s *Store) evaluatePreflightHealth(report *models.OutboundPreflightReport) 
 	// Critical Gate 1: Local KumoMTA
 	if !report.KumoMTAStatus.IsHealthy {
 		isBlocked = true
-		recs = append(recs, "CRITICAL: Internal KumoMTA ESMTP service on port 2525 is unreachable. Ensure the mailops-mta service is running.")
+		recs = append(recs, "CRITICAL: Internal KumoMTA ESMTP service on port 2525 is unreachable. Ensure the hawkmta-mta service is running.")
 	}
 
 	// Critical Gate 2: Outbound Port 25

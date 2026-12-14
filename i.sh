@@ -160,7 +160,7 @@ ensure_credentials() {
 }
 
 reload_tls_containers() {
-  for c in mailops-gateway mailops-dovecot; do
+  for c in hawkmta-gateway hawkmta-dovecot; do
     if docker ps -a --format '{{.Names}}' | grep -q "^${c}$"; then
       docker restart "$c" >/dev/null 2>&1 || true
     fi
@@ -208,7 +208,7 @@ if [ -f "/etc/letsencrypt/live/${cert_name}/fullchain.pem" ]; then
   chmod 644 "${CERT_DIR}/tls.crt"
   chown root:999 "${CERT_DIR}/tls.key"
   chmod 640 "${CERT_DIR}/tls.key"
-  docker restart mailops-gateway mailops-dovecot >/dev/null 2>&1 || true
+  docker restart hawkmta-gateway hawkmta-dovecot >/dev/null 2>&1 || true
 fi
 EOF
   chmod +x /etc/letsencrypt/renewal-hooks/deploy/hawkmta-reload.sh
@@ -228,10 +228,10 @@ issue_letsencrypt_domains() {
   done
 
   echo "🔐 Issuing Let's Encrypt SAN certificate for: ${domains_csv} ..."
-  if docker ps --format '{{.Names}}' | grep -q '^mailops-gateway$'; then
-    docker stop mailops-gateway >/dev/null
+  if docker ps --format '{{.Names}}' | grep -q '^hawkmta-gateway$'; then
+    docker stop hawkmta-gateway >/dev/null
   fi
-  trap 'docker start mailops-gateway >/dev/null 2>&1 || true' EXIT
+  trap 'docker start hawkmta-gateway >/dev/null 2>&1 || true' EXIT
 
   certbot certonly --standalone --expand --non-interactive --agree-tos \
     -m "$email" --cert-name hawkmta-san "${certbot_args[@]}"
@@ -245,7 +245,7 @@ issue_letsencrypt_domains() {
   install_le_deploy_hook "hawkmta-san"
 
   trap - EXIT
-  docker start mailops-gateway >/dev/null 2>&1 || true
+  docker start hawkmta-gateway >/dev/null 2>&1 || true
   reload_tls_containers
   echo "✅ Trusted SSL active for: ${domains_csv}"
 }
@@ -310,7 +310,7 @@ show_status_and_health() {
   echo "============================================================"
   echo "  HawkMTA Container Status (Public IP: ${pub_ip})"
   echo "============================================================"
-  docker ps -a --filter "name=mailops-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+  docker ps -a --filter "name=hawkmta-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
   echo "------------------------------------------------------------"
   echo -n "  Gateway HTTPS /healthz : "
   curl -sk --max-time 3 https://127.0.0.1/healthz || echo "unreachable"
@@ -391,13 +391,13 @@ run_backup() {
   local archive="${out_dir}/hawkmta-backup-${ts}.tar.gz"
 
   echo "💾 Creating HawkMTA backup..."
-  if docker ps --format '{{.Names}}' | grep -q '^mailops-postgres$'; then
+  if docker ps --format '{{.Names}}' | grep -q '^hawkmta-postgres$'; then
     local pg_user pg_db
     pg_user="$(grep -E '^POSTGRES_USER=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
     pg_db="$(grep -E '^POSTGRES_DB=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
     pg_user="${pg_user:-hawkmta}"
     pg_db="${pg_db:-hawkmta}"
-    docker exec mailops-postgres pg_dump -U "${pg_user}" "${pg_db}" > "${tmp_dir}/postgres.sql" 2>/dev/null || true
+    docker exec hawkmta-postgres pg_dump -U "${pg_user}" "${pg_db}" > "${tmp_dir}/postgres.sql" 2>/dev/null || true
   fi
 
   mkdir -p "${tmp_dir}/files"
@@ -442,12 +442,12 @@ run_restore() {
     pg_user="${pg_user:-hawkmta}"
     pg_db="${pg_db:-hawkmta}"
     echo "🗄️  Restoring Postgres database..."
-    docker exec -i mailops-postgres psql -U "${pg_user}" -d "${pg_db}" < "${tmp_dir}/postgres.sql" >/dev/null
+    docker exec -i hawkmta-postgres psql -U "${pg_user}" -d "${pg_db}" < "${tmp_dir}/postgres.sql" >/dev/null
   fi
 
   rm -rf "${tmp_dir}"
   docker compose up -d --remove-orphans
-  docker restart mailops-backend mailops-mta mailops-dovecot mailops-gateway mailops-web >/dev/null 2>&1 || true
+  docker restart hawkmta-backend hawkmta-mta hawkmta-dovecot hawkmta-gateway hawkmta-web >/dev/null 2>&1 || true
   echo "✅ Restore complete!"
 }
 
@@ -499,9 +499,9 @@ run_doctor() {
   echo -n "     Gateway /healthz : "
   curl -sk --max-time 3 https://127.0.0.1/healthz || echo "UNREACHABLE"
   echo -n "     Redis PING       : "
-  docker exec mailops-redis redis-cli PING 2>/dev/null || echo "UNREACHABLE"
+  docker exec hawkmta-redis redis-cli PING 2>/dev/null || echo "UNREACHABLE"
   echo -n "     Postgres         : "
-  docker exec mailops-postgres pg_isready -U hawkmta 2>/dev/null || echo "UNREACHABLE"
+  docker exec hawkmta-postgres pg_isready -U hawkmta 2>/dev/null || echo "UNREACHABLE"
   echo "============================================================"
 }
 
@@ -521,7 +521,7 @@ import_custom_ssl() {
   chown root:999 "${CERT_DIR}/tls.key"
   chmod 640 "${CERT_DIR}/tls.key"
   reload_tls_containers
-  docker restart mailops-mta >/dev/null 2>&1 || true
+  docker restart hawkmta-mta >/dev/null 2>&1 || true
   echo "✅ Custom SSL certificate installed and services reloaded."
 }
 
@@ -532,21 +532,21 @@ toggle_ml_transformers() {
   echo "ML_ENABLE_TRANSFORMERS=${mode}" >> "${COMPOSE_DIR}/.env"
   cd "${COMPOSE_DIR}"
   docker compose up -d ml
-  echo "✅ ML_ENABLE_TRANSFORMERS set to ${mode} (mailops-ml recreated)."
+  echo "✅ ML_ENABLE_TRANSFORMERS set to ${mode} (hawkmta-ml recreated)."
 }
 
 show_service_logs() {
   local svc="${1:-}"
   if [ -z "$svc" ]; then
-    echo "Services: 1) mailops-mta  2) mailops-backend  3) mailops-gateway  4) mailops-dovecot  5) mailops-roundcube  6) mailops-web"
+    echo "Services: 1) hawkmta-mta  2) hawkmta-backend  3) hawkmta-gateway  4) hawkmta-dovecot  5) hawkmta-roundcube  6) hawkmta-web"
     read -r -p "Pick [1-6]: " sidx
     case "$sidx" in
-      1) svc="mailops-mta" ;;
-      2) svc="mailops-backend" ;;
-      3) svc="mailops-gateway" ;;
-      4) svc="mailops-dovecot" ;;
-      5) svc="mailops-roundcube" ;;
-      6) svc="mailops-web" ;;
+      1) svc="hawkmta-mta" ;;
+      2) svc="hawkmta-backend" ;;
+      3) svc="hawkmta-gateway" ;;
+      4) svc="hawkmta-dovecot" ;;
+      5) svc="hawkmta-roundcube" ;;
+      6) svc="hawkmta-web" ;;
       *) echo "Invalid selection."; return ;;
     esac
   fi
@@ -727,7 +727,7 @@ show_menu() {
     cpu_cores="$(nproc 2>/dev/null || echo '?')"
     mem_info="$(free -h 2>/dev/null | awk '/^Mem:/ {print $3 "/" $2}' || echo '?')"
     disk_info="$(df -h / 2>/dev/null | awk 'NR==2 {print $4 " free (" $5 " used)"}' || echo '?')"
-    up_count="$(command -v docker >/dev/null 2>&1 && docker ps --filter "name=mailops-" --format '{{.Names}}' 2>/dev/null | wc -l | tr -d ' ' || echo '0')"
+    up_count="$(command -v docker >/dev/null 2>&1 && docker ps --filter "name=hawkmta-" --format '{{.Names}}' 2>/dev/null | wc -l | tr -d ' ' || echo '0')"
     primary_dom="$(grep -E '^PRIMARY_DOMAIN=' "${COMPOSE_DIR}/.env" 2>/dev/null | cut -d= -f2- || true)"
     [ -z "$primary_dom" ] && primary_dom="IP-only (${pub_ip})"
     ssl_sub="$(command -v openssl >/dev/null 2>&1 && [ -f "${CERT_DIR}/tls.crt" ] && openssl x509 -in "${CERT_DIR}/tls.crt" -noout -subject 2>/dev/null | sed 's/subject=//' || echo 'none')"
@@ -940,8 +940,9 @@ case "${1:-}" in
     chmod +x "${REPO_DIR}/i.sh" "${REPO_DIR}/rotate-credentials.sh"
     prepare_runtime_files
     cd "${COMPOSE_DIR}"
+    docker rm -f mailops-gateway mailops-mta mailops-tsa mailops-redis mailops-backend mailops-web mailops-dovecot mailops-roundcube mailops-ml mailops-postgres >/dev/null 2>&1 || true
     docker compose up -d --build
-    docker restart mailops-roundcube mailops-gateway mailops-dovecot mailops-mta >/dev/null 2>&1 || true
+    docker restart hawkmta-roundcube hawkmta-gateway hawkmta-dovecot hawkmta-mta >/dev/null 2>&1 || true
     docker builder prune -af >/dev/null 2>&1 || true
     print_summary
     exit 0
@@ -955,16 +956,17 @@ case "${1:-}" in
     fi
     configure_ufw
     cd "${COMPOSE_DIR}"
+    docker rm -f mailops-gateway mailops-mta mailops-tsa mailops-redis mailops-backend mailops-web mailops-dovecot mailops-roundcube mailops-ml mailops-postgres >/dev/null 2>&1 || true
     docker compose up -d --remove-orphans
-    docker restart mailops-mta mailops-tsa mailops-dovecot mailops-gateway mailops-backend mailops-web >/dev/null 2>&1 || true
+    docker restart hawkmta-mta hawkmta-tsa hawkmta-dovecot hawkmta-gateway hawkmta-backend hawkmta-web >/dev/null 2>&1 || true
     print_summary
     exit 0
     ;;
   --fix-kumo)
     echo "🔧 Fixing KumoMTA spool/logs permissions (uid 999:999) and restarting..."
     prepare_runtime_files
-    docker restart mailops-tsa mailops-mta >/dev/null 2>&1 || true
-    docker ps --filter "name=mailops-" --format "table {{.Names}}\t{{.Status}}"
+    docker restart hawkmta-tsa hawkmta-mta >/dev/null 2>&1 || true
+    docker ps --filter "name=hawkmta-" --format "table {{.Names}}\t{{.Status}}"
     exit 0
     ;;
   --ssl-only)

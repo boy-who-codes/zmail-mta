@@ -29,34 +29,34 @@ func (s *Server) handleGetInfrastructureServices(w http.ResponseWriter, r *http.
 		addresses []string
 	}{
 		{
-			name:      "mailops-server",
+			name:      "hawkmta-backend",
 			role:      "Go Backend Control Plane & Spool Engine",
 			port:      "TCP 8080",
 			addresses: []string{"127.0.0.1:8080"},
 		},
 		{
-			name:      "mailops-web",
+			name:      "hawkmta-web",
 			role:      "Next.js Desktop OS User Interface",
 			port:      "TCP 3000",
-			addresses: []string{"web:3000", "127.0.0.1:3000", "mailops-web:3000"},
+			addresses: []string{"web:3000", "127.0.0.1:3000", "hawkmta-web:3000"},
 		},
 		{
-			name:      "mailops-mta (KumoMTA)",
+			name:      "hawkmta-mta (KumoMTA)",
 			role:      "High-Speed Inbound & Outbound MTA Core",
 			port:      "TCP 2525 / 8000",
-			addresses: []string{"kumomta:2525", "127.0.0.1:2525", "mailops-mta:2525"},
+			addresses: []string{"kumomta:2525", "127.0.0.1:2525", "hawkmta-mta:2525"},
 		},
 		{
-			name:      "mailops-dovecot",
+			name:      "hawkmta-dovecot",
 			role:      "Self-Hosted IMAP/POP3 Server & User Auth",
 			port:      "TCP 143",
-			addresses: []string{"dovecot:143", "127.0.0.1:143", "mailops-dovecot:143"},
+			addresses: []string{"dovecot:143", "127.0.0.1:143", "hawkmta-dovecot:143"},
 		},
 		{
-			name:      "mailops-roundcube",
+			name:      "hawkmta-roundcube",
 			role:      "Official Roundcube Webmail Client",
 			port:      "TCP 8085",
-			addresses: []string{"roundcube:80", "127.0.0.1:8085", "mailops-roundcube:80"},
+			addresses: []string{"roundcube:80", "127.0.0.1:8085", "hawkmta-roundcube:80"},
 		},
 		{
 			name:      "system-resolver",
@@ -76,8 +76,8 @@ func (s *Server) handleGetInfrastructureServices(w http.ResponseWriter, r *http.
 		go func(idx int, name, role, portStr string, addrs []string) {
 			defer wg.Done()
 
-			// Special-case self-check for mailops-server
-			if name == "mailops-server" {
+			// Special-case self-check for hawkmta-backend
+			if name == "hawkmta-backend" {
 				pid := os.Getpid()
 				results[idx] = ObservedService{
 					Name:        name,

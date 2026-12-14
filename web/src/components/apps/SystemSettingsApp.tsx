@@ -570,7 +570,7 @@ export const SystemSettingsApp: React.FC = () => {
 
             {settingsSaved && (
               <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#27a644] text-xs">
-                ML mode saved and synced with mailops-ml.
+                ML mode saved and synced with hawkmta-ml.
               </div>
             )}
 

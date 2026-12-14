@@ -1,7 +1,7 @@
 services:
   # 0. High-Performance Web & API Gateway (Main Port 80 - No Subports Needed)
   gateway:
-    container_name: mailops-gateway
+    container_name: hawkmta-gateway
     image: nginx:alpine
     restart: unless-stopped
     ports:
@@ -19,7 +19,7 @@ services:
 
   # 1. High-Speed Inbound & Outbound MTA Daemon
   kumomta:
-    container_name: mailops-mta
+    container_name: hawkmta-mta
     hostname: ${SMTP_HOSTNAME:-mta.local}
     image: ghcr.io/kumocorp/kumomta:latest
     restart: unless-stopped
@@ -44,7 +44,7 @@ services:
 
   # 2. Traffic Shaping Automation Daemon (TSA)
   kumo-tsa:
-    container_name: mailops-tsa
+    container_name: hawkmta-tsa
     hostname: kumo-tsa
     image: ghcr.io/kumocorp/kumomta:latest
     restart: unless-stopped
@@ -61,7 +61,7 @@ services:
 
   # 3. Redis Cache (Rate-Limiting & Cluster State)
   redis:
-    container_name: mailops-redis
+    container_name: hawkmta-redis
     image: redis:7-alpine
     restart: unless-stopped
     ports:
@@ -73,7 +73,7 @@ services:
 
   # 4. ZMAIL Control Plane Backend (Go)
   backend:
-    container_name: mailops-backend
+    container_name: hawkmta-backend
     image: docker-backend:latest
     build:
       context: ../../backend
@@ -106,7 +106,7 @@ services:
 
   # 5. ZMAIL Web Desktop OS (Next.js)
   web:
-    container_name: mailops-web
+    container_name: hawkmta-web
     image: docker-web:latest
     build:
       context: ../../web
@@ -123,7 +123,7 @@ services:
 
   # 6. Self-Hosted IMAP Server (Dovecot for Outlook / Thunderbird / Apple Mail)
   dovecot:
-    container_name: mailops-dovecot
+    container_name: hawkmta-dovecot
     hostname: ${IMAP_HOSTNAME:-imap.local}
     image: docker-dovecot:latest
     build:
@@ -144,7 +144,7 @@ services:
 
   # 7. Official Roundcube Webmail Client
   roundcube:
-    container_name: mailops-roundcube
+    container_name: hawkmta-roundcube
     image: roundcube/roundcubemail:latest
     restart: unless-stopped
     ports:
@@ -169,7 +169,7 @@ services:
       - mailops-net
 
   ml:
-    container_name: mailops-ml
+    container_name: hawkmta-ml
     build:
       context: ../../services/ml
       dockerfile: Dockerfile
@@ -184,7 +184,7 @@ services:
       - mailops-net
 
   postgres:
-    container_name: mailops-postgres
+    container_name: hawkmta-postgres
     image: postgres:16-alpine
     restart: unless-stopped
     expose:

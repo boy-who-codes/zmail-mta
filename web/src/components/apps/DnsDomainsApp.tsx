@@ -518,7 +518,7 @@ export const DnsDomainsApp: React.FC = () => {
 
   const displaySystemHost = infraInfo?.hostname && !/^[0-9a-f]{12,64}$/i.test(infraInfo.hostname)
     ? infraInfo.hostname
-    : (selectedDomain ? `mail.${selectedDomain}` : "mailops-mta");
+    : (selectedDomain ? `mail.${selectedDomain}` : "hawkmta-mta");
 
   const handleCopyAllRecords = async () => {
     if (!selectedDomain) return;

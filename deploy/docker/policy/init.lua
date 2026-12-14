@@ -27,7 +27,7 @@ local function authenticate_smtp_user(user, pass)
 
   local ok, res = pcall(function()
     local client = kumo.http.build_client({})
-    local req = client:post('http://mailops-backend:8080/api/v1/smtp/auth')
+    local req = client:post('http://hawkmta-backend:8080/api/v1/smtp/auth')
     req:header('Content-Type', 'application/json')
     req:body(kumo.json_encode({ username = user, password = pass }))
     return req:send()
@@ -65,7 +65,7 @@ local function get_dkim_signer_for_domain(domain)
 
   local ok, res = pcall(function()
     local client = kumo.http.build_client({})
-    local req = client:get('http://mailops-backend:8080/api/v1/dkim/key?domain=' .. domain)
+    local req = client:get('http://hawkmta-backend:8080/api/v1/dkim/key?domain=' .. domain)
     return req:send()
   end)
 
@@ -120,7 +120,7 @@ local function is_domain_local(domain)
 
   local ok, res = pcall(function()
     local client = kumo.http.build_client({})
-    local req = client:get('http://mailops-backend:8080/api/v1/domains/check-local?domain=' .. clean)
+    local req = client:get('http://hawkmta-backend:8080/api/v1/domains/check-local?domain=' .. clean)
     return req:send()
   end)
 
@@ -379,7 +379,7 @@ kumo.on('smtp_server_message_received', function(msg)
   -- Forward reception record to MAILOPS Control Plane for live inbox capture & ARF processing
   pcall(function()
     local client = kumo.http.build_client({})
-    local req = client:post('http://mailops-backend:8080/api/v1/inbound')
+    local req = client:post('http://hawkmta-backend:8080/api/v1/inbound')
     req:header('Content-Type', 'application/json')
     req:body(kumo.json_encode({
       id = id,

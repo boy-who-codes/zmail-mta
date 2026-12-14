@@ -240,7 +240,7 @@ show_status() {
   require_docker
   echo ""
   echo "=== Container Status ==="
-  docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" | grep -E "NAMES|${CONTAINER_NAME}|mailops-" || echo "No Poste.io or HawkMTA containers found."
+  docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" | grep -E "NAMES|${CONTAINER_NAME}|hawkmta-" || echo "No Poste.io or HawkMTA containers found."
   echo ""
   echo "=== Memory Usage ==="
   free -h || true
