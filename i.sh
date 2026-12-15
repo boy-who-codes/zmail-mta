@@ -143,9 +143,36 @@ prepare_runtime_files() {
   if [ -n "$sys_host" ] && ! grep -q '^SMTP_HOSTNAME=' "${COMPOSE_DIR}/.env"; then
     echo "SMTP_HOSTNAME=${sys_host}" >> "${COMPOSE_DIR}/.env"
   fi
+  # Heal any accidental double mail.mail. prefix from earlier installs
+  sed -i 's/^SMTP_HOSTNAME=mail\.mail\./SMTP_HOSTNAME=mail./' "${COMPOSE_DIR}/.env" 2>/dev/null || true
   if ! grep -q '^ML_ENABLE_TRANSFORMERS=' "${COMPOSE_DIR}/.env"; then
     echo "ML_ENABLE_TRANSFORMERS=false" >> "${COMPOSE_DIR}/.env"
   fi
+}
+
+write_domain_env() {
+  local dom="$1"
+  local smtp_host imap_host root_dom
+  root_dom="${dom#mail.}"
+  root_dom="${root_dom#smtp.}"
+  root_dom="${root_dom#mta.}"
+  case "$dom" in
+    mail.*|smtp.*|mta.*)
+      smtp_host="$dom"
+      imap_host="imap.${root_dom}"
+      ;;
+    *)
+      smtp_host="mail.${dom}"
+      imap_host="imap.${dom}"
+      ;;
+  esac
+  touch "${COMPOSE_DIR}/.env"
+  sed -i '/^PRIMARY_DOMAIN=/d;/^SMTP_HOSTNAME=/d;/^IMAP_HOSTNAME=/d' "${COMPOSE_DIR}/.env"
+  {
+    echo "PRIMARY_DOMAIN=${dom}"
+    echo "SMTP_HOSTNAME=${smtp_host}"
+    echo "IMAP_HOSTNAME=${imap_host}"
+  } >> "${COMPOSE_DIR}/.env"
 }
 
 ensure_credentials() {
@@ -608,12 +635,7 @@ run_auto_config() {
   sed -i '/^ML_ENABLE_TRANSFORMERS=/d' "${COMPOSE_DIR}/.env"
   echo "ML_ENABLE_TRANSFORMERS=${ml_tf}" >> "${COMPOSE_DIR}/.env"
   if [ -n "$client_dom" ]; then
-    sed -i '/^PRIMARY_DOMAIN=/d;/^SMTP_HOSTNAME=/d;/^IMAP_HOSTNAME=/d' "${COMPOSE_DIR}/.env"
-    {
-      echo "PRIMARY_DOMAIN=${client_dom}"
-      echo "SMTP_HOSTNAME=mail.${client_dom}"
-      echo "IMAP_HOSTNAME=imap.${client_dom}"
-    } >> "${COMPOSE_DIR}/.env"
+    write_domain_env "$client_dom"
   fi
 
   if [ -n "$admin_pass" ]; then
@@ -1011,13 +1033,7 @@ case "${1:-}" in
     fi
     NEW_DOM="$2"
     echo "🌐 Switching primary server domain to: ${NEW_DOM}..."
-    touch "${COMPOSE_DIR}/.env"
-    sed -i '/^PRIMARY_DOMAIN=/d;/^SMTP_HOSTNAME=/d;/^IMAP_HOSTNAME=/d' "${COMPOSE_DIR}/.env"
-    {
-      echo "PRIMARY_DOMAIN=${NEW_DOM}"
-      echo "SMTP_HOSTNAME=mail.${NEW_DOM}"
-      echo "IMAP_HOSTNAME=imap.${NEW_DOM}"
-    } >> "${COMPOSE_DIR}/.env"
+    write_domain_env "${NEW_DOM}"
     issue_letsencrypt_domains "${NEW_DOM}" "${3:-}"
     cd "${COMPOSE_DIR}"
     docker compose up -d --remove-orphans
