@@ -403,7 +403,9 @@ func (s *Store) RunCanaryProbe(req models.CanaryProbeRequest) (*models.CanaryPro
 		s.mu.RUnlock()
 	}
 	if fromDomain == "" {
-		fromDomain = "mailops.local"
+		s.mu.RLock()
+		fromDomain = s.getEffectiveDomainLocked()
+		s.mu.RUnlock()
 	}
 
 	sender := fmt.Sprintf("canary-probe@%s", fromDomain)

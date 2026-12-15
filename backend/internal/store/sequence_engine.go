@@ -290,7 +290,7 @@ func (s *Store) tickSequenceCadence(force bool) (int, error) {
 		cmp, hasCmp := s.campaigns[job.campaignID]
 		s.mu.RUnlock()
 
-		fromEmail := "outreach@hawkmta.local"
+		fromEmail := "outreach@" + s.getEffectiveDomainLocked()
 		subject := fmt.Sprintf("Following up (Step %d)", job.step)
 		htmlBody := "<p>Hi there, just following up on my previous note.</p>"
 		pool := "default"

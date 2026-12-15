@@ -1818,9 +1818,13 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 
 	// Asynchronously inject directly into live KumoMTA ESMTP listener
 	compCfg := s.GetComplianceConfig()
-	senderDom := "hawkmta.local"
+	senderDom := s.getEffectiveDomainLocked()
 	if pParts := strings.Split(req.From, "@"); len(pParts) == 2 {
 		senderDom = strings.ToLower(strings.TrimSpace(pParts[1]))
+	}
+	ehloHost := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME"))
+	if ehloHost == "" {
+		ehloHost = senderDom
 	}
 	baseURL := s.resolveComplianceBaseURL(senderDom)
 	escapedRecip := url.QueryEscape(strings.ToLower(strings.TrimSpace(req.To)))
@@ -1830,7 +1834,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 	compAddr := s.systemSettings.CompanyAddress
 	mbEmail, mbPass, hasMB := s.findMailboxCredentialsLocked(req.From)
 
-	go func(f, t, subj, p, htmlBody, textBody, mid, uURL, sURL, pURL, uLabel, sLabel, prLabel, addr string, enforceFooter, enforceRFC bool, sentEmail, sentPass string, archiveSent bool) {
+	go func(f, t, subj, p, htmlBody, textBody, mid, uURL, sURL, pURL, uLabel, sLabel, prLabel, addr, ehlo, msgDom string, enforceFooter, enforceRFC bool, sentEmail, sentPass string, archiveSent bool) {
 		conn, err := net.DialTimeout("tcp", smtpTarget, 4*time.Second)
 		if err != nil {
 			log.Printf("[InjectMessage] dial error to %s: %v", smtpTarget, err)
@@ -1838,7 +1842,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		}
 		defer conn.Close()
 
-		c, err := smtp.NewClient(conn, "mailops.local")
+		c, err := smtp.NewClient(conn, ehlo)
 		if err != nil {
 			log.Printf("[InjectMessage] smtp.NewClient error: %v", err)
 			return
@@ -1868,7 +1872,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		if enforceRFC {
 			msgBuf.WriteString("List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n")
 		}
-		msgBuf.WriteString(fmt.Sprintf("Message-ID: <%s@mailops.local>\r\n", mid))
+		msgBuf.WriteString(fmt.Sprintf("Message-ID: <%s@%s>\r\n", mid, msgDom))
 		msgBuf.WriteString("MIME-Version: 1.0\r\n")
 		if htmlBody != "" {
 			msgBuf.WriteString("Content-Type: text/html; charset=utf-8\r\n\r\n")
@@ -1897,7 +1901,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		if archiveSent {
 			appendMessageToDovecotSent(sentEmail, sentPass, msgBuf.String())
 		}
-	}(req.From, req.To, req.Subject, pool, req.HTML, req.Text, msgID, unsubURL, subURL, privacyURL, compCfg.UnsubscribeLabel, compCfg.SubscribeLabel, compCfg.PrivacyPortalLabel, compAddr, compCfg.EnforceFooter, compCfg.EnforceOneClickRFC8058, mbEmail, mbPass, hasMB)
+	}(req.From, req.To, req.Subject, pool, req.HTML, req.Text, msgID, unsubURL, subURL, privacyURL, compCfg.UnsubscribeLabel, compCfg.SubscribeLabel, compCfg.PrivacyPortalLabel, compAddr, ehloHost, senderDom, compCfg.EnforceFooter, compCfg.EnforceOneClickRFC8058, mbEmail, mbPass, hasMB)
 
 	egressIP := s.getPoolPrimaryIPLocked(pool)
 
@@ -2240,6 +2244,43 @@ func getCPUUsage() float64 {
 		pct = 100
 	}
 	return pct
+}
+
+// getEffectiveDomainLocked resolves the server's active domain dynamically
+// (primary domain -> any domain -> PRIMARY_DOMAIN -> SMTP_HOSTNAME -> OS hostname).
+func (s *Store) getEffectiveDomainLocked() string {
+	var first string
+	for _, d := range s.domains {
+		if d.DomainName == "" {
+			continue
+		}
+		if d.IsPrimary {
+			return d.DomainName
+		}
+		if first == "" {
+			first = d.DomainName
+		}
+	}
+	if first != "" {
+		return first
+	}
+	if envDom := strings.TrimSpace(os.Getenv("PRIMARY_DOMAIN")); envDom != "" {
+		return envDom
+	}
+	if envHost := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME")); envHost != "" {
+		return envHost
+	}
+	if host, err := os.Hostname(); err == nil && host != "" {
+		return host
+	}
+	return "localhost"
+}
+
+// GetEffectiveDomain returns the active server domain safely.
+func (s *Store) GetEffectiveDomain() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.getEffectiveDomainLocked()
 }
 
 func getPrimaryIP() string {
@@ -2989,7 +3030,7 @@ func (s *Store) AddCampaign(c models.Campaign) (*models.Campaign, error) {
 		c.CreatedAt = time.Now().UTC()
 	}
 	if c.FromEmail == "" {
-		c.FromEmail = "broadcast@hawkmta.local"
+		c.FromEmail = "broadcast@" + s.getEffectiveDomainLocked()
 	}
 	if c.FromName == "" {
 		c.FromName = "Marketing Operations"
@@ -3181,7 +3222,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 	sentCount := 0
 	suppressedCount := 0
 
-	senderDomain := "hawkmta.local"
+	senderDomain := s.getEffectiveDomainLocked()
 	if parts := strings.Split(cmp.FromEmail, "@"); len(parts) == 2 {
 		senderDomain = parts[1]
 	}
@@ -3603,7 +3644,7 @@ func (s *Store) RunSeedPreflightTest(req models.SeedPreflightTestRequest) (*mode
 	}
 
 	// 4. Domain authentication alignment
-	senderDomain := "hawkmta.local"
+	senderDomain := s.getEffectiveDomainLocked()
 	if parts := strings.Split(req.FromEmail, "@"); len(parts) == 2 {
 		senderDomain = strings.ToLower(parts[1])
 	}

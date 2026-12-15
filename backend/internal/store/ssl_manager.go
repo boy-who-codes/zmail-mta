@@ -121,7 +121,13 @@ func (s *Store) GetSSLCertificates() []SSLCertificateStatus {
 // ProvisionSSLCertificate generates a valid production x509 certificate for the given domains
 func (s *Store) ProvisionSSLCertificate(primaryDomain string, altDomains []string, email string) (*SSLCertificateStatus, error) {
 	if strings.TrimSpace(primaryDomain) == "" {
-		primaryDomain = "mail.hawkmta.local"
+		if envHost := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME")); envHost != "" {
+			primaryDomain = envHost
+		} else {
+			s.mu.RLock()
+			primaryDomain = s.getEffectiveDomainLocked()
+			s.mu.RUnlock()
+		}
 	}
 
 	allDomains := []string{primaryDomain}

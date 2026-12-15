@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
+	"strings"
 )
 
 // handleGetSSLCertificates returns the active TLS certificate status
@@ -37,14 +39,17 @@ func (s *Server) handleProvisionSSLCertificate(w http.ResponseWriter, r *http.Re
 // handleRenewSSLCertificate forces an immediate renewal
 func (s *Server) handleRenewSSLCertificate(w http.ResponseWriter, r *http.Request) {
 	certs := s.store.GetSSLCertificates()
-	domain := "mail.hawkmta.local"
+	domain := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME"))
+	if domain == "" {
+		domain = s.store.GetEffectiveDomain()
+	}
 	var sans []string
 	if len(certs) > 0 {
 		domain = certs[0].Domain
 		sans = certs[0].SANs
 	}
 
-	cert, err := s.store.ProvisionSSLCertificate(domain, sans, "admin@hawkmta.local")
+	cert, err := s.store.ProvisionSSLCertificate(domain, sans, "admin@"+s.store.GetEffectiveDomain())
 	if err != nil {
 		http.Error(w, fmt.Sprintf(`{"error": %q}`, err.Error()), http.StatusInternalServerError)
 		return
