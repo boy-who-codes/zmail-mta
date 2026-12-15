@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"mailops.io/backend/internal/dns"
 	"mailops.io/backend/internal/ipdetect"
 	"mailops.io/backend/internal/models"
 )
@@ -186,16 +187,18 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 		}
 
 		if report.IsPublicIP && pubIP != "" {
-			names, err := net.LookupAddr(pubIP)
+			pubResolver := dns.PublicResolver()
+			dnsCtx, dnsCancel := context.WithTimeout(ctx, 5*time.Second)
+			names, err := pubResolver.LookupAddr(dnsCtx, pubIP)
 			if err == nil && len(names) > 0 {
 				cleanName := strings.TrimSuffix(names[0], ".")
 				rdns.PTRHostname = cleanName
 				rdns.IsConfigured = true
 
-				forwardIPs, fErr := net.LookupIP(cleanName)
+				forwardIPs, fErr := pubResolver.LookupIPAddr(dnsCtx, cleanName)
 				if fErr == nil {
 					for _, fip := range forwardIPs {
-						if fip.String() == pubIP {
+						if fip.IP.String() == pubIP {
 							rdns.ForwardConfirmed = true
 							break
 						}
@@ -207,6 +210,7 @@ func (s *Store) RunOutboundPreflight(ctx context.Context) (*models.OutboundPrefl
 			} else {
 				rdns.Issues = append(rdns.Issues, "No PTR (Reverse DNS) record configured for this public egress IP. Gmail & Yahoo will flag or reject outbound dispatches.")
 			}
+			dnsCancel()
 
 			// Blacklist lookup
 			report.BlacklistStatus = s.checkDNSBL(pubIP)

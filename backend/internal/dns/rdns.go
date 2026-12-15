@@ -52,7 +52,7 @@ func CheckRDNS(ctx context.Context, target string, expectedDomain string) (*RDNS
 	cleanDomain = strings.Split(cleanDomain, "/")[0]
 	res.ExpectedDomain = cleanDomain
 
-	resolver := &net.Resolver{PreferGo: true}
+	resolver := PublicResolver()
 
 	// 1. Determine if target is an IP or Hostname
 	targetIP := net.ParseIP(cleanTarget)

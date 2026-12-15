@@ -492,8 +492,8 @@ run_doctor() {
   echo "   Public IP : ${pub_ip}"
 
   if command -v dig >/dev/null 2>&1; then
-    ptr="$(dig +short -x "${pub_ip}" | sed 's/\.$//' | head -n 1 || true)"
-    fwd="$( [ -n "$ptr" ] && dig +short A "$ptr" | head -n 1 || true )"
+    ptr="$(dig +short -x "${pub_ip}" @1.1.1.1 | sed 's/\.$//' | head -n 1 || true)"
+    fwd="$( [ -n "$ptr" ] && dig +short A "$ptr" @1.1.1.1 | head -n 1 || true )"
   else
     ptr="$(getent hosts "${pub_ip}" | awk '{print $2}' | head -n 1 || true)"
     fwd="$( [ -n "$ptr" ] && getent ahostsv4 "$ptr" | awk '{print $1; exit}' || true )"

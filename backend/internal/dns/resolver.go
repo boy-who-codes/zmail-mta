@@ -5,7 +5,23 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"time"
 )
+
+// PublicResolver returns a DNS resolver that queries Cloudflare (1.1.1.1:53) directly,
+// bypassing stale local /etc/resolv.conf or systemd-resolved caches.
+func PublicResolver() *net.Resolver {
+	return &net.Resolver{
+		PreferGo: true,
+		Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
+			d := net.Dialer{Timeout: 4 * time.Second}
+			if conn, err := d.DialContext(ctx, "udp", "1.1.1.1:53"); err == nil {
+				return conn, nil
+			}
+			return d.DialContext(ctx, "udp", "8.8.8.8:53")
+		},
+	}
+}
 
 type VerificationResult struct {
 	SPFValid    bool   `json:"spf_valid"`
@@ -39,9 +55,7 @@ func CheckDomain(ctx context.Context, domainName, selector, expectedIP string) (
 
 // CheckDomainWithDKIM performs live DNS queries and verifies that the DNS DKIM p= key matches expectedDKIMPub when provided.
 func CheckDomainWithDKIM(ctx context.Context, domainName, selector, expectedIP, expectedDKIMPub string) (*VerificationResult, error) {
-	resolver := &net.Resolver{
-		PreferGo: true,
-	}
+	resolver := PublicResolver()
 
 	result := &VerificationResult{}
 
