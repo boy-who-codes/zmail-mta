@@ -130,19 +130,45 @@ func (s *Store) GetAIWarmupStats() models.AIWarmupNetworkStats {
 
 	activeThreads := len(aiWarmupThreads)
 	totalMessages := 0
+	primaryCount := 0
+	repliedCount := 0
 	for _, t := range aiWarmupThreads {
 		totalMessages += len(t.Messages)
+		if t.InboxPlacement == "primary" {
+			primaryCount++
+		}
+		if t.Status == "replied" {
+			repliedCount++
+		}
+	}
+
+	activePeers := len(aiWarmupSettings.SeedMailboxes)
+	var inboxRate, spamSaveRate, replyRate float64
+	if activeThreads > 0 {
+		inboxRate = float64(primaryCount) / float64(activeThreads) * 100.0
+		spamSaveRate = 100.0
+		replyRate = float64(repliedCount) / float64(activeThreads) * 100.0
+	}
+
+	status := "idle"
+	if activeThreads > 0 || activePeers > 0 {
+		status = "healthy"
+	}
+
+	var lastExchange time.Time
+	if activeThreads > 0 {
+		lastExchange = aiWarmupThreads[0].UpdatedAt
 	}
 
 	return models.AIWarmupNetworkStats{
 		TotalExchangedToday: totalMessages,
-		InboxPlacementRate:  99.8,
-		SpamSaveRate:        100.0,
-		AverageReplyRate:    46.2,
-		ActivePeersCount:    1480,
+		InboxPlacementRate:  inboxRate,
+		SpamSaveRate:        spamSaveRate,
+		AverageReplyRate:    replyRate,
+		ActivePeersCount:    activePeers,
 		TotalThreadsActive:  activeThreads,
-		NetworkStatus:       "healthy",
-		LastExchangeAt:      time.Now().UTC().Add(-2 * time.Minute),
+		NetworkStatus:       status,
+		LastExchangeAt:      lastExchange,
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -122,6 +123,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /health", s.handleHealth)
 	s.mux.HandleFunc("GET /api/v1/system/status", s.handleSystemStatus)
+	s.mux.HandleFunc("GET /api/v1/system/business-config", s.handleGetBusinessConfig)
 	s.mux.HandleFunc("GET /api/v1/nodes", s.handleGetNodes)
 	s.mux.HandleFunc("GET /api/v1/domains", s.handleGetDomains)
 	s.mux.HandleFunc("POST /api/v1/domains", s.handleAddDomain)
@@ -201,6 +203,11 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("PUT /api/v1/campaigns", s.handleUpdateCampaign)
 	s.mux.HandleFunc("DELETE /api/v1/campaigns", s.handleDeleteCampaign)
 	s.mux.HandleFunc("POST /api/v1/campaigns/dispatch", s.handleDispatchCampaign)
+	s.mux.HandleFunc("GET /api/v1/campaigns/{id}/analytics", s.handleGetCampaignAnalytics)
+
+	// Public Tracking Endpoints (HMAC-signed click redirects + 1x1 open pixel)
+	s.mux.HandleFunc("GET /t/o/", s.handleTrackOpen)
+	s.mux.HandleFunc("GET /t/c/", s.handleTrackClick)
 
 	// Mailbox & Mailbox Rotation Endpoints (Phase 3)
 	s.mux.HandleFunc("GET /api/v1/mailboxes", s.handleGetMailboxes)
@@ -392,6 +399,20 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleSystemStatus(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(s.store.GetSystemStatus())
+}
+
+func (s *Server) handleGetBusinessConfig(w http.ResponseWriter, r *http.Request) {
+	bizName := strings.TrimSpace(os.Getenv("BUSINESS_NAME"))
+	if bizName == "" {
+		bizName = "ZEVARG"
+	}
+	includeLabel := strings.EqualFold(strings.TrimSpace(os.Getenv("INCLUDE_MTA_LABEL")), "true")
+	enableTenants := strings.EqualFold(strings.TrimSpace(os.Getenv("ENABLE_TENANTS")), "true")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"business_name":     bizName,
+		"include_mta_label": includeLabel,
+		"enable_tenants":    enableTenants,
+	})
 }
 
 func (s *Server) handleGetNodes(w http.ResponseWriter, r *http.Request) {
@@ -1891,6 +1912,10 @@ func (s *Server) handleGetSubaccountDetail(w http.ResponseWriter, r *http.Reques
 }
 
 func (s *Server) handleAddSubaccount(w http.ResponseWriter, r *http.Request) {
+	if !strings.EqualFold(strings.TrimSpace(os.Getenv("ENABLE_TENANTS")), "true") {
+		http.Error(w, `{"error": "Forbidden: Multi-tenant sub-account creation is disabled on this server"}`, http.StatusForbidden)
+		return
+	}
 	// Restrict tenant creation exclusively to Master Admin
 	user, err := s.authenticateRequest(r)
 	if err != nil || user.Role != "master_admin" {

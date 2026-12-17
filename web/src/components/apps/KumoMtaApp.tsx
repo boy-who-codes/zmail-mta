@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useUrlTab } from "../../hooks/useUrlTab";
 import {
   Server,
   RefreshCw,
@@ -51,7 +52,10 @@ interface RateLimit {
 }
 
 export const KumoMtaApp: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<"nodes" | "queues" | "rules" | "test">("nodes");
+  const [activeTab, setActiveTab] = useUrlTab<"nodes" | "queues" | "rules" | "test">(
+    "nodes",
+    ["nodes", "queues", "rules", "test"] as const
+  );
   const [recipient, setRecipient] = useState("test-lead@enterprise.com");
   const [subject, setSubject] = useState("Email Delivery Verification Test");
   const [sendingSuccess, setSendingSuccess] = useState(false);
@@ -272,7 +276,7 @@ export const KumoMtaApp: React.FC = () => {
   return (
     <div className="flex flex-col h-full bg-[#0a0a0c] text-xs">
       {/* Top App Toolbar & Tabs */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[#0f1011] border-b border-[#23252a]">
+      <div className="flex items-center justify-between px-4 py-2 bg-[#0e0f12] border-b border-[#23252a]">
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setActiveTab("nodes")}
@@ -377,7 +381,7 @@ export const KumoMtaApp: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <div className="text-[#8a8f98] text-[11px]">Message Spool Storage</div>
                   <div className="text-lg font-semibold text-[#f7f8f8] mt-0.5">
                     {primaryNode ? primaryNode.spool_text : "0 GB of 0 GB"}
@@ -389,14 +393,14 @@ export const KumoMtaApp: React.FC = () => {
                     />
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <div className="text-[#8a8f98] text-[11px]">Host Status & Load</div>
                   <div className="text-lg font-semibold text-[#f7f8f8] mt-0.5 font-mono">
                     {primaryNode ? `CPU: ${primaryNode.cpu.toFixed(1)}%` : "Standby"}
                   </div>
                   <div className="text-[10px] text-[#27a644] mt-1">Host telemetry operational</div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <div className="text-[#8a8f98] text-[11px]">Queue Depth</div>
                   <div className="text-lg font-semibold text-[#f7f8f8] mt-0.5 font-mono">
                     {totalQueued} messages
@@ -408,7 +412,7 @@ export const KumoMtaApp: React.FC = () => {
               </div>
 
               {/* Servers Table */}
-              <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0f1011]">
+              <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0e0f12]">
                 <div className="px-3.5 py-2.5 bg-[#141516] border-b border-[#23252a] font-medium text-[#d0d6e0] flex items-center justify-between">
                   <span className="font-semibold text-[#f7f8f8]">Observed Sending Nodes</span>
                   <span className="text-[10px] text-[#8a8f98]">Live System Inspection</span>
@@ -462,7 +466,7 @@ export const KumoMtaApp: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                     {kumoSuspensions.map((s, idx) => (
-                      <div key={s.id || idx} className="p-2.5 rounded-lg bg-[#0f1011] border border-[#23252a] flex items-center justify-between">
+                      <div key={s.id || idx} className="p-2.5 rounded-lg bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                         <div>
                           <div className="font-semibold text-[#f7f8f8]">{s.domain || "All Domains"}</div>
                           <div className="text-[10px] text-[#8a8f98] truncate max-w-[180px]">{s.reason}</div>
@@ -482,18 +486,18 @@ export const KumoMtaApp: React.FC = () => {
 
               {/* Active Scheduled Queues from Kumo RocksDB Engine */}
               {kumoQueues.length > 0 && (
-                <div className="border border-white/20 rounded-xl overflow-hidden bg-[#0f1011]">
+                <div className="border border-white/20 rounded-xl overflow-hidden bg-[#0e0f12]">
                   <div className="px-3.5 py-2.5 bg-[#141516] border-b border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-[#fcfdff]" /> Live RocksDB Spool Queues
+                        <Zap className="w-3.5 h-3.5 text-[#fcfdff]" /> Active Delivery Queues
                       </span>
-                      <p className="text-[10px] text-[#8a8f98] mt-0.5">
-                        Real-time destination scheduled counts from KumoMTA admin engine.
+                      <p className="text-xs text-[#8a8f98] mt-0.5">
+                        Real-time queued messages by destination domain.
                       </p>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-white/10 text-[#fcfdff] font-mono border border-white/25">
-                      {kumoQueues.length} Active Target Queues
+                    <span className="px-2 py-0.5 rounded text-[11px] bg-white/10 text-[#fcfdff] font-mono border border-white/25">
+                      {kumoQueues.length} Active Queues
                     </span>
                   </div>
                   <table className="w-full text-left">
@@ -501,8 +505,8 @@ export const KumoMtaApp: React.FC = () => {
                       <tr>
                         <th className="px-3.5 py-2">Queue Name</th>
                         <th className="px-3.5 py-2">Target Domain</th>
-                        <th className="px-3.5 py-2">Scheduled in Spool</th>
-                        <th className="px-3.5 py-2 text-right">Administrative Actions</th>
+                        <th className="px-3.5 py-2">Queued</th>
+                        <th className="px-3.5 py-2 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#1e2023] text-[11px]">
@@ -517,11 +521,11 @@ export const KumoMtaApp: React.FC = () => {
                               className="px-2 py-0.5 rounded bg-[#18191a] hover:bg-[#23252a] text-[#ffc53d] border border-[#23252a]"
                             >
                               <Pause className="w-3 h-3 inline mr-1" />
-                              Suspend Outbound
+                              Pause Sending
                             </button>
                             <button
                               onClick={() => handleResumeDomain(kq.domain)}
-                              className="px-2 py-0.5 rounded bg-[#18191a] hover:bg-[#23252a] text-[#3b9eff] border border-[#23252a]"
+                              className="px-2 py-0.5 rounded bg-[#18191a] hover:bg-[#23252a] text-[#d0d6e0] border border-[#23252a]"
                             >
                               <Play className="w-3 h-3 inline mr-1" />
                               Resume
@@ -531,7 +535,7 @@ export const KumoMtaApp: React.FC = () => {
                               className="px-2 py-0.5 rounded bg-[#18191a] hover:bg-[#ff2047]/20 text-[#8a8f98] hover:text-[#ff2047] border border-[#23252a]"
                             >
                               <Trash2 className="w-3 h-3 inline mr-1" />
-                              Purge Spool
+                              Clear Queue
                             </button>
                           </td>
                         </tr>
@@ -557,7 +561,7 @@ export const KumoMtaApp: React.FC = () => {
               </div>
 
               {queues.length === 0 && kumoQueues.length === 0 ? (
-                <div className="p-8 border border-[#23252a] rounded-xl bg-[#0f1011] text-center flex flex-col items-center justify-center">
+                <div className="p-8 border border-[#23252a] rounded-xl bg-[#0e0f12] text-center flex flex-col items-center justify-center">
                   <Inbox className="w-8 h-8 text-[#62666d] mb-2 stroke-[1.5]" />
                   <h4 className="font-medium text-[#d0d6e0] mb-1">All Outgoing Queues Are Clear</h4>
                   <p className="text-[11px] text-[#8a8f98] max-w-sm mb-3">
@@ -572,7 +576,7 @@ export const KumoMtaApp: React.FC = () => {
                   </button>
                 </div>
               ) : queues.length > 0 ? (
-                <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0f1011]">
+                <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0e0f12]">
                   <table className="w-full text-left">
                     <thead className="text-[10px] uppercase text-[#62666d] bg-[#101113] border-b border-[#23252a]">
                       <tr>
@@ -656,7 +660,7 @@ export const KumoMtaApp: React.FC = () => {
             </div>
 
             {/* Rate Limits Table */}
-            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0f1011]">
+            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0e0f12]">
               <div className="px-3.5 py-2.5 bg-[#141516] border-b border-[#23252a] font-medium text-[#d0d6e0] flex items-center justify-between">
                 <span className="font-semibold text-[#f7f8f8]">Configured Shaping Rules (shaping.toml)</span>
                 <span className="text-[10px] text-[#27a644]">Live Synchronized with MTA Engine</span>
@@ -805,7 +809,7 @@ export const KumoMtaApp: React.FC = () => {
       {/* --- ADD / EDIT RATE LIMIT SCREEN (NO DIALOG OVERLAY) --- */}
       {isRuleModalOpen && (
         <div className="absolute inset-0 bg-[#0a0a0c] z-50 flex flex-col overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsRuleModalOpen(false)}

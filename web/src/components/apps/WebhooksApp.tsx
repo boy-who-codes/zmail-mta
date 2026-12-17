@@ -3,9 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
   Webhook,
-  Activity,
-  Zap,
-  Search,
   Plus,
   Trash2,
   RefreshCw,
@@ -14,19 +11,11 @@ import {
   Copy,
   Check,
   Send,
-  Terminal,
-  Clock,
-  Layers,
-  ArrowRight,
   ShieldCheck,
-  Cpu,
-  BarChart3,
-  Sliders,
-  Play,
+  Clock,
+  Activity,
 } from "lucide-react";
 import {
-  fetchIngestStats,
-  bulkInjectMessages,
   fetchWebhookSubscriptions,
   addWebhookSubscription,
   updateWebhookSubscription,
@@ -34,33 +23,28 @@ import {
   testWebhookEvent,
   fetchWebhookStats,
   fetchWebhookLogs,
+  fetchDomains,
 } from "../../lib/api";
-import {
-  IngestionWorkerStats,
-  WebhookSubscription,
-  EventWebhookPayload,
-  WebhookStats,
-} from "../../types/os";
+import { WebhookSubscription, EventWebhookPayload, WebhookStats } from "../../types/os";
+import { useUrlTab } from "../../hooks/useUrlTab";
+
+const WEBHOOK_TABS = ["webhooks", "logs", "verify"] as const;
+
+const EVENT_OPTIONS = [
+  { id: "delivered", label: "Delivered" },
+  { id: "opened", label: "Opened" },
+  { id: "clicked", label: "Clicked" },
+  { id: "bounced", label: "Bounced" },
+  { id: "unsubscribed", label: "Unsubscribed" },
+  { id: "spam_complaint", label: "Spam Report" },
+];
 
 export const WebhooksApp: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<"stream" | "webhooks" | "logs" | "verify">("stream");
+  const [activeTab, setActiveTab] = useUrlTab<(typeof WEBHOOK_TABS)[number]>(
+    "webhooks",
+    WEBHOOK_TABS
+  );
 
-  // Ingestion Stream State
-  const [ingestStats, setIngestStats] = useState<IngestionWorkerStats>({
-    active_workers: 8,
-    max_workers: 8,
-    stream_name: "mailops:ingest:stream",
-    stream_depth: 0,
-    total_ingested: 0,
-    total_processed: 0,
-    current_throughput_mps: 0,
-    suppressed_blocked: 0,
-    quota_blocked: 0,
-    avg_processing_ms: 1.2,
-    redis_connected: true,
-  });
-
-  // Webhooks State
   const [subscriptions, setSubscriptions] = useState<WebhookSubscription[]>([]);
   const [webhookStats, setWebhookStats] = useState<WebhookStats>({
     total_subscriptions: 0,
@@ -69,51 +53,35 @@ export const WebhooksApp: React.FC = () => {
     total_failed: 0,
   });
   const [logs, setLogs] = useState<EventWebhookPayload[]>([]);
+  const [primaryDomain, setPrimaryDomain] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
-  // Modals & Simulators
   const [showSubModal, setShowSubModal] = useState(false);
   const [subName, setSubName] = useState("");
-  const [subUrl, setSubUrl] = useState("https://api.yourdomain.com/v1/mailops-events");
+  const [subUrl, setSubUrl] = useState("");
   const [subEvents, setSubEvents] = useState<string[]>([
     "delivered",
     "bounced",
     "opened",
     "clicked",
-    "spam_complaint",
   ]);
   const [creatingSub, setCreatingSub] = useState(false);
-
-  // Bulk Ingestion Simulator State
-  const [benchmarkCount, setBenchmarkCount] = useState<number>(500);
-  const [benchmarking, setBenchmarking] = useState(false);
-  const [benchmarkResult, setBenchmarkResult] = useState<string | null>(null);
-
-  // Test Event State
   const [testingEvent, setTestingEvent] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
-
-  // Copy helper
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedLog, setSelectedLog] = useState<EventWebhookPayload | null>(null);
+
+  const liveOrigin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : primaryDomain
+      ? `https://${primaryDomain}`
+      : "https://your-server";
 
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
-      const [iStats, subs, wStats, lgs] = await Promise.all([
-        fetchIngestStats().catch(() => ({
-          active_workers: 8,
-          max_workers: 8,
-          stream_name: "mailops:ingest:stream",
-          stream_depth: 0,
-          total_ingested: 0,
-          total_processed: 0,
-          current_throughput_mps: 0,
-          suppressed_blocked: 0,
-          quota_blocked: 0,
-          avg_processing_ms: 1.2,
-          redis_connected: false,
-        })),
+      const [subs, wStats, lgs, doms] = await Promise.all([
         fetchWebhookSubscriptions().catch(() => []),
         fetchWebhookStats().catch(() => ({
           total_subscriptions: 0,
@@ -121,14 +89,16 @@ export const WebhooksApp: React.FC = () => {
           total_dispatched: 0,
           total_failed: 0,
         })),
-        fetchWebhookLogs(50).catch(() => []),
+        fetchWebhookLogs().catch(() => []),
+        fetchDomains().catch(() => []),
       ]);
-      setIngestStats(iStats);
-      setSubscriptions(subs);
+      setSubscriptions(Array.isArray(subs) ? subs : []);
       setWebhookStats(wStats);
-      setLogs(lgs);
-    } catch (err) {
-      console.error("Failed to load webhook & stream data:", err);
+      setLogs(Array.isArray(lgs) ? lgs : []);
+      const prim = Array.isArray(doms)
+        ? doms.find((d: any) => d.is_primary)?.domain_name || doms[0]?.domain_name || ""
+        : "";
+      setPrimaryDomain(prim);
     } finally {
       setLoading(false);
     }
@@ -136,463 +106,214 @@ export const WebhooksApp: React.FC = () => {
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(loadData, 3000);
-    return () => clearInterval(interval);
   }, [loadData]);
 
-  // Handle Add Subscription
-  const handleAddSubscription = async (e: React.FormEvent) => {
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1800);
+  };
+
+  const handleCreateSub = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!subName.trim() || !subUrl.trim()) return;
+    setCreatingSub(true);
     try {
-      setCreatingSub(true);
       await addWebhookSubscription({
-        name: subName,
-        url: subUrl,
+        name: subName.trim(),
+        url: subUrl.trim(),
         events: subEvents,
         status: "active",
       });
-      setShowSubModal(false);
       setSubName("");
-      loadData();
+      setSubUrl("");
+      setShowSubModal(false);
+      await loadData();
     } catch (err: any) {
-      alert(err.message || "Failed to add webhook subscription");
+      alert(err?.message || "Failed to add webhook");
     } finally {
       setCreatingSub(false);
     }
   };
 
-  // Handle Delete Subscription
-  const handleDeleteSub = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this webhook subscription?")) return;
-    try {
-      await deleteWebhookSubscription(id);
-      loadData();
-    } catch (err: any) {
-      alert(err.message || "Failed to delete subscription");
-    }
-  };
-
-  // Handle Toggle Subscription
   const handleToggleSub = async (sub: WebhookSubscription) => {
-    try {
-      await updateWebhookSubscription({
-        ...sub,
-        status: sub.status === "active" ? "paused" : "active",
-      });
-      loadData();
-    } catch (err: any) {
-      alert(err.message || "Failed to toggle subscription");
-    }
+    await updateWebhookSubscription({
+      ...sub,
+      status: sub.status === "active" ? "paused" : "active",
+    });
+    await loadData();
   };
 
-  // Handle Benchmark Ingest Run
-  const handleRunBenchmark = async () => {
-    try {
-      setBenchmarking(true);
-      setBenchmarkResult(null);
-
-      const msgs = [];
-      for (let i = 1; i <= benchmarkCount; i++) {
-        msgs.push({
-          from: "benchmark@yourdomain.com",
-          to: `subscriber-${i}@bench-test.com`,
-          subject: `High-Velocity Stream Benchmark Batch Item #${i}`,
-          text: "Message ingested through Redis Stream pipeline buffer.",
-        });
-      }
-
-      const startTime = performance.now();
-      const res = await bulkInjectMessages({ messages: msgs });
-      const elapsedMs = Math.round(performance.now() - startTime);
-
-      setBenchmarkResult(
-        `✓ Enqueued ${res.total_queued} messages into stream "${res.stream}" in ${elapsedMs}ms (<0.1ms per item). Workers are actively processing!`
-      );
-      loadData();
-    } catch (err: any) {
-      alert(err.message || "Benchmark failed");
-    } finally {
-      setBenchmarking(false);
-    }
+  const handleDeleteSub = async (id: string) => {
+    if (!confirm("Delete this webhook endpoint?")) return;
+    await deleteWebhookSubscription(id);
+    await loadData();
   };
 
-  // Handle Test Event Trigger
-  const handleTestEvent = async () => {
+  const handleSendTest = async () => {
+    setTestingEvent(true);
+    setTestResult(null);
     try {
-      setTestingEvent(true);
-      setTestResult(null);
-      const res = await testWebhookEvent("delivered", "test-recipient@example.com");
-      setTestResult(`✓ Test event "${res.event?.event_id}" signed with HMAC-SHA256 and dispatched to all active endpoints!`);
-      loadData();
+      await testWebhookEvent("delivered");
+      setTestResult("Test event dispatched to all active endpoints.");
+      await loadData();
     } catch (err: any) {
-      alert(err.message || "Failed to trigger test event");
+      setTestResult(err?.message || "Test delivery failed");
     } finally {
       setTestingEvent(false);
     }
   };
 
-  const copyToClipboard = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-white/[0.18] selection:text-white">
-      {/* Top Header & Metrics Bar */}
-      <div className="border-b border-slate-800 bg-slate-900/60 p-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
-              <Webhook className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-semibold text-white tracking-wide">
-                  Redis Stream Ingestion Bus & Event Webhooks
-                </h1>
-                <span className={`px-2 py-0.5 text-[10px] font-semibold border rounded-full flex items-center gap-1 ${
-                  ingestStats.redis_connected
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-red-500/10 text-red-400 border-red-500/30"
-                }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${ingestStats.redis_connected ? "bg-emerald-400 animate-pulse" : "bg-red-400"}`} />
-                  {ingestStats.redis_connected ? "Redis Stream Bus Active" : "Redis Disconnected"}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                10M+ Scale Buffered Ingestion, 8 Distributed Consumer Workers & HMAC-SHA256 Signed Event Streaming
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleTestEvent}
-              disabled={testingEvent}
-              className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              {testingEvent ? "Sending..." : "Test Webhook Event"}
-            </button>
-            <button
-              onClick={() => setShowSubModal(true)}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs rounded-lg transition-all flex items-center gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              New Webhook
-            </button>
-            <button
-              onClick={loadData}
-              disabled={loading}
-              className="p-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/80 rounded-lg transition-all"
-              title="Refresh"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#fcfdff]" : ""}`} />
-            </button>
-          </div>
+    <div className="flex flex-col h-full bg-[#08090b] text-xs">
+      {/* Header Bar */}
+      <div className="px-4 sm:px-6 py-3 bg-[#0e0f12] border-b border-[#23252a] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5">
+          <Webhook className="w-4 h-4 text-[#fcfdff]" />
+          <span className="font-semibold text-[#f7f8f8]">Real-Time Event Webhooks</span>
+          {primaryDomain && (
+            <span className="text-[11px] font-mono text-[#8a8f98]">
+              Origin: {primaryDomain}
+            </span>
+          )}
         </div>
 
-        {/* Live Metrics Tiles */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
-              Stream Buffer Depth
-              <Layers className="w-3.5 h-3.5 text-[#fcfdff]" />
-            </div>
-            <div className="text-xl font-bold text-white mt-1">
-              {ingestStats.stream_depth.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">mailops:ingest:stream</div>
-          </div>
-
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
-              Ingestion Velocity
-              <Activity className="w-3.5 h-3.5 text-emerald-400" />
-            </div>
-            <div className="text-xl font-bold text-emerald-400 mt-1">
-              {ingestStats.current_throughput_mps.toFixed(1)} <span className="text-xs font-normal text-slate-400">msgs/sec</span>
-            </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">{ingestStats.active_workers} parallel workers</div>
-          </div>
-
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
-              Total Stream Ingested
-              <Cpu className="w-3.5 h-3.5 text-blue-400" />
-            </div>
-            <div className="text-xl font-bold text-blue-400 mt-1">
-              {ingestStats.total_ingested.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Processed: {ingestStats.total_processed.toLocaleString()}</div>
-          </div>
-
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
-              Webhooks Dispatched
-              <Webhook className="w-3.5 h-3.5 text-purple-400" />
-            </div>
-            <div className="text-xl font-bold text-purple-400 mt-1">
-              {webhookStats.total_dispatched.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">{webhookStats.active_subscriptions} active subscriptions</div>
-          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-2 mt-4 border-b border-slate-800/80 -mb-4">
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => setActiveTab("stream")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === "stream"
-                ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
+            type="button"
+            onClick={loadData}
+            disabled={loading}
+            className="px-2.5 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1c22] border border-[#23252a] text-[#d0d6e0] flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Activity className="w-3.5 h-3.5" />
-            Redis Stream Ingestion Bus (10M+ Scale)
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
           </button>
+
           <button
-            onClick={() => setActiveTab("webhooks")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === "webhooks"
-                ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
+            type="button"
+            onClick={handleSendTest}
+            disabled={testingEvent || subscriptions.length === 0}
+            className="px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1c22] border border-[#23252a] text-[#fcfdff] font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-40 cursor-pointer"
           >
-            <Webhook className="w-3.5 h-3.5" />
-            Webhook Subscriptions ({subscriptions.length})
+            <Send className="w-3.5 h-3.5" />
+            <span>{testingEvent ? "Sending..." : "Send Test Event"}</span>
           </button>
+
           <button
-            onClick={() => setActiveTab("logs")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === "logs"
-                ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
+            type="button"
+            onClick={() => setShowSubModal(true)}
+            className="px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white text-[#010102] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Clock className="w-3.5 h-3.5" />
-            Live Event Stream Log ({logs.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("verify")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === "verify"
-                ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Terminal className="w-3.5 h-3.5" />
-            HMAC-SHA256 Signature Verification
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Webhook</span>
           </button>
         </div>
       </div>
 
-      {/* Main Workspace Body */}
-      <div className="flex-1 overflow-y-auto p-5">
-        {/* Alerts / Feedback Banners */}
-        {testResult && (
-          <div className="mb-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-400 text-xs flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              {testResult}
-            </div>
-            <button onClick={() => setTestResult(null)} className="text-slate-400 hover:text-white text-xs">
-              Dismiss
-            </button>
-          </div>
-        )}
+      {/* Tabs */}
+      <div className="flex items-center gap-1 px-4 sm:px-6 bg-[#0b0c0f] border-b border-[#23252a] overflow-x-auto scrollbar-none shrink-0">
+        {[
+          { id: "webhooks", label: `Endpoints (${subscriptions.length})` },
+          { id: "logs", label: `Delivery Logs (${logs.length})` },
+          { id: "verify", label: "Setup & Verification" },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setActiveTab(t.id as (typeof WEBHOOK_TABS)[number])}
+            className={`px-3.5 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+              activeTab === t.id
+                ? "border-[#fcfdff] text-[#fcfdff]"
+                : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-        {/* ============================================================== */}
-        {/* TAB 1: REDIS STREAM INGESTION BUS (10M+ SCALE) */}
-        {/* ============================================================== */}
-        {activeTab === "stream" && (
-          <div className="space-y-6">
-            {/* Architecture Explanation Card */}
-            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-xl p-5">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                  <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#fcfdff]" />
-                    Distributed Redis Stream Ingestion Pipeline
-                  </h3>
-                  <p className="text-xs text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
-                    To deliver tens of millions of emails daily without HTTP REST thread starvation or disk IO bottlenecks,
-                    ZEVARG uses an O(1) Redis Stream buffer (<code className="text-[#fcfdff]">XADD mailops:ingest:stream</code>).
-                    Incoming messages return an instant <code className="text-emerald-400">202 Accepted</code> acknowledgement in &lt;1ms, while a pool of 8 concurrent consumer goroutines validates suppressions, checks subaccount quotas, and streams messages directly to KumoMTA.
-                  </p>
-                </div>
+      {testResult && (
+        <div className="mx-4 sm:mx-6 mt-3 px-3.5 py-2 rounded-lg bg-[#27a644]/10 border border-[#27a644]/30 text-[#27a644] text-xs">
+          {testResult}
+        </div>
+      )}
 
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-[10px] text-slate-500 uppercase tracking-wider">Worker Concurrency</div>
-                    <div className="text-sm font-bold text-white mt-0.5">8 Consumer Threads</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] text-slate-500 uppercase tracking-wider">Avg Latency</div>
-                    <div className="text-sm font-bold text-emerald-400 mt-0.5">{ingestStats.avg_processing_ms} ms</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Bulk Benchmark Simulator */}
-            <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5">
-              <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-200">High-Velocity Ingestion Benchmark Simulator</h4>
-                  <p className="text-[11px] text-slate-400">
-                    Inject a simulated bulk audience batch directly into the Redis stream buffer to watch the pipeline ingest and process concurrently.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {[500, 1000, 2500].map((count) => (
-                    <button
-                      key={count}
-                      onClick={() => setBenchmarkCount(count)}
-                      className={`px-2.5 py-1 text-xs rounded border transition-all ${
-                        benchmarkCount === count
-                          ? "bg-white/[0.1] border-white/40 text-[#fcfdff] font-semibold"
-                          : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
-                      }`}
-                    >
-                      {count.toLocaleString()} msgs
-                    </button>
-                  ))}
-                  <button
-                    onClick={handleRunBenchmark}
-                    disabled={benchmarking}
-                    className="px-3.5 py-1 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
-                  >
-                    <Play className="w-3 h-3 fill-current" />
-                    {benchmarking ? "Buffering..." : "Run Bulk Ingest"}
-                  </button>
-                </div>
-              </div>
-
-              {benchmarkResult && (
-                <div className="mt-3 p-3 bg-slate-950 border border-emerald-500/30 rounded-lg text-emerald-400 text-xs font-mono">
-                  {benchmarkResult}
-                </div>
-              )}
-            </div>
-
-            {/* Stream Telemetry Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-                <div className="text-xs font-medium text-slate-400">Suppression Circuit Breaker Blocks</div>
-                <div className="text-2xl font-bold text-amber-400 mt-1">
-                  {ingestStats.suppressed_blocked.toLocaleString()}
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Prevented from sending due to previous hard bounce or spam complaints.
-                </p>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-                <div className="text-xs font-medium text-slate-400">Sub-Account Quota Ceilings Enforced</div>
-                <div className="text-2xl font-bold text-red-400 mt-1">
-                  {ingestStats.quota_blocked.toLocaleString()}
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Rejected because the tenant daily quota was exhausted.
-                </p>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
-                <div className="text-xs font-medium text-slate-400">Redis Stream State</div>
-                <div className="text-2xl font-bold text-emerald-400 mt-1 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  Active
-                </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Connected to <code className="text-slate-400">redis:6379</code> with auto-trim at 10k items.
-                </p>
-              </div>
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 max-w-6xl mx-auto w-full">
+        {/* KPI Summary */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+            <div className="text-[11px] text-[#8a8f98]">Total Endpoints</div>
+            <div className="font-display text-xl text-[#fcfdff] mt-1 font-mono">
+              {webhookStats.total_subscriptions}
             </div>
           </div>
-        )}
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+            <div className="text-[11px] text-[#8a8f98]">Active</div>
+            <div className="font-display text-xl text-[#27a644] mt-1 font-mono">
+              {webhookStats.active_subscriptions}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+            <div className="text-[11px] text-[#8a8f98]">Events Delivered</div>
+            <div className="font-display text-xl text-[#fcfdff] mt-1 font-mono">
+              {webhookStats.total_dispatched}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+            <div className="text-[11px] text-[#8a8f98]">Failed Deliveries</div>
+            <div className="font-display text-xl text-red-400 mt-1 font-mono">
+              {webhookStats.total_failed}
+            </div>
+          </div>
+        </div>
 
-        {/* ============================================================== */}
-        {/* TAB 2: WEBHOOK SUBSCRIPTIONS (PHASE 7) */}
-        {/* ============================================================== */}
+        {/* TAB 1: ENDPOINTS */}
         {activeTab === "webhooks" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Event Webhook Subscriptions</h3>
-                <p className="text-xs text-slate-400">
-                  Deliver real-time HTTP callbacks for message events with HMAC-SHA256 signature verification.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowSubModal(true)}
-                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Webhook
-              </button>
-            </div>
-
+          <div className="rounded-xl bg-[#0e0f12] border border-[#23252a] overflow-hidden">
             {subscriptions.length === 0 ? (
-              <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-12 text-center text-slate-500">
-                <Webhook className="w-10 h-10 mx-auto text-slate-600 mb-3" />
-                <p className="text-sm font-medium text-slate-300">No Webhook Subscriptions Registered</p>
-                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                  Add endpoints to receive cryptographically signed HTTP POST notifications whenever an email is delivered, bounces, or opens.
+              <div className="p-10 text-center space-y-2">
+                <Webhook className="w-8 h-8 text-[#62666d] mx-auto" />
+                <p className="text-sm font-medium text-[#fcfdff]">No webhooks configured</p>
+                <p className="text-xs text-[#8a8f98] max-w-md mx-auto">
+                  Connect an endpoint URL (Slack, Zapier, n8n, or your app) to receive live notifications when emails are delivered, opened, clicked, or bounced.
                 </p>
                 <button
+                  type="button"
                   onClick={() => setShowSubModal(true)}
-                  className="mt-4 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5"
+                  className="mt-2 px-4 py-2 rounded-lg bg-[#fcfdff] text-[#010102] font-semibold text-xs cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
                   Add First Webhook
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-[#1a1c22]">
                 {subscriptions.map((sub) => (
                   <div
                     key={sub.id}
-                    className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#141518] transition-colors"
                   >
-                    <div>
+                    <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-white">{sub.name}</span>
-                        <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${
-                          sub.status === "active"
-                            ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                            : "bg-slate-800 text-slate-400 border-slate-700"
-                        }`}>
-                          {sub.status.toUpperCase()}
+                        <span className="font-semibold text-[#fcfdff]">{sub.name}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-mono ${
+                            sub.status === "active"
+                              ? "bg-[#27a644]/15 text-[#27a644]"
+                              : "bg-white/5 text-[#8a8f98]"
+                          }`}
+                        >
+                          {sub.status === "active" ? "Active" : "Paused"}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-400 font-mono mt-1">
-                        POST {sub.url}
+                      <div className="font-mono text-[11px] text-[#8a8f98] truncate max-w-xl">
+                        {sub.url}
                       </div>
-
-                      {/* Secret */}
-                      <div className="flex items-center gap-2 mt-2 text-[11px]">
-                        <span className="text-slate-500">Signing Secret:</span>
-                        <code className="text-[#fcfdff] font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
-                          {sub.secret}
-                        </code>
-                        <button
-                          onClick={() => copyToClipboard(sub.secret, sub.id)}
-                          className="text-slate-500 hover:text-slate-300 p-0.5"
-                          title="Copy Secret"
-                        >
-                          {copiedId === sub.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                        </button>
-                      </div>
-
-                      {/* Event Chips */}
-                      <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
-                        {sub.events?.map((ev) => (
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {(sub.events || []).map((ev) => (
                           <span
                             key={ev}
-                            className="px-1.5 py-0.5 text-[10px] font-medium bg-slate-950 text-slate-300 border border-slate-800 rounded"
+                            className="px-1.5 py-0.5 rounded bg-[#141518] border border-[#23252a] font-mono text-[10px] text-[#d0d6e0]"
                           >
                             {ev}
                           </span>
@@ -600,21 +321,18 @@ export const WebhooksApp: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-end md:self-auto">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
+                        type="button"
                         onClick={() => handleToggleSub(sub)}
-                        className={`px-2.5 py-1 text-xs rounded font-medium border transition-all ${
-                          sub.status === "active"
-                            ? "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
-                            : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
-                        }`}
+                        className="px-2.5 py-1 rounded-lg bg-[#141518] hover:bg-[#1c1e24] border border-[#23252a] text-[#d0d6e0] text-[11px] cursor-pointer"
                       >
-                        {sub.status === "active" ? "Pause" : "Activate"}
+                        {sub.status === "active" ? "Pause" : "Enable"}
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDeleteSub(sub.id)}
-                        className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-950/30 rounded transition-all"
-                        title="Delete subscription"
+                        className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -626,271 +344,194 @@ export const WebhooksApp: React.FC = () => {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 3: LIVE EVENT STREAM LOG */}
-        {/* ============================================================== */}
+        {/* TAB 2: DELIVERY LOGS */}
         {activeTab === "logs" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Live Event Webhook Stream</h3>
-                <p className="text-xs text-slate-400">
-                  Real-time events dispatched to subscriber endpoints with HMAC-SHA256 signatures.
-                </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-xl bg-[#0e0f12] border border-[#23252a] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#23252a] font-semibold text-[#fcfdff] flex items-center gap-2">
+                <Activity className="w-3.5 h-3.5 text-[#27a644]" />
+                <span>Recent Deliveries</span>
               </div>
-              <button
-                onClick={handleTestEvent}
-                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
-              >
-                <Zap className="w-3.5 h-3.5" />
-                Dispatch Test Event
-              </button>
+              <div className="divide-y divide-[#1a1c22] max-h-96 overflow-y-auto">
+                {logs.length === 0 ? (
+                  <div className="p-8 text-center text-[#8a8f98]">
+                    No webhook deliveries yet. Click &quot;Send Test Event&quot; to test an endpoint.
+                  </div>
+                ) : (
+                  logs.map((l, i) => (
+                    <div
+                      key={l.event_id || i}
+                      onClick={() => setSelectedLog(l)}
+                      className={`p-3 cursor-pointer transition-colors ${
+                        selectedLog?.event_id === l.event_id
+                          ? "bg-[#141518]"
+                          : "hover:bg-[#141518]/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-semibold text-[#fcfdff]">{l.event_type}</span>
+                        <span className="flex items-center gap-1 text-[11px] font-mono text-[#27a644]">
+                          <CheckCircle2 className="w-3 h-3" />
+                          {l.details?.status_code || "200"}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#8a8f98] mt-1 flex items-center justify-between">
+                        <span className="truncate">{l.recipient || "—"}</span>
+                        <span className="font-mono flex items-center gap-1 shrink-0">
+                          <Clock className="w-3 h-3" />
+                          {new Date(l.timestamp).toLocaleTimeString()}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
 
-            {logs.length === 0 ? (
-              <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-12 text-center text-slate-500">
-                <Clock className="w-10 h-10 mx-auto text-slate-600 mb-3" />
-                <p className="text-sm font-medium text-slate-300">No Events Dispatched Yet</p>
-                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                  As deliveries, bounces, opens, and spam complaints occur, they will stream here in real time.
-                </p>
-              </div>
-            ) : (
-              <div className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-900 border-b border-slate-800 text-slate-400 font-medium">
-                    <tr>
-                      <th className="py-2.5 px-3">Event Type</th>
-                      <th className="py-2.5 px-3">Event ID</th>
-                      <th className="py-2.5 px-3">Recipient</th>
-                      <th className="py-2.5 px-3">Timestamp</th>
-                      <th className="py-2.5 px-3 text-right">Payload</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-850">
-                    {logs.map((ev) => (
-                      <tr key={ev.event_id} className="hover:bg-slate-850/50 transition-colors">
-                        <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 text-[10px] font-semibold rounded uppercase ${
-                            ev.event_type === "delivered" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" :
-                            ev.event_type === "bounced" ? "bg-red-500/10 text-red-400 border border-red-500/20" :
-                            ev.event_type === "opened" ? "bg-blue-500/10 text-blue-400 border border-blue-500/20" :
-                            "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                          }`}>
-                            {ev.event_type}
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-slate-300">{ev.event_id}</td>
-                        <td className="py-2.5 px-3 text-slate-200">{ev.recipient || "N/A"}</td>
-                        <td className="py-2.5 px-3 text-slate-500 text-[11px]">
-                          {new Date(ev.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                        </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <button
-                            onClick={() => setSelectedLog(ev)}
-                            className="px-2 py-1 text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition-all"
-                          >
-                            Inspect JSON
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <div className="rounded-xl bg-[#0e0f12] border border-[#23252a] p-4 space-y-2">
+              <div className="font-semibold text-[#fcfdff]">Event Payload Inspector</div>
+              <pre className="p-3 rounded-lg bg-[#090a0d] border border-[#23252a] font-mono text-[11px] text-[#d0d6e0] overflow-auto max-h-80">
+                {selectedLog
+                  ? JSON.stringify(selectedLog, null, 2)
+                  : "Select a delivery log on the left to inspect its JSON payload."}
+              </pre>
+            </div>
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 4: HMAC-SHA256 SIGNATURE VERIFICATION GUIDE */}
-        {/* ============================================================== */}
+        {/* TAB 3: SETUP & VERIFICATION */}
         {activeTab === "verify" && (
-          <div className="space-y-6 max-w-4xl">
-            <div>
-              <h3 className="text-sm font-semibold text-white">HMAC-SHA256 Webhook Signature Verification</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Every webhook HTTP POST sent by ZEVARG includes the <code className="text-[#fcfdff]">X-Mailops-Signature</code> header.
-                This allows your server to cryptographically verify that the payload originated from ZEVARG and was not altered in transit.
-              </p>
+          <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#27a644]" />
+              <h3 className="font-semibold text-[#fcfdff]">
+                How to Receive &amp; Verify ZEVARG Events
+              </h3>
             </div>
-
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-semibold text-slate-300 mb-2">Signature Header Structure</div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-[#fcfdff]">
-                X-Mailops-Signature: t=1700000000,v1=9b3a4f82847c2e...
-              </div>
-              <p className="text-[11px] text-slate-400 mt-2">
-                The signature is computed over <code className="text-slate-300">{`t + "." + raw_body`}</code> using HMAC with SHA-256 and your subscription signing secret.
-              </p>
-            </div>
-
-            {/* Node.js Verification Example */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-semibold text-slate-300 mb-2">Node.js Verification Snippet</div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-slate-300 overflow-x-auto">
-{`const crypto = require("crypto");
-
-function verifyMailOpsSignature(rawBody, header, secret) {
-  const parts = Object.fromEntries(header.split(",").map(p => p.split("=")));
-  const timestamp = parts["t"];
-  const expectedSig = parts["v1"];
-
-  const payload = \`\${timestamp}.\${rawBody}\`;
-  const computedSig = crypto.createHmac("sha256", secret).update(payload).digest("hex");
-
-  return crypto.timingSafeEqual(Buffer.from(expectedSig), Buffer.from(computedSig));
-}`}
-              </div>
-            </div>
-
-            {/* Python Verification Example */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-semibold text-slate-300 mb-2">Python Verification Snippet</div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-slate-300 overflow-x-auto">
-{`import hmac
-import hashlib
-
-def verify_mailops_signature(raw_body: bytes, header: str, secret: str) -> bool:
-    parts = dict(p.split("=") for p in header.split(","))
-    timestamp = parts["t"]
-    expected_sig = parts["v1"]
-
-    payload = f"{timestamp}.".encode("utf-8") + raw_body
-    computed_sig = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
-
-    return hmac.compare_digest(expected_sig, computed_sig)`}
-              </div>
+            <p className="text-xs text-[#8a8f98] leading-relaxed">
+              Every request sent from <code className="text-[#fcfdff] font-mono">{liveOrigin}</code> includes a signed{" "}
+              <code className="text-[#fcfdff] font-mono">X-ZEVARG-Signature</code> header so your server can confirm the event genuinely came from your ZEVARG instance.
+            </p>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy(
+                    `// Node.js / Express Webhook Receiver (${liveOrigin})\napp.post("/webhooks/zevarg", (req, res) => {\n  const signature = req.headers["x-zevarg-signature"];\n  const event = req.body;\n  console.log("Event:", event.event_type, event.recipient);\n  res.status(200).send("ok");\n});`,
+                    "wh-code"
+                  )
+                }
+                className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-[#141518] border border-[#23252a] text-[10px] text-[#fcfdff] flex items-center gap-1 cursor-pointer"
+              >
+                {copiedId === "wh-code" ? <Check className="w-3 h-3 text-[#27a644]" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedId === "wh-code" ? "Copied" : "Copy"}</span>
+              </button>
+              <pre className="p-4 rounded-lg bg-[#090a0d] border border-[#23252a] font-mono text-[11px] text-[#d0d6e0] overflow-x-auto leading-relaxed">
+{`// Node.js / Express Webhook Receiver (${liveOrigin})
+app.post("/webhooks/zevarg", (req, res) => {
+  const signature = req.headers["x-zevarg-signature"];
+  const event = req.body;
+  console.log("Event:", event.event_type, event.recipient);
+  res.status(200).send("ok");
+});`}
+              </pre>
             </div>
           </div>
         )}
       </div>
 
-      {/* ============================================================== */}
-      {/* MODAL: NEW WEBHOOK SUBSCRIPTION */}
-      {/* ============================================================== */}
+      {/* Add Webhook Modal */}
       {showSubModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Webhook className="w-4 h-4 text-[#fcfdff]" />
-                <h3 className="text-sm font-semibold text-white">Create Event Webhook Subscription</h3>
-              </div>
+        <div
+          onClick={() => setShowSubModal(false)}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleCreateSub}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl bg-[#0e0f12] border border-[#23252a] p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-sm text-[#fcfdff] tracking-wider">
+                ADD WEBHOOK ENDPOINT
+              </h3>
               <button
+                type="button"
                 onClick={() => setShowSubModal(false)}
-                className="text-slate-400 hover:text-white text-xs"
+                className="text-[#8a8f98] hover:text-[#fcfdff] cursor-pointer"
               >
-                Cancel
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleAddSubscription} className="p-5 space-y-4">
-              <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">
-                  Webhook Description / Application Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Production Billing Event Consumer"
-                  value={subName}
-                  onChange={(e) => setSubName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
-                />
-              </div>
+            <div>
+              <label className="text-[11px] text-[#8a8f98]">Endpoint Name</label>
+              <input
+                type="text"
+                required
+                value={subName}
+                onChange={(e) => setSubName(e.target.value)}
+                placeholder="e.g. CRM Sync"
+                className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#fcfdff] focus:outline-none"
+              />
+            </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">
-                  Target Endpoint URL (HTTPS POST)
-                </label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://api.yourdomain.com/webhooks/mailops"
-                  value={subUrl}
-                  onChange={(e) => setSubUrl(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
-                />
-              </div>
+            <div>
+              <label className="text-[11px] text-[#8a8f98]">Destination URL (HTTPS)</label>
+              <input
+                type="url"
+                required
+                value={subUrl}
+                onChange={(e) => setSubUrl(e.target.value)}
+                placeholder={`${liveOrigin}/webhooks/events`}
+                className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#fcfdff] font-mono focus:outline-none"
+              />
+            </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1.5">
-                  Subscribed Event Triggers
-                </label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {[
-                    { id: "delivered", label: "delivered (Delivery Confirmed)" },
-                    { id: "bounced", label: "bounced (Hard / Soft Bounce)" },
-                    { id: "opened", label: "opened (Pixel Read Tracking)" },
-                    { id: "clicked", label: "clicked (Link Clicked)" },
-                    { id: "spam_complaint", label: "spam_complaint (RFC 5965 ARF)" },
-                    { id: "*", label: "* (All Events)" },
-                  ].map((ev) => (
+            <div>
+              <label className="text-[11px] text-[#8a8f98] block mb-1.5">Events to Subscribe</label>
+              <div className="grid grid-cols-2 gap-2">
+                {EVENT_OPTIONS.map((ev) => {
+                  const checked = subEvents.includes(ev.id);
+                  return (
                     <label
                       key={ev.id}
-                      className="flex items-center gap-2 p-2 bg-slate-950 border border-slate-800 rounded cursor-pointer hover:border-slate-700"
+                      className="flex items-center gap-2 p-2 rounded-lg bg-[#141518] border border-[#23252a] cursor-pointer text-xs text-[#d0d6e0]"
                     >
                       <input
                         type="checkbox"
-                        checked={subEvents.includes(ev.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSubEvents([...subEvents, ev.id]);
-                          } else {
-                            setSubEvents(subEvents.filter((item) => item !== ev.id));
-                          }
-                        }}
-                        className="rounded border-slate-800 text-[#fcfdff] focus:ring-white/30"
+                        checked={checked}
+                        onChange={() =>
+                          setSubEvents((prev) =>
+                            checked ? prev.filter((x) => x !== ev.id) : [...prev, ev.id]
+                          )
+                        }
+                        className="accent-[#27a644]"
                       />
-                      <span className="font-mono text-[11px] text-slate-300">{ev.label}</span>
+                      <span>{ev.label}</span>
                     </label>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
+            </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowSubModal(false)}
-                  className="px-3 py-2 text-xs text-slate-400 hover:text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingSub}
-                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
-                >
-                  {creatingSub ? "Creating..." : "Save Webhook"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ============================================================== */}
-      {/* MODAL: INSPECT EVENT JSON PAYLOAD */}
-      {/* ============================================================== */}
-      {selectedLog && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">Event Payload: {selectedLog.event_id}</h3>
+            <div className="flex justify-end gap-2 pt-2">
               <button
-                onClick={() => setSelectedLog(null)}
-                className="text-slate-400 hover:text-white text-xs"
+                type="button"
+                onClick={() => setShowSubModal(false)}
+                className="px-3 py-1.5 rounded-lg bg-[#141518] border border-[#23252a] text-[#d0d6e0] text-xs cursor-pointer"
               >
-                Close
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={creatingSub}
+                className="px-4 py-1.5 rounded-lg bg-[#fcfdff] text-[#010102] font-semibold text-xs cursor-pointer disabled:opacity-50"
+              >
+                {creatingSub ? "Saving..." : "Save Webhook"}
               </button>
             </div>
-            <div className="p-4">
-              <pre className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-slate-300 max-h-96 overflow-y-auto">
-                {JSON.stringify(selectedLog, null, 2)}
-              </pre>
-            </div>
-          </div>
+          </form>
         </div>
       )}
     </div>

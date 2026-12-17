@@ -155,16 +155,16 @@ export const SystemSettingsApp: React.FC = () => {
   } = useWindowManager();
 
   return (
-    <div className="flex h-full bg-[#0a0a0c] text-xs">
+    <div className="flex h-full bg-[#08090b] text-xs">
       {/* Left Sidebar */}
-      <div className="w-56 border-r border-[#23252a] bg-[#0f1011] p-2 space-y-1">
+      <div className="w-56 border-r border-[#23252a] bg-[#0e0f12] p-2 space-y-1">
         <button
           onClick={() => setSelectedSection("accessibility")}
           className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors ${
             selectedSection === "accessibility" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <Eye className="w-3.5 h-3.5 text-[#27a644]" />
+          <Eye className="w-3.5 h-3.5 text-[#8a8f98]" />
           <span>Accessibility</span>
         </button>
 
@@ -174,7 +174,7 @@ export const SystemSettingsApp: React.FC = () => {
             selectedSection === "appearance" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <Palette className="w-3.5 h-3.5 text-[#a78bfa]" />
+          <Palette className="w-3.5 h-3.5 text-[#8a8f98]" />
           <span>Appearance & Compositor</span>
         </button>
 
@@ -194,7 +194,7 @@ export const SystemSettingsApp: React.FC = () => {
             selectedSection === "admins" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <UserPlus className="w-3.5 h-3.5 text-[#ff2e88]" />
+          <UserPlus className="w-3.5 h-3.5 text-[#8a8f98]" />
           <span>System Admins</span>
         </button>
 
@@ -204,7 +204,7 @@ export const SystemSettingsApp: React.FC = () => {
             selectedSection === "ml" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#ff2e88]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#8a8f98]" />
           <span>ML &amp; Compute Mode</span>
         </button>
 
@@ -214,7 +214,7 @@ export const SystemSettingsApp: React.FC = () => {
             selectedSection === "api" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
           }`}
         >
-          <Key className="w-3.5 h-3.5 text-[#eab308]" />
+          <Key className="w-3.5 h-3.5 text-[#8a8f98]" />
           <span>Sending Keys & Spool</span>
         </button>
 
@@ -246,7 +246,7 @@ export const SystemSettingsApp: React.FC = () => {
           <div className="space-y-4 max-w-xl">
             <div>
               <h3 className="text-sm font-semibold text-[#f7f8f8] flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#27a644]" />
+                <Eye className="w-4 h-4 text-[#8a8f98]" />
                 <span>Accessibility & Ergonomics</span>
               </h3>
               <p className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -254,7 +254,7 @@ export const SystemSettingsApp: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-4">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
               {/* High Contrast */}
               <div className="flex items-center justify-between">
                 <div className="pr-4">
@@ -417,7 +417,7 @@ export const SystemSettingsApp: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-[#f7f8f8]">Color Theme</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#18191a] text-[#f7f8f8] border border-[#23252a]">
@@ -429,13 +429,13 @@ export const SystemSettingsApp: React.FC = () => {
               </p>
               <div className="flex items-center gap-2 pt-1 text-[11px] text-[#8a8f98]">
                 <div className="w-4 h-4 rounded-full bg-[#18191a] border border-[#23252a] flex items-center justify-center">
-                  <Check className="w-2.5 h-2.5 text-[#27a644]" />
+                  <Check className="w-2.5 h-2.5 text-[#8a8f98]" />
                 </div>
                 <span>Dark Obsidian Surface</span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
               <div className="font-medium text-[#f7f8f8]">Hardware Acceleration</div>
               <div className="text-[11px] text-[#8a8f98]">
                 GPU-accelerated translate3d window rendering with zero drag latency.
@@ -449,7 +449,7 @@ export const SystemSettingsApp: React.FC = () => {
           <div className="space-y-4 max-w-2xl">
             <div>
               <h3 className="text-sm font-bold text-[#f7f8f8] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#ff2e88]" />
+                <Sparkles className="w-4 h-4 text-[#8a8f98]" />
                 <span>ML Engine &amp; Compute Mode</span>
               </h3>
               <p className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -458,12 +458,12 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {settingsSaved && (
-              <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#27a644] text-xs">
+              <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#8a8f98] text-xs">
                 ML mode saved and synced with hawkmta-ml.
               </div>
             )}
 
-            <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between gap-4">
               <div>
                 <div className="font-semibold text-white text-xs flex items-center gap-2">
                   <span>Deep-Learning Transformer NLP (BERT / DistilBERT / Toxic-BERT)</span>
@@ -472,7 +472,7 @@ export const SystemSettingsApp: React.FC = () => {
                   Turn <strong className="text-white">ON</strong> on 4+ Core / 8–16 GB servers to load pre-trained neural spam, toxicity, and zero-shot reply intent models into RAM.
                   Keep <strong className="text-white">OFF</strong> on 2-Core / 4 GB servers to free ~2 GB RAM while keeping Thompson Sampling Bandit, EWMA Circuit Breaker, STO, and Lead Risk active.
                 </div>
-                <div className="text-[11px] font-mono text-[#3b9eff] mt-2">
+                <div className="text-[11px] font-mono text-[#8a8f98] mt-2">
                   Live Engine Status: {mlSidecarStatus}
                 </div>
               </div>
@@ -500,18 +500,18 @@ export const SystemSettingsApp: React.FC = () => {
             <p className="text-[11px] text-[#8a8f98]">
               Manage cluster authorization, team permissions, and audit logs.
             </p>
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <div className="flex justify-between text-[11px]">
                 <span className="text-[#d0d6e0]">Organization Account:</span>
                 <span className="text-[#f7f8f8] font-medium">Enterprise Primary Node</span>
               </div>
               <div className="flex justify-between text-[11px]">
                 <span className="text-[#d0d6e0]">Your Role:</span>
-                <span className="text-[#27a644] font-medium">Root Administrator</span>
+                <span className="text-[#8a8f98] font-medium">Root Administrator</span>
               </div>
               <div className="flex justify-between text-[11px]">
                 <span className="text-[#d0d6e0]">Audit Logging:</span>
-                <span className="text-[#3b9eff]">Permanent Cryptographic Log</span>
+                <span className="text-[#8a8f98]">Permanent Cryptographic Log</span>
               </div>
             </div>
           </div>
@@ -524,7 +524,7 @@ export const SystemSettingsApp: React.FC = () => {
             <p className="text-[11px] text-[#8a8f98]">
               Connection parameters for SMTP injection, high-velocity spool, and REST APIs.
             </p>
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <div className="flex justify-between text-[11px]">
                 <span className="text-[#d0d6e0]">Local SMTP Relay:</span>
                 <span className="text-[#f7f8f8] font-mono">127.0.0.1:2525 (or ports 25, 587)</span>
@@ -553,7 +553,7 @@ export const SystemSettingsApp: React.FC = () => {
                   </p>
                 </div>
                 {settingsSaved && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#27a644]/10 text-[#27a644] border border-[#27a644]/30 font-semibold flex items-center gap-1">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#27a644]/10 text-[#8a8f98] border border-[#27a644]/30 font-semibold flex items-center gap-1">
                     <Check className="w-3 h-3" /> Saved
                   </span>
                 )}
@@ -561,7 +561,7 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {/* Master Toggle */}
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
               <div>
                 <div className="font-semibold text-white text-xs">Automated Mailbox Rotation &amp; Pooling</div>
                 <div className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -586,10 +586,10 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {/* Sender Continuity Toggle */}
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
               <div>
                 <div className="font-semibold text-white text-xs flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#27a644]" />
+                  <Lock className="w-3.5 h-3.5 text-[#8a8f98]" />
                   <span>Enforce Sender Continuity on Follow-up Steps</span>
                 </div>
                 <div className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -614,16 +614,16 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {/* Heavy Transformer ML Toggle (4+ Core / 8-16 GB vs 2-Core / 4 GB Mode) */}
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between gap-4">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between gap-4">
               <div>
                 <div className="font-semibold text-white text-xs flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-[#ff2e88]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#8a8f98]" />
                   <span>Deep-Learning Transformer NLP (BERT / DistilBERT / Toxic-BERT)</span>
                 </div>
                 <div className="text-[11px] text-[#8a8f98] mt-0.5">
                   Turn <strong className="text-white">ON</strong> on 4+ Core / 8–16 GB servers for full neural spam &amp; intent models. Keep <strong className="text-white">OFF</strong> on 2-Core / 4 GB servers (~30 MB lightweight mode + Bandit + EWMA).
                 </div>
-                <div className="text-[10px] font-mono text-[#3b9eff] mt-1">
+                <div className="text-[10px] font-mono text-[#8a8f98] mt-1">
                   Live Engine Status: {mlSidecarStatus}
                 </div>
               </div>
@@ -643,7 +643,7 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {/* Min Interval Enforcement */}
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
               <div>
                 <div className="font-semibold text-white text-xs">Enforce Minimum Sending Interval</div>
                 <div className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -668,7 +668,7 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {/* Mandatory RFC 8058 One-Click Unsubscribe Header */}
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
               <div>
                 <div className="font-semibold text-white text-xs">RFC 8058 One-Click List-Unsubscribe Header</div>
                 <div className="text-[11px] text-[#8a8f98] mt-0.5">
@@ -693,7 +693,7 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {/* Default Company Physical Address */}
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <label className="text-[11px] font-semibold text-white block">
                 Default CAN-SPAM Physical Postal Address
               </label>
@@ -702,14 +702,14 @@ export const SystemSettingsApp: React.FC = () => {
                 value={sysSettings.company_address}
                 onChange={(e) => setSysSettings({ ...sysSettings, company_address: e.target.value })}
                 placeholder="100 Enterprise Way, Suite 400, San Francisco, CA 94107"
-                className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
+                className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40/60 focus:outline-none"
               />
             </div>
 
             <button
               type="button"
               onClick={handleSaveSettings}
-              className="w-full py-2.5 rounded-xl bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs shadow-md shadow-black/70 flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-xl bg-[#fcfdff] hover:bg-white text-black font-semibold text-xs shadow-md shadow-black/70 flex items-center justify-center gap-2"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Cluster Sending Policies</span>
@@ -728,22 +728,22 @@ export const SystemSettingsApp: React.FC = () => {
             </div>
 
             {adminStatusMsg && (
-              <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#27a644] text-xs">
+              <div className="px-3 py-2 rounded-lg bg-[#27a644]/15 border border-[#27a644]/30 text-[#8a8f98] text-xs">
                 {adminStatusMsg}
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <div className="text-[10px] font-mono uppercase tracking-wider text-[#8a8f98]">Primary Root Admin</div>
               <div className="flex items-center justify-between text-xs text-[#f7f8f8]">
                 <span className="font-mono">{primaryAdmin || "Configured via environment / cred.txt"}</span>
-                <span className="px-2 py-0.5 rounded bg-[#ff2e88]/15 border border-[#ff2e88]/30 text-[#ff2e88] text-[10px] font-mono">
+                <span className="px-2 py-0.5 rounded bg-[#ff2e88]/15 border border-[#ff2e88]/30 text-[#8a8f98] text-[10px] font-mono">
                   master_admin
                 </span>
               </div>
             </div>
 
-            <form onSubmit={handleCreateAdmin} className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+            <form onSubmit={handleCreateAdmin} className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
               <div className="text-xs font-semibold text-[#f7f8f8]">Add Additional Master Admin</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input
@@ -752,14 +752,14 @@ export const SystemSettingsApp: React.FC = () => {
                   value={newAdminUsername}
                   onChange={(e) => setNewAdminUsername(e.target.value)}
                   placeholder="Username or email"
-                  className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                  className="bg-[#141518] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
                 />
                 <input
                   type="text"
                   value={newAdminName}
                   onChange={(e) => setNewAdminName(e.target.value)}
                   placeholder="Display name"
-                  className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                  className="bg-[#141518] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
                 />
                 <input
                   type="password"
@@ -768,7 +768,7 @@ export const SystemSettingsApp: React.FC = () => {
                   value={newAdminPassword}
                   onChange={(e) => setNewAdminPassword(e.target.value)}
                   placeholder="Password (min 8 chars)"
-                  className="bg-[#141720] border border-[#262c3b] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+                  className="bg-[#141518] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
                 />
               </div>
               <button
@@ -784,7 +784,7 @@ export const SystemSettingsApp: React.FC = () => {
               {adminUsers.map((adm) => (
                 <div
                   key={adm.id}
-                  className="p-3 rounded-xl bg-[#0f1011] border border-[#23252a] flex items-center justify-between"
+                  className="p-3 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between"
                 >
                   <div>
                     <div className="text-xs font-semibold text-[#f7f8f8]">{adm.name}</div>

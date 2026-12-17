@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useUrlTab } from "../../hooks/useUrlTab";
 import {
   Radio,
   Server,
@@ -79,7 +80,12 @@ interface ConnectionLog {
 
 export const SmtpConnectApp: React.FC = () => {
   const { openApp } = useWindowManager();
-  const [activeTab, setActiveTab] = useState<"settings" | "credentials" | "snippets" | "whitelist" | "connections">("settings");
+  const [activeTab, setActiveTab] = useUrlTab<
+    "settings" | "credentials" | "snippets" | "whitelist" | "connections"
+  >(
+    "settings",
+    ["settings", "credentials", "snippets", "whitelist", "connections"] as const
+  );
   const [hostInfo, setHostInfo] = useState<HostInfo | null>(null);
   const [clientHost, setClientHost] = useState<string>("localhost");
   const [copiedId, setCopiedId] = useState<string>("");
@@ -272,7 +278,7 @@ export const SmtpConnectApp: React.FC = () => {
   return (
     <div className="flex h-full bg-[#0a0a0c] text-xs">
       {/* Left Navigation Sidebar */}
-      <div className="w-60 border-r border-[#23252a] bg-[#0f1011] p-2 space-y-1 flex flex-col justify-between">
+      <div className="w-60 border-r border-[#23252a] bg-[#0e0f12] p-2 space-y-1 flex flex-col justify-between">
         <div className="space-y-1">
           <div className="px-3 py-2 border-b border-[#23252a] mb-2">
             <div className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
@@ -379,7 +385,7 @@ export const SmtpConnectApp: React.FC = () => {
             {/* Quick Parameters Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Host */}
-              <div className="p-3 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+              <div className="p-3 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                 <div className="text-[10px] font-mono uppercase text-[#62666d]">SMTP Host / Server</div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-[#f7f8f8] font-bold select-all truncate">{effectiveHost}</span>
@@ -395,7 +401,7 @@ export const SmtpConnectApp: React.FC = () => {
               </div>
 
               {/* Port */}
-              <div className="p-3 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+              <div className="p-3 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                 <div className="text-[10px] font-mono uppercase text-[#62666d]">Primary Port</div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-[#f7f8f8] font-bold select-all">2525 (or 587, 25)</span>
@@ -411,7 +417,7 @@ export const SmtpConnectApp: React.FC = () => {
               </div>
 
               {/* Security / Encryption */}
-              <div className="p-3 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+              <div className="p-3 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                 <div className="text-[10px] font-mono uppercase text-[#62666d]">Encryption / Transport</div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-[#f7f8f8] font-bold">STARTTLS / TLS (or Plain)</span>
@@ -423,7 +429,7 @@ export const SmtpConnectApp: React.FC = () => {
               </div>
 
               {/* Authentication */}
-              <div className="p-3 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+              <div className="p-3 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                 <div className="text-[10px] font-mono uppercase text-[#62666d]">Authentication Method</div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs text-[#f7f8f8] font-bold">SMTP AUTH & IP Relay</span>
@@ -561,7 +567,7 @@ export const SmtpConnectApp: React.FC = () => {
             )}
 
             {/* Custom Routing Headers */}
-            <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+            <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <span className="font-semibold text-[#f7f8f8] block">Multi-IP Pool Selection Headers</span>
               <p className="text-[11px] text-[#8a8f98]">
                 To route email through a specific egress IP pool (Phase 1 Dynamic Pools), include either of these email headers when injecting:
@@ -615,7 +621,7 @@ export const SmtpConnectApp: React.FC = () => {
             </div>
 
             {/* Credentials Table */}
-            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0f1011]">
+            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0e0f12]">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#23252a] bg-[#141516] text-[10px] text-[#8a8f98] uppercase font-mono">
@@ -711,7 +717,7 @@ export const SmtpConnectApp: React.FC = () => {
               </table>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#0f1011] border border-[#23252a] text-[11px] text-[#8a8f98] flex items-center justify-between">
+            <div className="p-3 rounded-lg bg-[#0e0f12] border border-[#23252a] text-[11px] text-[#8a8f98] flex items-center justify-between">
               <div>
                 <strong>Security Notice:</strong> Passwords are authenticated using SHA-256 and STARTTLS over port 587 or 2525.
               </div>
@@ -855,7 +861,7 @@ export const SmtpConnectApp: React.FC = () => {
             </div>
 
             {/* Whitelist Table */}
-            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0f1011]">
+            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0e0f12]">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#23252a] bg-[#141516] text-[10px] text-[#8a8f98] uppercase font-mono">
@@ -936,7 +942,7 @@ export const SmtpConnectApp: React.FC = () => {
             </div>
 
             {/* Connections Stream Table */}
-            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0f1011]">
+            <div className="border border-[#23252a] rounded-xl overflow-hidden bg-[#0e0f12]">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#23252a] bg-[#141516] text-[10px] text-[#8a8f98] uppercase font-mono">
@@ -987,7 +993,7 @@ export const SmtpConnectApp: React.FC = () => {
       {/* Add Whitelist Screen (NO DIALOG OVERLAY) */}
       {isModalOpen && (
         <div className="absolute inset-0 bg-[#0a0a0c] z-50 flex flex-col overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -1082,7 +1088,7 @@ export const SmtpConnectApp: React.FC = () => {
       {/* Modal: Generate SMTP Credential */}
       {isCredModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#0f1011] border border-[#23252a] rounded-xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between p-4 border-b border-[#23252a]">
               <div className="flex items-center gap-2">
                 <Key className="w-4 h-4 text-[#fcfdff]" />

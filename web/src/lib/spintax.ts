@@ -81,14 +81,21 @@ export function countSpintaxVariations(text: string): number {
  */
 export function replaceVariables(text: string, data: Record<string, string>): string {
   if (!text) return "";
-  return text.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (match, key) => {
+  return text.replace(/\{\{\s*([a-zA-Z0-9_.]+)(?:\s*\|\s*([^}]+?))?\s*\}\}/g, (match, key, rawFallback) => {
     // Try exact match, then case-insensitive
-    if (data[key] !== undefined) return data[key];
+    if (data[key] !== undefined && String(data[key]).trim() !== "") return data[key];
     const lowerKey = key.toLowerCase();
     for (const [k, v] of Object.entries(data)) {
-      if (k.toLowerCase() === lowerKey) return v;
+      if (k.toLowerCase() === lowerKey && String(v).trim() !== "") return v;
     }
-    return match; // Keep {{tag}} if variable missing
+    if (rawFallback) {
+      let fb = String(rawFallback).trim();
+      if ((fb.startsWith("'") && fb.endsWith("'")) || (fb.startsWith('"') && fb.endsWith('"'))) {
+        fb = fb.slice(1, -1);
+      }
+      if (fb) return fb;
+    }
+    return match; // Keep {{tag}} if variable missing and no fallback
   });
 }
 

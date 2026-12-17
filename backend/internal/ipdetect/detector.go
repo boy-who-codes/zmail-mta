@@ -125,10 +125,10 @@ func (d *Detector) Detect(ctx context.Context, configuredIPs []string, primaryDo
 		if primaryDomain != "" {
 			hostname = fmt.Sprintf("mail.%s", primaryDomain)
 		} else {
-			hostname = "hawkmta-mta"
+			hostname = "zevarg-mta"
 		}
 	} else if hostname == "" {
-		hostname = "hawkmta-mta"
+		hostname = "zevarg-mta"
 	}
 
 	localIP := getLocalInterfaceIP()

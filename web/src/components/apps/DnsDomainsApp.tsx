@@ -194,6 +194,8 @@ export const DnsDomainsApp: React.FC = () => {
   const [rblSummary, setRblSummary] = useState<RBLAuditSummary | null>(null);
   const [isCheckingRBL, setIsCheckingRBL] = useState<boolean>(false);
   const [rblError, setRblError] = useState<string>("");
+  const [embedOpen, setEmbedOpen] = useState<boolean>(false);
+  const [embedLang, setEmbedLang] = useState<"curl" | "node" | "python">("node");
 
   const handleRunRBLCheck = async (targetOverride?: string) => {
     const target = (targetOverride || rblTargetInput || selectedDomain || infraInfo?.public_ip || "").trim();
@@ -526,7 +528,7 @@ export const DnsDomainsApp: React.FC = () => {
     ? infraInfo.hostname
     : (selectedDomain ? `mail.${selectedDomain}` : "hawkmta-mta");
 
-  const handleCopyAllRecords = async () => {
+  const copyToClipboardAllRecords = async () => {
     if (!selectedDomain) return;
     const text = `=== DNS Authentication Records for ${selectedDomain} ===
 1. DKIM Record (TXT)
@@ -602,7 +604,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
   return (
     <div className="flex flex-col h-full bg-[#0a0a0c] text-xs">
       {/* Top Tab Switcher */}
-      <div className="px-4 py-2 bg-[#0c0d12] border-b border-[#23252a] flex items-center justify-between shrink-0">
+      <div className="px-4 py-2 bg-[#0b0c0f] border-b border-[#23252a] flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setSubScreen("list")}
@@ -707,7 +709,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
         {subScreen === "list" && (
           <>
             {/* Left Domain List Sidebar */}
-      <div className="w-64 border-r border-[#23252a] bg-[#0f1011] flex flex-col">
+      <div className="w-64 border-r border-[#23252a] bg-[#0e0f12] flex flex-col">
         <div className="p-3 border-b border-[#23252a] flex items-center justify-between">
           <span className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
             <Globe className="w-4 h-4 text-[#fcfdff]" />
@@ -801,7 +803,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
       {/* Right Domain Details & Records View */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* SERVER INFRASTRUCTURE AUTO-DETECTION CARD */}
-        <div className="p-4 rounded-xl bg-[#0c0d12] border border-[#232734] space-y-3 shadow-lg shadow-black/40">
+        <div className="p-4 rounded-xl bg-[#0b0c0f] border border-[#232734] space-y-3 shadow-lg shadow-black/40">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Server className="w-4 h-4 text-[#fcfdff]" />
@@ -832,7 +834,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
-            <div className="p-2.5 rounded-lg bg-[#11131a] border border-[#1e222c]">
+            <div className="p-2.5 rounded-lg bg-[#0e0f12] border border-[#23252a]">
               <span className="text-[10px] text-[#8a8f98] uppercase font-mono block">Public Outbound IP</span>
               <span className="font-bold text-sm text-[#fcfdff] font-mono mt-0.5 block truncate">
                 {infraInfo?.public_ip || "Probing..."}
@@ -840,7 +842,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               <span className="text-[10px] text-[#62666d]">Type: {infraInfo?.ip_version || "IPv4"}</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[#11131a] border border-[#1e222c]">
+            <div className="p-2.5 rounded-lg bg-[#0e0f12] border border-[#23252a]">
               <span className="text-[10px] text-[#8a8f98] uppercase font-mono block">Local Interface IP</span>
               <span className="font-bold text-sm text-zinc-300 font-mono mt-0.5 block truncate">
                 {infraInfo?.local_ip || "127.0.0.1"}
@@ -848,7 +850,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               <span className="text-[10px] text-[#62666d]">Host: {displaySystemHost}</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[#11131a] border border-[#1e222c]">
+            <div className="p-2.5 rounded-lg bg-[#0e0f12] border border-[#23252a]">
               <span className="text-[10px] text-[#8a8f98] uppercase font-mono block">SMTP Hostname</span>
               <span className="font-bold text-sm text-zinc-300 font-mono mt-0.5 block truncate">
                 {displayMailHost}
@@ -856,7 +858,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               <span className="text-[10px] text-[#62666d]">Env: {infraInfo?.environment || "container"}</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[#11131a] border border-[#1e222c]">
+            <div className="p-2.5 rounded-lg bg-[#0e0f12] border border-[#23252a]">
               <span className="text-[10px] text-[#8a8f98] uppercase font-mono block">PTR (rDNS) Verification</span>
               <div className="flex items-center gap-1.5 mt-0.5">
                 {infraInfo?.ptr_status === "matched" ? (
@@ -891,7 +893,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
         {selectedDomain ? (
           <>
             {/* Domain Header Card */}
-            <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-lg font-bold text-[#f7f8f8] flex items-center gap-2">
@@ -935,7 +937,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
 
                 {/* 1-Click Copy All Records */}
                 <button
-                  onClick={handleCopyAllRecords}
+                  onClick={copyToClipboardAllRecords}
                   className="px-3.5 py-1.5 rounded bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[#f7f8f8] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Copy all DNS records (SPF, DKIM, DMARC, MX, A) to clipboard"
                 >
@@ -967,6 +969,15 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                 </button>
 
                 <button
+                  onClick={() => setEmbedOpen(true)}
+                  className="px-3 py-1.5 rounded bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[#f7f8f8] text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  title="View sending credentials & embed code for this domain"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-[#3b9eff]" />
+                  <span>Sending &amp; Embed</span>
+                </button>
+
+                <button
                   onClick={handleGenerateDkim}
                   disabled={isGeneratingDkim}
                   className="px-3 py-1.5 rounded bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[#f7f8f8] text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50"
@@ -979,7 +990,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                 <button
                   onClick={() => checkDomainDns(selectedDomain)}
                   disabled={isChecking}
-                  className="px-3.5 py-1.5 rounded bg-[#fcfdff] hover:bg-[#ff52a5] text-[#010102] font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-colors shadow-sm"
+                  className="px-3.5 py-1.5 rounded bg-[#fcfdff] hover:bg-white text-[#010102] font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-colors shadow-sm"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? "animate-spin" : ""}`} />
                   <span>{isChecking ? "Querying DNS..." : "Verify DNS Records"}</span>
@@ -1121,7 +1132,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </div>
 
               {/* Record 1: DKIM */}
-              <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[#fcfdff] font-mono text-[10px] font-bold border border-white/20">
@@ -1213,7 +1224,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </div>
 
               {/* Record 2: SPF */}
-              <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[#fcfdff] font-mono text-[10px] font-bold border border-white/20">
@@ -1289,7 +1300,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </div>
 
               {/* Record 3: DMARC */}
-              <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[#fcfdff] font-mono text-[10px] font-bold border border-white/20">
@@ -1365,7 +1376,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </div>
 
               {/* Record 4: MX (OPTIONAL) */}
-              <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-[#8a8f98]/20 text-[#8a8f98] font-mono text-[10px] font-bold border border-[#8a8f98]/30">
@@ -1425,7 +1436,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </div>
 
               {/* Record 4b: Host A Record */}
-              <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[#fcfdff] font-mono text-[10px] font-bold border border-white/20">
@@ -1479,7 +1490,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               </div>
 
               {/* Record 5: Reverse DNS (PTR) */}
-              <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-2">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-[#8a8f98]/20 text-[#8a8f98] font-mono text-[10px] font-bold border border-[#8a8f98]/30">
@@ -1497,10 +1508,48 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                   {dnsDetails?.ptr_record || "Reverse DNS lookup on active outbound sending interface..."}
                 </div>
               </div>
+
+              {/* Record 6: Custom Tracking Domain (CNAME) */}
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#3b9eff]/20 text-[#3b9eff] font-mono text-[10px] font-bold border border-[#3b9eff]/30">
+                      TRACKING
+                    </span>
+                    <span className="font-semibold text-[#f7f8f8] text-xs">
+                      Custom Open &amp; Click Tracking Domain (CNAME)
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-medium font-mono text-[#8a8f98]">
+                    Recommended
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#070709] border border-[#1e2023] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#d0d6e0]">
+                  <span>
+                    Host: <strong className="text-[#fcfdff]">track.{selectedDomain}</strong> &rarr; Target:{" "}
+                    <strong className="text-[#fcfdff]">{infraInfo?.hostname || selectedDomain}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(infraInfo?.hostname || selectedDomain, "tracking-cname")}
+                    className="px-2.5 py-1 rounded bg-[#18191a] hover:bg-[#23252a] border border-[#2b2d33] text-[#fcfdff] text-[10px] flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedId === "tracking-cname" ? (
+                      <>
+                        <Check className="w-3 h-3 text-[#27a644]" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" /> Copy Target
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </>
         ) : (
-          <div className="p-10 border border-[#23252a] rounded-xl bg-[#0f1011] text-center flex flex-col items-center justify-center max-w-lg mx-auto mt-6">
+          <div className="p-10 border border-[#23252a] rounded-xl bg-[#0e0f12] text-center flex flex-col items-center justify-center max-w-lg mx-auto mt-6">
             <Globe className="w-10 h-10 text-[#fcfdff] mb-3 stroke-[1.5]" />
             <h3 className="text-base font-semibold text-[#f7f8f8] mb-1">No Sending Domain Connected</h3>
             <p className="text-[#8a8f98] text-[11px] max-w-md mb-5 leading-relaxed">
@@ -1508,7 +1557,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
             </p>
             <button
               onClick={() => setSubScreen("add-domain")}
-              className="px-4 py-2 bg-[#fcfdff] hover:bg-[#ff52a5] text-[#010102] font-semibold rounded-lg text-xs flex items-center gap-2 shadow-sm transition-colors"
+              className="px-4 py-2 bg-[#fcfdff] hover:bg-white text-[#010102] font-semibold rounded-lg text-xs flex items-center gap-2 shadow-sm transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Connect Sending Domain</span>
@@ -1522,7 +1571,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
       {/* Cloudflare 1-Click Sync Center */}
       {subScreen === "cloudflare" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("list")}
@@ -1624,7 +1673,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                   </div>
                 ) : (
                   <form onSubmit={handleSyncCloudflare} className="space-y-4">
-                    <div className="p-3 rounded-lg bg-[#0e1017] border border-[#1e2330] text-[11px] text-[#8a8f98] flex items-center justify-between gap-3">
+                    <div className="p-3 rounded-lg bg-[#0e0f12] border border-[#1e2330] text-[11px] text-[#8a8f98] flex items-center justify-between gap-3">
                       <div className="flex items-start gap-2">
                         <Info className="w-4 h-4 text-[#f38020] shrink-0 mt-0.5" />
                         <span>
@@ -1774,7 +1823,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                       <button
                         type="button"
                         onClick={handleDownloadBindZone}
-                        className="px-4 py-2 bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-bold rounded-lg text-xs flex items-center gap-2 shadow-md shadow-black/70 cursor-pointer"
+                        className="px-4 py-2 bg-[#fcfdff] hover:bg-white text-black font-bold rounded-lg text-xs flex items-center gap-2 shadow-md shadow-black/70 cursor-pointer"
                       >
                         <Download className="w-4 h-4" />
                         <span>Download {selectedDomain}-cloudflare-dns.txt</span>
@@ -1901,7 +1950,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
       {/* Add Domain Screen (NO DIALOG OVERLAY) */}
       {subScreen === "add-domain" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("list")}
@@ -1972,7 +2021,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
       {subScreen === "rbl-watchdog" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
           {/* Header */}
-          <div className="px-5 py-3.5 bg-[#0f1011] border-b border-[#23252a] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-3.5 bg-[#0e0f12] border-b border-[#23252a] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("list")}
@@ -2068,7 +2117,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
             {/* Reputation Shield Hero Banner */}
             {rblAudit && (
               <div
-                className={`p-5 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-5 shadow-xl ${
+                className={`p-5 rounded-xl border flex flex-col md:flex-row items-center justify-between gap-5 shadow-xl ${
                   rblAudit.is_clean
                     ? "bg-gradient-to-r from-emerald-950/40 via-[#0f1411] to-[#0a0a0c] border-emerald-500/30"
                     : "bg-gradient-to-r from-rose-950/40 via-[#180f12] to-[#0a0a0c] border-rose-500/30"
@@ -2076,7 +2125,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
               >
                 <div className="flex items-center gap-4">
                   <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border ${
+                    className={`w-14 h-14 rounded-xl flex items-center justify-center shrink-0 border ${
                       rblAudit.is_clean
                         ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                         : "bg-rose-500/10 border-rose-500/30 text-rose-400"
@@ -2132,7 +2181,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
 
             {/* Providers Breakdown Table */}
             {rblAudit && (
-              <div className="rounded-xl border border-[#23252a] bg-[#0f1011] overflow-hidden shadow-lg">
+              <div className="rounded-xl border border-[#23252a] bg-[#0e0f12] overflow-hidden shadow-lg">
                 <div className="px-4 py-3 border-b border-[#23252a] flex items-center justify-between">
                   <div className="font-semibold text-xs text-[#f7f8f8] flex items-center gap-2">
                     <Activity className="w-4 h-4 text-[#fcfdff]" />
@@ -2184,7 +2233,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
 
             {/* Fleet Audit Summary (if loaded) */}
             {rblSummary && (
-              <div className="rounded-xl border border-[#23252a] bg-[#0f1011] p-4 shadow-lg space-y-3">
+              <div className="rounded-xl border border-[#23252a] bg-[#0e0f12] p-4 shadow-lg space-y-3">
                 <div className="flex items-center justify-between border-b border-[#23252a] pb-2">
                   <div className="font-semibold text-xs text-[#f7f8f8] flex items-center gap-2">
                     <Globe className="w-4 h-4 text-[#fcfdff]" />
@@ -2203,7 +2252,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                         setRblAudit(a);
                         setRblTargetInput(a.target);
                       }}
-                      className="p-2.5 rounded-lg bg-[#14161d] border border-[#232733] hover:border-white/[0.25] cursor-pointer transition-colors flex items-center justify-between"
+                      className="p-2.5 rounded-lg bg-[#14161d] border border-[#23252a] hover:border-white/[0.25] cursor-pointer transition-colors flex items-center justify-between"
                     >
                       <div className="truncate pr-2">
                         <div className="font-mono font-bold text-xs text-[#f7f8f8] truncate">{a.target}</div>
@@ -2230,7 +2279,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
       {subScreen === "rdns-checker" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
           {/* Header */}
-          <div className="px-5 py-3.5 bg-[#0f1011] border-b border-[#23252a] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="px-5 py-3.5 bg-[#0e0f12] border-b border-[#23252a] flex flex-wrap items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("list")}
@@ -2339,12 +2388,12 @@ _dmarc 3600 IN TXT "${dmarcValue}"
             {rdnsResult && (
               <div className="space-y-6 animate-fadeIn">
                 {/* Score & Compliance Banner */}
-                <div className={`p-5 rounded-2xl border shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
+                <div className={`p-5 rounded-xl border shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
                   rdnsResult.compliance_status === "compliant"
-                    ? "bg-gradient-to-r from-emerald-950/40 via-[#0f141a] to-[#0f1011] border-emerald-500/30"
+                    ? "bg-gradient-to-r from-emerald-950/40 via-[#0f141a] to-[#0e0f12] border-emerald-500/30"
                     : rdnsResult.compliance_status === "warning"
-                    ? "bg-gradient-to-r from-amber-950/40 via-[#14120f] to-[#0f1011] border-amber-500/30"
-                    : "bg-gradient-to-r from-rose-950/40 via-[#140f11] to-[#0f1011] border-rose-500/30"
+                    ? "bg-gradient-to-r from-amber-950/40 via-[#14120f] to-[#0e0f12] border-amber-500/30"
+                    : "bg-gradient-to-r from-rose-950/40 via-[#140f11] to-[#0e0f12] border-rose-500/30"
                 }`}>
                   <div className="space-y-1.5 max-w-2xl">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -2395,7 +2444,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                 {/* 4-Point Technical Breakdown Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {/* Card 1: Egress IP */}
-                  <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                     <div className="text-[10px] font-mono uppercase text-[#8a8f98]">1. Resolved Egress IP</div>
                     <div className="font-mono text-sm font-bold text-white truncate" title={rdnsResult.resolved_ip}>
                       {rdnsResult.resolved_ip}
@@ -2406,7 +2455,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                   </div>
 
                   {/* Card 2: Reverse DNS PTR Record */}
-                  <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                     <div className="text-[10px] font-mono uppercase text-[#8a8f98]">2. PTR Record (in-addr.arpa)</div>
                     <div className="font-mono text-xs font-bold text-white truncate" title={rdnsResult.primary_ptr || "No PTR"}>
                       {rdnsResult.primary_ptr || "None Configured"}
@@ -2418,7 +2467,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                   </div>
 
                   {/* Card 3: Forward A Record */}
-                  <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                     <div className="text-[10px] font-mono uppercase text-[#8a8f98]">3. Forward A Record (PTR → IP)</div>
                     <div className="font-mono text-xs font-bold text-white truncate" title={rdnsResult.fcrdns_forward_ips.join(", ") || "No Forward IP"}>
                       {rdnsResult.fcrdns_forward_ips.join(", ") || "No A Record"}
@@ -2430,7 +2479,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                   </div>
 
                   {/* Card 4: FCrDNS Match */}
-                  <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-1">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-1">
                     <div className="text-[10px] font-mono uppercase text-[#8a8f98]">4. FCrDNS Match (RFC 5321)</div>
                     <div className="font-mono text-xs font-bold text-white truncate">
                       {rdnsResult.fcrdns_valid ? "IP Matches Forward A" : "Mismatch / Broken"}
@@ -2443,7 +2492,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                 </div>
 
                 {/* Step-by-Step Diagnostic Trace */}
-                <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+                <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
                   <div className="text-xs font-semibold text-white flex items-center gap-2">
                     <Activity className="w-4 h-4 text-[#38bdf8]" />
                     <span>Technical Deliverability Diagnostic Log</span>
@@ -2462,7 +2511,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                 </div>
 
                 {/* Cloud Hosting Provider rDNS Setup Guides */}
-                <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+                <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
                   <div className="flex items-center justify-between border-b border-[#23252a] pb-2">
                     <span className="text-xs font-semibold text-white flex items-center gap-1.5">
                       <Server className="w-4 h-4 text-[#fcfdff]" />
@@ -2644,7 +2693,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 pt-3 border-t border-[#1e222e] text-[11px]">
+                  <div className="grid grid-cols-2 gap-4 pt-3 border-t border-[#23252a] text-[11px]">
                     <div>
                       <span className="text-[#8a8f98] block mb-1">Subject Alternative Names (SANs)</span>
                       <div className="flex flex-wrap gap-1.5">
@@ -2715,6 +2764,161 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Per-Domain Sending Info & Embed Code Modal */}
+      {embedOpen && selectedDomain && (
+        <div
+          onClick={() => setEmbedOpen(false)}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-xl bg-[#0e0f12] border border-[#23252a] shadow-2xl overflow-hidden"
+          >
+            <div className="px-5 py-4 border-b border-[#23252a] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Code2 className="w-4 h-4 text-[#3b9eff]" />
+                <h3 className="font-display text-sm text-[#fcfdff] tracking-wider">
+                  SENDING SETUP &amp; CODE EMBED — {selectedDomain.toUpperCase()}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmbedOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-[#1a1c22] text-[#8a8f98] hover:text-[#fcfdff] cursor-pointer"
+              >
+                <XCircle className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-[#8a8f98]">SMTP Host</div>
+                    <div className="font-mono text-[#fcfdff] mt-0.5 truncate select-all">mail.{selectedDomain}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(`mail.${selectedDomain}`, "embed-host")}
+                    className="px-2 py-1 rounded bg-[#1c1e24] hover:bg-[#262932] border border-[#2d3039] text-[10px] text-[#fcfdff] flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedId === "embed-host" ? <Check className="w-3 h-3 text-[#27a644]" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedId === "embed-host" ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-[#8a8f98]">SMTP Ports</div>
+                    <div className="font-mono text-[#fcfdff] mt-0.5 truncate select-all">587 (TLS) · 465 (SSL)</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard("587", "embed-port")}
+                    className="px-2 py-1 rounded bg-[#1c1e24] hover:bg-[#262932] border border-[#2d3039] text-[10px] text-[#fcfdff] flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedId === "embed-port" ? <Check className="w-3 h-3 text-[#27a644]" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedId === "embed-port" ? "Copied" : "Copy 587"}</span>
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-[#8a8f98]">Default Sender / Username</div>
+                    <div className="font-mono text-[#fcfdff] mt-0.5 truncate select-all">outreach@{selectedDomain}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(`outreach@${selectedDomain}`, "embed-sender")}
+                    className="px-2 py-1 rounded bg-[#1c1e24] hover:bg-[#262932] border border-[#2d3039] text-[10px] text-[#fcfdff] flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedId === "embed-sender" ? <Check className="w-3 h-3 text-[#27a644]" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedId === "embed-sender" ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] text-[#8a8f98]">Tracking Domain</div>
+                    <div className="font-mono text-[#fcfdff] mt-0.5 truncate select-all">track.{selectedDomain}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(`track.${selectedDomain}`, "embed-track")}
+                    className="px-2 py-1 rounded bg-[#1c1e24] hover:bg-[#262932] border border-[#2d3039] text-[10px] text-[#fcfdff] flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedId === "embed-track" ? <Check className="w-3 h-3 text-[#27a644]" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedId === "embed-track" ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1 bg-[#141518] p-1 rounded-lg border border-[#23252a]">
+                  {(["node", "python", "curl"] as const).map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => setEmbedLang(lang)}
+                      className={`px-3 py-1 rounded-md text-xs font-medium capitalize cursor-pointer ${
+                        embedLang === lang ? "bg-[#fcfdff] text-[#010102]" : "text-[#8a8f98] hover:text-[#fcfdff]"
+                      }`}
+                    >
+                      {lang === "node" ? "Node.js" : lang === "python" ? "Python" : "cURL"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <pre className="p-3.5 rounded-lg bg-[#090a0d] border border-[#23252a] font-mono text-[11px] text-[#d0d6e0] overflow-x-auto leading-relaxed select-all">
+                {(() => {
+                  const apiBaseUrl =
+                    typeof window !== "undefined"
+                      ? window.location.port === "3000"
+                        ? `${window.location.protocol}//${window.location.hostname}:8080`
+                        : window.location.origin
+                      : "https://your-server";
+                  return embedLang === "node"
+                    ? `// Send email from ${selectedDomain} via ZEVARG API
+await fetch("${apiBaseUrl}/api/v1/inject", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-API-Key": "YOUR_API_KEY"
+  },
+  body: JSON.stringify({
+    from: "outreach@${selectedDomain}",
+    to: "recipient@example.com",
+    subject: "Hello from ${selectedDomain}",
+    html: "<p>Your message here</p>"
+  })
+});`
+                    : embedLang === "python"
+                    ? `# Send email from ${selectedDomain} via ZEVARG API
+import requests
+
+requests.post(
+    "${apiBaseUrl}/api/v1/inject",
+    headers={"X-API-Key": "YOUR_API_KEY"},
+    json={
+        "from": "outreach@${selectedDomain}",
+        "to": "recipient@example.com",
+        "subject": "Hello from ${selectedDomain}",
+        "html": "<p>Your message here</p>",
+    },
+)`
+                    : `# Send email from ${selectedDomain} via ZEVARG API
+curl -X POST "${apiBaseUrl}/api/v1/inject" \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: YOUR_API_KEY" \\
+  -d '{"from":"outreach@${selectedDomain}","to":"recipient@example.com","subject":"Hello from ${selectedDomain}","html":"<p>Your message here</p>"}'`;
+                })()}
+              </pre>
+            </div>
           </div>
         </div>
       )}

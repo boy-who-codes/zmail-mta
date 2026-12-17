@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useUrlTab } from "../../hooks/useUrlTab";
 import {
   Mailbox,
   Eye,
@@ -67,7 +68,10 @@ interface PlacementResult {
 
 export const MailSandboxApp: React.FC = () => {
   // Navigation Tabs: "preflight" (Inbox placement tester) vs "mesh" (Live Seed Mesh) vs "captured" (SMTP spool)
-  const [activeTab, setActiveTab] = useState<"preflight" | "mesh" | "captured">("preflight");
+  const [activeTab, setActiveTab] = useUrlTab<"preflight" | "mesh">(
+    "preflight",
+    ["preflight", "mesh"] as const
+  );
 
   // Live Seed Mesh State
   const [seedMesh, setSeedMesh] = useState<SeedInboxNode[]>([]);
@@ -252,24 +256,24 @@ export const MailSandboxApp: React.FC = () => {
       : "--";
 
   return (
-    <div className="flex flex-col h-full bg-[#08090c] text-xs select-none">
+    <div className="flex flex-col h-full bg-[#08090b] text-xs select-none">
       {/* Top Bar with Mode Switcher */}
-      <div className="flex items-center justify-between px-5 py-2.5 bg-[#0c0d12] border-b border-[#1f232d] shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Mailbox className="w-4 h-4 text-[#fcfdff]" />
-            <span className="font-semibold text-[#f7f8f8]">Inbox Placement & Deliverability Tester</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2.5 bg-[#0b0c0f] border-b border-[#1f232d] shrink-0">
+        <div className="flex items-center gap-3 min-w-0 max-w-full">
+          <div className="hidden sm:flex items-center gap-2 whitespace-nowrap shrink-0">
+            <Mailbox className="w-4 h-4 text-[#fcfdff] shrink-0" />
+            <span className="font-semibold text-[#f7f8f8]">Inbox Placement &amp; Deliverability Tester</span>
           </div>
 
-          <div className="h-4 w-px bg-[#222735]" />
+          <div className="hidden sm:block h-4 w-px bg-[#23252a] shrink-0" />
 
           {/* Mode Tabs */}
-          <div className="flex items-center bg-[#12141c] p-0.5 rounded-lg border border-[#222735] text-[11px]">
+          <div className="flex items-center bg-[#0e0f12] p-0.5 rounded-lg border border-[#23252a] text-[11px] overflow-x-auto scrollbar-none max-w-full">
             <button
               onClick={() => setActiveTab("preflight")}
-              className={`px-3 py-1 rounded-md transition-colors font-medium cursor-pointer ${
+              className={`px-3 py-1 rounded-md transition-colors font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === "preflight"
-                  ? "bg-[#1f2433] text-[#f7f8f8]"
+                  ? "bg-[#23252a] text-[#f7f8f8]"
                   : "text-[#8a8f98] hover:text-[#f7f8f8]"
               }`}
             >
@@ -277,32 +281,19 @@ export const MailSandboxApp: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTab("mesh")}
-              className={`px-3 py-1 rounded-md transition-colors font-medium flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-1 rounded-md transition-colors font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                 activeTab === "mesh"
-                  ? "bg-[#1f2433] text-[#f7f8f8]"
+                  ? "bg-[#23252a] text-[#f7f8f8]"
                   : "text-[#8a8f98] hover:text-[#f7f8f8]"
               }`}
             >
-              <Globe className="w-3 h-3 text-[#ff2e88]" />
+              <Globe className="w-3 h-3 text-[#ff2e88] shrink-0" />
               <span>Live Seed Mesh</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("captured")}
-              className={`px-3 py-1 rounded-md transition-colors font-medium flex items-center gap-1.5 cursor-pointer ${
-                activeTab === "captured"
-                  ? "bg-[#1f2433] text-[#f7f8f8]"
-                  : "text-[#8a8f98] hover:text-[#f7f8f8]"
-              }`}
-            >
-              <span>Captured Sandbox Spool</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-[#181a24] text-[#fcfdff]">
-                {messages.length}
-              </span>
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-[#8a8f98]">
+        <div className="flex items-center gap-2 text-[11px] text-[#8a8f98] whitespace-nowrap shrink-0">
           <span>Seed Mailbox Engine: <strong className="text-[#27a644] font-mono">Connected</strong></span>
         </div>
       </div>
@@ -313,7 +304,7 @@ export const MailSandboxApp: React.FC = () => {
       {activeTab === "preflight" ? (
         <div className="flex-1 flex overflow-hidden">
           {/* Left Configuration Pane */}
-          <div className="w-[420px] bg-[#0a0b0f] border-r border-[#1e222c] p-5 flex flex-col justify-between shrink-0 overflow-auto">
+          <div className="w-[420px] bg-[#0a0b0f] border-r border-[#23252a] p-5 flex flex-col justify-between shrink-0 overflow-auto">
             <div className="space-y-4">
               <div>
                 <span className="text-[10px] uppercase font-mono text-[#8a8f98] block mb-1">
@@ -323,7 +314,7 @@ export const MailSandboxApp: React.FC = () => {
                   type="text"
                   value={testSender}
                   onChange={(e) => setTestSender(e.target.value)}
-                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] font-mono focus:border-white/[0.35] focus:outline-none"
+                  className="w-full bg-[#0e0f12] border border-[#23252a] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] font-mono focus:border-white/[0.35] focus:outline-none"
                 />
               </div>
 
@@ -335,7 +326,7 @@ export const MailSandboxApp: React.FC = () => {
                   type="text"
                   value={testSubject}
                   onChange={(e) => setTestSubject(e.target.value)}
-                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                  className="w-full bg-[#0e0f12] border border-[#23252a] rounded-lg px-3 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                 />
               </div>
 
@@ -347,12 +338,12 @@ export const MailSandboxApp: React.FC = () => {
                   rows={5}
                   value={testBody}
                   onChange={(e) => setTestBody(e.target.value)}
-                  className="w-full bg-[#12141c] border border-[#222735] rounded-lg p-3 text-xs text-[#f7f8f8] font-sans focus:border-white/[0.35] focus:outline-none resize-none leading-relaxed"
+                  className="w-full bg-[#0e0f12] border border-[#23252a] rounded-lg p-3 text-xs text-[#f7f8f8] font-sans focus:border-white/[0.35] focus:outline-none resize-none leading-relaxed"
                 />
               </div>
 
               {/* Pre-Flight Checklist */}
-              <div className="p-3.5 rounded-xl bg-[#0f1118] border border-[#1e222d] space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#1e222d] space-y-2">
                 <span className="text-[10px] uppercase font-mono text-[#8a8f98] block font-semibold">
                   Pre-Send Security & RFC Audit
                 </span>
@@ -390,7 +381,7 @@ export const MailSandboxApp: React.FC = () => {
             </div>
 
             {/* Run Test Button (Black on pink, never white on pink) */}
-            <div className="pt-4 border-t border-[#1e222c]">
+            <div className="pt-4 border-t border-[#23252a]">
               <button
                 onClick={handleRunPreFlightTest}
                 disabled={isEvaluating}
@@ -405,7 +396,7 @@ export const MailSandboxApp: React.FC = () => {
           {/* Right Results & Visual Analytics Pane */}
           <div className="flex-1 bg-[#06070a] p-6 overflow-auto space-y-6">
             {/* Top Score Summary Banner */}
-            <div className="p-5 rounded-2xl bg-[#0e1017] border border-[#1f232f] flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl shadow-black/50">
+            <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl shadow-black/50">
               <div className="space-y-1">
                 <span className="text-[10px] uppercase font-mono text-[#8a8f98]">
                   Predicted Overall Delivery Success
@@ -423,7 +414,7 @@ export const MailSandboxApp: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-4 border-l border-[#1f232f] pl-6 shrink-0">
+              <div className="flex items-center gap-4 border-l border-[#23252a] pl-6 shrink-0">
                 <div className="text-center">
                   <span className="text-[10px] text-[#8a8f98] block">Spam Risk Score</span>
                   <span className="text-lg font-bold text-[#27a644] font-mono">
@@ -456,7 +447,7 @@ export const MailSandboxApp: React.FC = () => {
               </div>
 
               {placements.length === 0 ? (
-                <div className="p-8 rounded-xl bg-[#0e1017] border border-[#1f232f] text-center text-xs text-[#8a8f98]">
+                <div className="p-8 rounded-xl bg-[#0e0f12] border border-[#23252a] text-center text-xs text-[#8a8f98]">
                   Enter a sender address, subject, and body on the left and click <strong className="text-white">Run Pre-Flight Placement Test</strong> to run live DNS, ML spam, and provider placement checks.
                 </div>
               ) : (
@@ -464,7 +455,7 @@ export const MailSandboxApp: React.FC = () => {
                 {placements.map((p) => (
                   <div
                     key={p.provider}
-                    className="p-4 rounded-xl bg-[#0e1017] border border-[#1f232f] space-y-3 shadow-md"
+                    className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3 shadow-md"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-xs text-[#f7f8f8]">{p.provider}</span>
@@ -521,12 +512,12 @@ export const MailSandboxApp: React.FC = () => {
             </div>
           </div>
         </div>
-      ) : activeTab === "mesh" ? (
+      ) : (
         /* ========================================================
            TAB 2: LIVE SEED MESH & INBOX VERIFICATION
            ======================================================== */
         <div className="flex-1 overflow-auto p-6 space-y-5 bg-[#06070a]">
-          <div className="flex items-center justify-between bg-[#0e1017] border border-[#1f2433] rounded-xl p-5">
+          <div className="flex items-center justify-between bg-[#0e0f12] border border-[#23252a] rounded-xl p-5">
             <div>
               <h2 className="text-sm font-bold text-[#fcfdff] flex items-center gap-2">
                 <Globe className="w-4 h-4 text-[#ff2e88]" />
@@ -548,22 +539,22 @@ export const MailSandboxApp: React.FC = () => {
 
           {meshResult && (
             <div className="grid grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                 <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Inbox Placement</span>
                 <div className="text-2xl font-bold text-[#27a644] mt-1">{meshResult.inbox_rate}%</div>
                 <span className="text-[10px] text-[#62666d]">{meshResult.delivered_count}/{meshResult.total_dispatched} Delivered</span>
               </div>
-              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                 <span className="text-[10px] font-mono uppercase text-[#8a8f98]">SPF Pass Rate</span>
                 <div className="text-2xl font-bold text-[#fcfdff] mt-1">{meshResult.spf_pass_rate}%</div>
                 <span className="text-[10px] text-[#62666d]">Authoritative DNS Aligned</span>
               </div>
-              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                 <span className="text-[10px] font-mono uppercase text-[#8a8f98]">DKIM Valid Rate</span>
                 <div className="text-2xl font-bold text-[#fcfdff] mt-1">{meshResult.dkim_pass_rate}%</div>
                 <span className="text-[10px] text-[#62666d]">2048-bit RSA Signed</span>
               </div>
-              <div className="p-4 rounded-xl bg-[#0e1017] border border-[#1f2433]">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                 <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Avg Delivery RTT</span>
                 <div className="text-2xl font-bold text-[#fcfdff] mt-1">{meshResult.average_latency_ms}ms</div>
                 <span className="text-[10px] text-[#62666d]">Test ID: {meshResult.test_id.slice(0, 12)}</span>
@@ -571,8 +562,8 @@ export const MailSandboxApp: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-[#0e1017] border border-[#1f2433] rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#1e222e] flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#23252a] flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase text-[#8a8f98] font-semibold">
                 Seed Mesh Fleet ({seedMesh.length} Active Nodes)
               </span>
@@ -580,7 +571,7 @@ export const MailSandboxApp: React.FC = () => {
             </div>
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#1e222e] text-[10px] font-mono uppercase text-[#8a8f98] bg-[#11131b]">
+                <tr className="border-b border-[#23252a] text-[10px] font-mono uppercase text-[#8a8f98] bg-[#0e0f12]">
                   <th className="py-2.5 px-4">Provider</th>
                   <th className="py-2.5 px-4">Seed Address</th>
                   <th className="py-2.5 px-4">Region</th>
@@ -589,9 +580,17 @@ export const MailSandboxApp: React.FC = () => {
                   <th className="py-2.5 px-4 text-right">Latency</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1a1e29] text-xs">
-                {seedMesh.map((node) => (
-                  <tr key={node.id} className="hover:bg-[#141722] transition-colors">
+              <tbody className="divide-y divide-[#23252a] text-xs">
+                {seedMesh.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 px-4 text-center text-xs text-[#8a8f98]">
+                      No seed mailboxes configured yet. Add your real Gmail, Outlook, Yahoo, or secondary seed addresses in{" "}
+                      <span className="text-[#fcfdff] font-semibold">Mailboxes &rarr; AI Warmup Peer Network</span>.
+                    </td>
+                  </tr>
+                ) : (
+                  seedMesh.map((node) => (
+                  <tr key={node.id} className="hover:bg-[#141518] transition-colors">
                     <td className="py-3 px-4 font-semibold text-[#fcfdff]">{node.provider}</td>
                     <td className="py-3 px-4 font-mono text-[#d0d6e0]">{node.email}</td>
                     <td className="py-3 px-4 text-[#8a8f98]">{node.region}</td>
@@ -609,145 +608,10 @@ export const MailSandboxApp: React.FC = () => {
                       </span>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
-          </div>
-        </div>
-      ) : (
-        /* ========================================================
-           TAB 3: CAPTURED SANDBOX SPOOL (INCOMING PORT 2525)
-           ======================================================== */
-        <div className="flex-1 flex overflow-hidden">
-          {/* Left Message List */}
-          <div className="w-80 border-r border-[#1e222c] bg-[#0a0b0f] flex flex-col justify-between shrink-0">
-            <div className="p-3 border-b border-[#1e222c] flex items-center justify-between">
-              <span className="font-semibold text-xs text-[#f7f8f8]">Captured Spool</span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={loadMessages}
-                  className="p-1 rounded hover:bg-[#141720] text-[#8a8f98] hover:text-[#f7f8f8]"
-                >
-                  <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} />
-                </button>
-                {messages.length > 0 && (
-                  <button
-                    onClick={handleClearAll}
-                    disabled={isClearing}
-                    className="px-2 py-0.5 rounded bg-[#ef4444]/10 hover:bg-[#ef4444]/20 border border-[#ef4444]/30 text-[#ef4444] text-[10px]"
-                  >
-                    Clear All
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto divide-y divide-[#171a24]">
-              {messages.length === 0 ? (
-                <div className="p-8 text-center text-[#8a8f98] flex flex-col items-center justify-center h-full">
-                  <Inbox className="w-8 h-8 text-[#2b3040] mb-2" />
-                  <p className="font-medium text-xs text-[#d0d6e0]">No Messages Captured</p>
-                  <p className="text-[10px] text-[#62666d] mt-1">
-                    Send emails via Universal SMTP port 2525 to capture them here.
-                  </p>
-                  <button
-                    onClick={handleSendQuickTest}
-                    disabled={isSending}
-                    className="mt-3 px-3 py-1.5 rounded-lg bg-[#fcfdff] text-[#0a0a0c] font-bold text-[10px] cursor-pointer"
-                  >
-                    Send Verification Email
-                  </button>
-                </div>
-              ) : (
-                messages.map((m) => (
-                  <div
-                    key={m.id}
-                    onClick={() => handleSelectEmail(m.id)}
-                    className={`p-3 cursor-pointer transition-colors ${
-                      selectedEmail?.id === m.id ? "bg-[#141722]" : "hover:bg-[#11131a]"
-                    }`}
-                  >
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="font-medium text-[#f7f8f8] truncate max-w-[140px]">{m.sender}</span>
-                      <span className="text-[9px] text-[#62666d]">
-                        {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                    </div>
-                    <div className="font-medium text-[#d0d6e0] truncate mb-1">{m.subject}</div>
-                    <div className="text-[10px] text-[#8a8f98] truncate">To: {m.recipient}</div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* Right Message Viewer */}
-          <div className="flex-1 flex flex-col bg-[#07080b] overflow-hidden">
-            {selectedEmail ? (
-              <>
-                <div className="p-4 border-b border-[#1e222c] bg-[#0c0d12] flex items-center justify-between">
-                  <div>
-                    <h3 className="font-bold text-sm text-[#f7f8f8]">{selectedEmail.subject}</h3>
-                    <div className="text-[11px] text-[#8a8f98] mt-0.5">
-                      From: <span className="text-[#f7f8f8]">{selectedEmail.sender}</span> &rarr; To:{" "}
-                      <span className="text-[#f7f8f8]">{selectedEmail.recipient}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1 bg-[#12141c] p-0.5 rounded-lg border border-[#222735] text-[11px]">
-                    <button
-                      onClick={() => setViewMode("html")}
-                      className={`px-2.5 py-1 rounded transition-colors ${
-                        viewMode === "html" ? "bg-[#1f2433] text-[#f7f8f8]" : "text-[#8a8f98]"
-                      }`}
-                    >
-                      HTML
-                    </button>
-                    <button
-                      onClick={() => setViewMode("text")}
-                      className={`px-2.5 py-1 rounded transition-colors ${
-                        viewMode === "text" ? "bg-[#1f2433] text-[#f7f8f8]" : "text-[#8a8f98]"
-                      }`}
-                    >
-                      Plain Text
-                    </button>
-                    <button
-                      onClick={() => setViewMode("mime")}
-                      className={`px-2.5 py-1 rounded transition-colors ${
-                        viewMode === "mime" ? "bg-[#1f2433] text-[#f7f8f8]" : "text-[#8a8f98]"
-                      }`}
-                    >
-                      Headers & MIME
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex-1 p-6 overflow-auto">
-                  {viewMode === "html" ? (
-                    <div className="bg-[#0f1118] border border-[#1e222d] rounded-2xl p-6 text-xs text-[#d0d6e0] leading-relaxed whitespace-pre-wrap font-sans">
-                      {selectedEmail.html || selectedEmail.text || "No message body provided."}
-                    </div>
-                  ) : viewMode === "text" ? (
-                    <div className="bg-[#0f1118] border border-[#1e222d] rounded-2xl p-6 text-xs text-[#d0d6e0] font-mono leading-relaxed whitespace-pre-wrap">
-                      {selectedEmail.text || selectedEmail.html || "No plaintext body."}
-                    </div>
-                  ) : (
-                    <pre className="p-4 rounded-xl bg-[#0a0b0e] border border-[#1e222d] text-[10px] font-mono text-[#8a8f98] overflow-auto">
-{`Received: from hawkmta (${selectedEmail.egress_ip || "127.0.0.1"}) by mail.${selectedEmail.sender?.split("@")[1] || "yourdomain.com"} with ESMTP id ${selectedEmail.id};
-Date: ${new Date(selectedEmail.created_at).toUTCString()}
-From: ${selectedEmail.sender}
-To: ${selectedEmail.recipient}
-Subject: ${selectedEmail.subject}
-Message-ID: <${selectedEmail.id}@${selectedEmail.sender?.split("@")[1] || "yourdomain.com"}>
-Authentication-Results: mail.${selectedEmail.sender?.split("@")[1] || "yourdomain.com"}; dkim=pass (2048-bit key); spf=pass; dmarc=pass
-X-ZEVARG-Status: ${selectedEmail.status}
-X-ZEVARG-Attempts: ${selectedEmail.attempts}
-Content-Type: text/html; charset=UTF-8`}
-                    </pre>
-                  )}
-                </div>
-              </>
-            ) : null}
           </div>
         </div>
       )}

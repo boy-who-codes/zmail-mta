@@ -37,6 +37,7 @@ import {
   deleteAPIKey,
   fetchIPPools,
   fetchDomains,
+  fetchBusinessConfig,
 } from "../../lib/api";
 import { Subaccount, APIKey, SubaccountStats } from "../../types/os";
 import { useWindowManager } from "../../context/WindowManagerContext";
@@ -47,7 +48,8 @@ export const SubaccountsApp: React.FC = () => {
   const { currentUser, openApp } = useWindowManager();
   const isMasterAdmin = currentUser?.role === "master_admin" || currentUser?.can_manage_tenants;
 
-  const [activeTab, setActiveTab] = useState<"tenants" | "keys" | "integration">("tenants");
+  const [enableTenants, setEnableTenants] = useState(false);
+  const [activeTab, setActiveTab] = useState<"tenants" | "keys" | "integration">("keys");
   const [subaccounts, setSubaccounts] = useState<Subaccount[]>([]);
   const [apiKeys, setApiKeys] = useState<APIKey[]>([]);
   const [stats, setStats] = useState<SubaccountStats>({
@@ -103,7 +105,7 @@ export const SubaccountsApp: React.FC = () => {
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
-      const [subsData, keysData, statsData, poolsData, domainsData] = await Promise.all([
+      const [subsData, keysData, statsData, poolsData, domainsData, bizCfg] = await Promise.all([
         fetchSubaccounts().catch(() => []),
         fetchAPIKeys().catch(() => []),
         fetchSubaccountStats().catch(() => ({
@@ -115,7 +117,11 @@ export const SubaccountsApp: React.FC = () => {
         })),
         fetchIPPools().catch(() => []),
         fetchDomains().catch(() => []),
+        fetchBusinessConfig().catch(() => null),
       ]);
+      if (bizCfg) {
+        setEnableTenants(Boolean(bizCfg.enable_tenants));
+      }
       setSubaccounts(subsData);
       setApiKeys(keysData);
       setStats(statsData);
@@ -262,9 +268,9 @@ export const SubaccountsApp: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans selection:bg-white/[0.18] selection:text-white">
+    <div className="flex flex-col h-full bg-[#08090b] text-[#fcfdff] font-sans selection:bg-white/[0.18] selection:text-white">
       {/* Top Header & Metrics Bar */}
-      <div className="border-b border-slate-800 bg-slate-900/60 p-4">
+      <div className="border-b border-[#23252a] bg-[#0e0f12] p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
@@ -280,17 +286,17 @@ export const SubaccountsApp: React.FC = () => {
                   Tenant Isolation Active
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#8a8f98]">
                 Customer Sub-Accounts, Sending Quotas, Dedicated Egress Pools, and Granular API Keys
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {isMasterAdmin ? (
+            {enableTenants && (isMasterAdmin ? (
               <button
                 onClick={() => setShowSubModal(true)}
-                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-black/70"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-[#010102] font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow-sm shadow-black/70"
               >
                 <Plus className="w-3.5 h-3.5" />
                 New Sub-Account
@@ -299,15 +305,15 @@ export const SubaccountsApp: React.FC = () => {
               <button
                 disabled
                 title="Only Master Administrator can create new tenant accounts"
-                className="px-3 py-1.5 bg-slate-800 text-slate-500 border border-slate-700/60 font-medium text-xs rounded-lg cursor-not-allowed flex items-center gap-1.5 opacity-60"
+                className="px-3 py-1.5 bg-[#141518] text-[#62666d] border border-[#23252a] font-medium text-xs rounded-lg cursor-not-allowed flex items-center gap-1.5 opacity-60"
               >
-                <Lock className="w-3.5 h-3.5 text-slate-500" />
+                <Lock className="w-3.5 h-3.5 text-[#62666d]" />
                 New Sub-Account (Master Only)
               </button>
-            )}
+            ))}
             <button
               onClick={() => setShowKeyModal(true)}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs rounded-lg transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-[#141518] hover:bg-[#1c1e24] text-[#d0d6e0] border border-[#23252a] font-medium text-xs rounded-lg transition-colors flex items-center gap-1.5"
             >
               <KeyRound className="w-3.5 h-3.5 text-[#fcfdff]" />
               Generate API Key
@@ -315,7 +321,7 @@ export const SubaccountsApp: React.FC = () => {
             <button
               onClick={loadData}
               disabled={loading}
-              className="p-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700/80 rounded-lg transition-all"
+              className="p-1.5 bg-[#141518] hover:bg-[#1c1e24] text-[#8a8f98] hover:text-white border border-[#23252a] rounded-lg transition-colors"
               title="Refresh"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#fcfdff]" : ""}`} />
@@ -325,62 +331,64 @@ export const SubaccountsApp: React.FC = () => {
 
         {/* Live Metrics Tiles */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-lg p-3">
+            <div className="text-[11px] font-medium text-[#8a8f98] flex items-center justify-between">
               Total Sub-Accounts
-              <Building2 className="w-3.5 h-3.5 text-slate-500" />
+              <Building2 className="w-3.5 h-3.5 text-[#62666d]" />
             </div>
             <div className="text-xl font-bold text-white mt-1">{stats.total_subaccounts}</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">{stats.active_subaccounts} active tenants</div>
+            <div className="text-[10px] text-[#62666d] mt-0.5">{stats.active_subaccounts} active tenants</div>
           </div>
 
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-lg p-3">
+            <div className="text-[11px] font-medium text-[#8a8f98] flex items-center justify-between">
               Active API Keys
               <KeyRound className="w-3.5 h-3.5 text-[#fcfdff]" />
             </div>
             <div className="text-xl font-bold text-[#fcfdff] mt-1">{stats.active_api_keys}</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Scoped credentials</div>
+            <div className="text-[10px] text-[#62666d] mt-0.5">Scoped credentials</div>
           </div>
 
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-lg p-3">
+            <div className="text-[11px] font-medium text-[#8a8f98] flex items-center justify-between">
               Total Allocated Daily Quota
-              <Sliders className="w-3.5 h-3.5 text-blue-400" />
+              <Sliders className="w-3.5 h-3.5 text-[#fcfdff]" />
             </div>
-            <div className="text-xl font-bold text-blue-400 mt-1">{stats.total_quota_today.toLocaleString()}</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Across all customer tenants</div>
+            <div className="text-xl font-bold text-[#fcfdff] mt-1">{stats.total_quota_today.toLocaleString()}</div>
+            <div className="text-[10px] text-[#62666d] mt-0.5">Across all customer tenants</div>
           </div>
 
-          <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3">
-            <div className="text-[11px] font-medium text-slate-400 flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-lg p-3">
+            <div className="text-[11px] font-medium text-[#8a8f98] flex items-center justify-between">
               Total Sent Today
               <Send className="w-3.5 h-3.5 text-emerald-400" />
             </div>
             <div className="text-xl font-bold text-emerald-400 mt-1">{stats.total_sent_today.toLocaleString()}</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Live aggregated sends</div>
+            <div className="text-[10px] text-[#62666d] mt-0.5">Live aggregated sends</div>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 mt-4 border-b border-slate-800/80 -mb-4">
-          <button
-            onClick={() => setActiveTab("tenants")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
-              activeTab === "tenants"
-                ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Building2 className="w-3.5 h-3.5" />
-            Customer Sub-Accounts ({subaccounts.length})
-          </button>
+        <div className="flex items-center gap-2 mt-4 border-b border-[#23252a]/80 -mb-4">
+          {enableTenants && (
+            <button
+              onClick={() => setActiveTab("tenants")}
+              className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "tenants"
+                  ? "border-white/40 text-[#fcfdff]"
+                  : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              Customer Sub-Accounts ({subaccounts.length})
+            </button>
+          )}
           <button
             onClick={() => setActiveTab("keys")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === "keys"
                 ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
             }`}
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -388,10 +396,10 @@ export const SubaccountsApp: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab("integration")}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === "integration"
                 ? "border-white/40 text-[#fcfdff]"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
@@ -422,32 +430,32 @@ export const SubaccountsApp: React.FC = () => {
 
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="relative flex-1 max-w-sm">
-                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#62666d]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search sub-accounts by name or pool..."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
+                  className="w-full bg-[#0e0f12] border border-[#23252a] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#d0d6e0] placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
                 />
               </div>
 
-              <div className="text-xs text-slate-400 flex items-center gap-2">
+              <div className="text-xs text-[#8a8f98] flex items-center gap-2">
                 <span>Showing {filteredSubs.length} sub-accounts</span>
               </div>
             </div>
 
             {filteredSubs.length === 0 ? (
-              <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-12 text-center text-slate-500">
+              <div className="bg-[#0e0f12]/40 border border-[#23252a] rounded-xl p-12 text-center text-[#62666d]">
                 <Building2 className="w-10 h-10 mx-auto text-slate-600 mb-3" />
-                <p className="text-sm font-medium text-slate-300">No Customer Sub-Accounts Registered</p>
-                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                <p className="text-sm font-medium text-[#d0d6e0]">No Customer Sub-Accounts Registered</p>
+                <p className="text-xs text-[#62666d] mt-1 max-w-md mx-auto">
                   Create isolated sub-accounts to allocate sending quotas, enforce dedicated IP pool routing, and restrict sending domains per customer.
                 </p>
                 {isMasterAdmin && (
                   <button
                     onClick={() => setShowSubModal(true)}
-                    className="mt-4 px-3.5 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all inline-flex items-center gap-1.5"
+                    className="mt-4 px-3.5 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-[#010102] font-semibold text-xs rounded-lg transition-colors inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Create First Sub-Account
@@ -461,7 +469,7 @@ export const SubaccountsApp: React.FC = () => {
                   return (
                     <div
                       key={sub.id}
-                      className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-slate-700 transition-all"
+                      className="bg-[#0e0f12]/70 border border-[#23252a] rounded-xl p-4 flex flex-col justify-between hover:border-[#23252a] transition-colors"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
@@ -473,7 +481,7 @@ export const SubaccountsApp: React.FC = () => {
                               <Building2 className="w-3 h-3" />
                               <span>{sub.email || `${sub.id}@${typeof window !== 'undefined' ? window.location.hostname : 'domain.com'}`}</span>
                             </div>
-                            <div className="text-[10px] text-slate-500 font-mono">
+                            <div className="text-[10px] text-[#62666d] font-mono">
                               ID: {sub.id}
                             </div>
                           </div>
@@ -489,22 +497,22 @@ export const SubaccountsApp: React.FC = () => {
                         </div>
 
                         {/* Quota Progress Bar */}
-                        <div className="mt-4 bg-slate-950 border border-slate-850 rounded-lg p-2.5">
+                        <div className="mt-4 bg-[#08090b] border border-slate-850 rounded-lg p-2.5">
                           <div className="flex items-center justify-between text-[11px] mb-1.5">
-                            <span className="text-slate-400">Daily Quota Usage</span>
-                            <span className="font-mono text-slate-200">
+                            <span className="text-[#8a8f98]">Daily Quota Usage</span>
+                            <span className="font-mono text-[#d0d6e0]">
                               {sub.sent_today.toLocaleString()} / {sub.daily_quota.toLocaleString()} ({quotaPercent}%)
                             </span>
                           </div>
-                          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                          <div className="w-full bg-[#141518] h-1.5 rounded-full overflow-hidden">
                             <div
-                              className={`h-full transition-all duration-500 ${
+                              className={`h-full transition-colors duration-500 ${
                                 quotaPercent > 90 ? "bg-red-400" : quotaPercent > 70 ? "bg-amber-400" : "bg-[#fcfdff]"
                               }`}
                               style={{ width: `${quotaPercent}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[10px] text-slate-500 mt-1">
+                          <div className="flex items-center justify-between text-[10px] text-[#62666d] mt-1">
                             <span>Hourly Quota: {sub.hourly_quota.toLocaleString()}/hr</span>
                             <span>Total Sent: {sub.sent_total.toLocaleString()}</span>
                           </div>
@@ -512,12 +520,12 @@ export const SubaccountsApp: React.FC = () => {
 
                         {/* Metadata Tags */}
                         <div className="mt-3 flex items-center gap-2 flex-wrap text-[11px]">
-                          <span className="px-2 py-0.5 bg-slate-800/80 border border-slate-700/80 rounded text-slate-300 flex items-center gap-1">
+                          <span className="px-2 py-0.5 bg-[#141518] border border-[#23252a] rounded text-[#d0d6e0] flex items-center gap-1">
                             <Layers className="w-3 h-3 text-[#fcfdff]" />
                             Pool: <strong className="text-white">{sub.dedicated_pool}</strong>
                           </span>
-                          <span className="px-2 py-0.5 bg-slate-800/80 border border-slate-700/80 rounded text-slate-300 flex items-center gap-1">
-                            <Globe className="w-3 h-3 text-blue-400" />
+                          <span className="px-2 py-0.5 bg-[#141518] border border-[#23252a] rounded text-[#d0d6e0] flex items-center gap-1">
+                            <Globe className="w-3 h-3 text-[#fcfdff]" />
                             {sub.allowed_domains && sub.allowed_domains.length > 0
                               ? `${sub.allowed_domains.length} Domain(s)`
                               : "All Domains"}
@@ -526,10 +534,10 @@ export const SubaccountsApp: React.FC = () => {
                       </div>
 
                       {/* Card Footer Actions */}
-                      <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+                      <div className="mt-4 pt-3 border-t border-[#23252a] flex items-center justify-between">
                         <button
                           onClick={() => handleToggleSubStatus(sub)}
-                          className={`px-2 py-1 text-[11px] rounded transition-all ${
+                          className={`px-2 py-1 text-[11px] rounded transition-colors ${
                             sub.status === "active"
                               ? "text-amber-400 hover:bg-amber-950/30"
                               : "text-emerald-400 hover:bg-emerald-950/30"
@@ -539,7 +547,7 @@ export const SubaccountsApp: React.FC = () => {
                         </button>
                         <button
                           onClick={() => handleDeleteSub(sub.id)}
-                          className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-950/30 rounded transition-all"
+                          className="p-1.5 text-[#62666d] hover:text-red-400 hover:bg-red-950/30 rounded transition-colors"
                           title="Delete sub-account"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -560,19 +568,19 @@ export const SubaccountsApp: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="relative flex-1 max-w-sm">
-                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#62666d]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search keys by name or prefix..."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
+                  className="w-full bg-[#0e0f12] border border-[#23252a] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#d0d6e0] placeholder-slate-500 focus:outline-none focus:border-white/[0.35]"
                 />
               </div>
 
               <button
                 onClick={() => setShowKeyModal(true)}
-                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-[#010102] font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Generate New API Key
@@ -580,24 +588,24 @@ export const SubaccountsApp: React.FC = () => {
             </div>
 
             {filteredKeys.length === 0 ? (
-              <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-12 text-center text-slate-500">
+              <div className="bg-[#0e0f12]/40 border border-[#23252a] rounded-xl p-12 text-center text-[#62666d]">
                 <KeyRound className="w-10 h-10 mx-auto text-slate-600 mb-3" />
-                <p className="text-sm font-medium text-slate-300">No Cryptographic API Keys Created</p>
-                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                <p className="text-sm font-medium text-[#d0d6e0]">No Cryptographic API Keys Created</p>
+                <p className="text-xs text-[#62666d] mt-1 max-w-md mx-auto">
                   Generate scoped API keys with fine-grained permissions (<code className="text-[#fcfdff]">mail:send</code>, <code className="text-[#fcfdff]">analytics:read</code>) for external apps and tenant users.
                 </p>
                 <button
                   onClick={() => setShowKeyModal(true)}
-                  className="mt-4 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5"
+                  className="mt-4 px-3.5 py-1.5 bg-[#141518] hover:bg-[#1c1e24] text-[#d0d6e0] border border-[#23252a] rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Generate API Key
                 </button>
               </div>
             ) : (
-              <div className="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
+              <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl overflow-hidden">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-900 border-b border-slate-800 text-slate-400 font-medium">
+                  <thead className="bg-[#0e0f12] border-b border-[#23252a] text-[#8a8f98] font-medium">
                     <tr>
                       <th className="py-2.5 px-3">Key Label & Token Prefix</th>
                       <th className="py-2.5 px-3">Sub-Account (Tenant)</th>
@@ -613,14 +621,14 @@ export const SubaccountsApp: React.FC = () => {
                       return (
                         <tr key={key.id} className="hover:bg-slate-850/50 transition-colors">
                           <td className="py-3 px-3">
-                            <div className="font-semibold text-slate-200">{key.name}</div>
+                            <div className="font-semibold text-[#d0d6e0]">{key.name}</div>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="font-mono text-[11px] text-[#fcfdff] bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                              <span className="font-mono text-[11px] text-[#fcfdff] bg-[#08090b] px-1.5 py-0.5 rounded border border-[#23252a]">
                                 {key.key_prefix}
                               </span>
                               <button
                                 onClick={() => copyToClipboard(key.key_prefix, key.id)}
-                                className="text-slate-500 hover:text-slate-300 p-0.5"
+                                className="text-[#62666d] hover:text-[#d0d6e0] p-0.5"
                                 title="Copy key prefix"
                               >
                                 {copiedId === key.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -629,24 +637,24 @@ export const SubaccountsApp: React.FC = () => {
                           </td>
                           <td className="py-3 px-3">
                             {key.subaccount_id === "global" ? (
-                              <span className="px-2 py-0.5 text-[10px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-full">
+                              <span className="px-2 py-0.5 text-[10px] font-semibold bg-white/[0.06] text-[#d0d6e0] border border-white/10 rounded-full">
                                 Global Control Plane
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full">
+                              <span className="px-2 py-0.5 text-[10px] font-semibold bg-white/[0.06] text-[#fcfdff] border border-white/10 rounded-full">
                                 {sub?.name || key.subaccount_id}
                               </span>
                             )}
                           </td>
                           <td className="py-3 px-3">
                             <div className="flex items-center gap-1 flex-wrap">
-                              <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-800 text-slate-300 rounded uppercase">
+                              <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#141518] text-[#d0d6e0] rounded uppercase">
                                 {key.role}
                               </span>
                               {key.permissions?.map((p) => (
                                 <span
                                   key={p}
-                                  className="px-1.5 py-0.5 text-[10px] font-mono bg-slate-950 text-slate-400 border border-slate-800 rounded"
+                                  className="px-1.5 py-0.5 text-[10px] font-mono bg-[#08090b] text-[#8a8f98] border border-[#23252a] rounded"
                                 >
                                   {p}
                                 </span>
@@ -664,7 +672,7 @@ export const SubaccountsApp: React.FC = () => {
                               {key.status.toUpperCase()}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-slate-500 text-[11px]">
+                          <td className="py-3 px-3 text-[#62666d] text-[11px]">
                             {new Date(key.created_at).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-3 text-right">
@@ -672,14 +680,14 @@ export const SubaccountsApp: React.FC = () => {
                               {key.status === "active" && (
                                 <button
                                   onClick={() => handleRevokeKey(key.id)}
-                                  className="px-2 py-1 text-[11px] text-amber-400 hover:bg-amber-950/40 rounded border border-amber-900/50 transition-all"
+                                  className="px-2 py-1 text-[11px] text-amber-400 hover:bg-amber-950/40 rounded border border-amber-900/50 transition-colors"
                                 >
                                   Revoke
                                 </button>
                               )}
                               <button
                                 onClick={() => handleDeleteKey(key.id)}
-                                className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-950/30 rounded transition-all"
+                                className="p-1.5 text-[#62666d] hover:text-red-400 hover:bg-red-950/30 rounded transition-colors"
                                 title="Delete key"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -703,18 +711,18 @@ export const SubaccountsApp: React.FC = () => {
           <div className="space-y-6 max-w-4xl">
             <div>
               <h3 className="text-sm font-semibold text-white">Multi-Tenant REST & SMTP API Authentication</h3>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#8a8f98] mt-1">
                 Pass your API key via the HTTP Bearer header or the <code className="text-[#fcfdff]">X-API-Key</code> request header. ZEVARG automatically resolves the tenant, enforces the daily quota, validates the sender domain, and routes egress through the tenant&apos;s assigned IP pool.
               </p>
             </div>
 
             {/* Curl Example */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-semibold text-slate-300 mb-2 flex items-center justify-between">
+            <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl p-4">
+              <div className="text-xs font-semibold text-[#d0d6e0] mb-2 flex items-center justify-between">
                 <span>cURL / REST Message Injection</span>
                 <span className="text-[10px] text-[#fcfdff] font-mono">POST /api/v1/inject</span>
               </div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-slate-300 overflow-x-auto">
+              <div className="bg-[#08090b] border border-slate-850 rounded-lg p-3 font-mono text-xs text-[#d0d6e0] overflow-x-auto">
 {`curl -X POST http://localhost:8080/api/v1/inject \\
   -H "Authorization: Bearer mops_live_YOUR_API_KEY_HERE" \\
   -H "Content-Type: application/json" \\
@@ -728,11 +736,11 @@ export const SubaccountsApp: React.FC = () => {
             </div>
 
             {/* Node.js / TypeScript Example */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-semibold text-slate-300 mb-2">
+            <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl p-4">
+              <div className="text-xs font-semibold text-[#d0d6e0] mb-2">
                 Node.js / TypeScript Example
               </div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-slate-300 overflow-x-auto">
+              <div className="bg-[#08090b] border border-slate-850 rounded-lg p-3 font-mono text-xs text-[#d0d6e0] overflow-x-auto">
 {`const res = await fetch("http://localhost:8080/api/v1/inject", {
   method: "POST",
   headers: {
@@ -751,11 +759,11 @@ const result = await res.json();`}
             </div>
 
             {/* Python Example */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-semibold text-slate-300 mb-2">
+            <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl p-4">
+              <div className="text-xs font-semibold text-[#d0d6e0] mb-2">
                 Python Requests Example
               </div>
-              <div className="bg-slate-950 border border-slate-850 rounded-lg p-3 font-mono text-xs text-slate-300 overflow-x-auto">
+              <div className="bg-[#08090b] border border-slate-850 rounded-lg p-3 font-mono text-xs text-[#d0d6e0] overflow-x-auto">
 {`import requests
 
 resp = requests.post(
@@ -780,15 +788,15 @@ print(resp.json())`}
       {/* ============================================================== */}
       {showSubModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-[#23252a] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Create Customer Sub-Account</h3>
               </div>
               <button
                 onClick={() => setShowSubModal(false)}
-                className="text-slate-400 hover:text-white text-xs"
+                className="text-[#8a8f98] hover:text-white text-xs"
               >
                 Cancel
               </button>
@@ -796,7 +804,7 @@ print(resp.json())`}
 
             <form onSubmit={handleAddSubaccount} className="p-5 space-y-4">
               <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">
+                <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                   Sub-Account / Tenant Name
                 </label>
                 <input
@@ -805,13 +813,13 @@ print(resp.json())`}
                   placeholder="e.g. Acme SaaS Platform or Marketing Dept"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                  className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-slate-950/60 border border-slate-800 rounded-lg">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-[#08090b]/60 border border-[#23252a] rounded-lg">
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                     Tenant Login Email
                   </label>
                   <input
@@ -820,16 +828,16 @@ print(resp.json())`}
                     placeholder="e.g. client@acme.com"
                     value={subEmail}
                     onChange={(e) => setSubEmail(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
+                    className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60 font-mono"
                   />
-                  <span className="text-[10px] text-slate-500 mt-1 block">
+                  <span className="text-[10px] text-[#62666d] mt-1 block">
                     Identifier for GNOME login panel.
                   </span>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-medium text-slate-300">
+                    <label className="text-xs font-medium text-[#d0d6e0]">
                       Tenant Password
                     </label>
                     <button
@@ -846,9 +854,9 @@ print(resp.json())`}
                     placeholder="Tenant password"
                     value={subPassword}
                     onChange={(e) => setSubPassword(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
+                    className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60 font-mono"
                   />
-                  <span className="text-[10px] text-slate-500 mt-1 block">
+                  <span className="text-[10px] text-[#62666d] mt-1 block">
                     Password to authenticate tenant.
                   </span>
                 </div>
@@ -856,14 +864,14 @@ print(resp.json())`}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                     Dedicated Egress IP Pool
                   </label>
                   <div className="flex items-center gap-1.5">
                     <select
                       value={subPool}
                       onChange={(e) => setSubPool(e.target.value)}
-                      className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                      className="flex-1 min-w-0 bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60"
                     >
                       <option value="default">default (Shared Pool)</option>
                       {pools.map((p) => (
@@ -881,7 +889,7 @@ print(resp.json())`}
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                     Daily Sending Quota (Emails/Day)
                   </label>
                   <input
@@ -891,13 +899,13 @@ print(resp.json())`}
                     required
                     value={subDailyQuota}
                     onChange={(e) => setSubDailyQuota(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                    className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">
+                <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                   Restricted Sending Domains (Optional)
                 </label>
                 <input
@@ -905,9 +913,9 @@ print(resp.json())`}
                   placeholder="e.g. acme.com, auth.acme.com (Comma-separated, leave blank for all)"
                   value={subAllowedDomains}
                   onChange={(e) => setSubAllowedDomains(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60 font-mono"
+                  className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60 font-mono"
                 />
-                <span className="text-[10px] text-slate-500 mt-1 block">
+                <span className="text-[10px] text-[#62666d] mt-1 block">
                   If set, API keys under this sub-account cannot send on behalf of unapproved domains.
                 </span>
               </div>
@@ -916,14 +924,14 @@ print(resp.json())`}
                 <button
                   type="button"
                   onClick={() => setShowSubModal(false)}
-                  className="px-3 py-2 text-xs text-slate-400 hover:text-white"
+                  className="px-3 py-2 text-xs text-[#8a8f98] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingSub}
-                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-[#010102] font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   {creatingSub ? "Creating..." : "Create Sub-Account"}
                 </button>
@@ -938,15 +946,15 @@ print(resp.json())`}
       {/* ============================================================== */}
       {showKeyModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div className="bg-[#0e0f12] border border-[#23252a] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-[#23252a] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-[#fcfdff]" />
                 <h3 className="text-sm font-semibold text-white">Generate Cryptographic API Key</h3>
               </div>
               <button
                 onClick={() => setShowKeyModal(false)}
-                className="text-slate-400 hover:text-white text-xs"
+                className="text-[#8a8f98] hover:text-white text-xs"
               >
                 Cancel
               </button>
@@ -954,7 +962,7 @@ print(resp.json())`}
 
             <form onSubmit={handleAddKey} className="p-5 space-y-4">
               <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">
+                <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                   Key Label / Application Name
                 </label>
                 <input
@@ -963,20 +971,20 @@ print(resp.json())`}
                   placeholder="e.g. Production Billing Dispatcher"
                   value={keyName}
                   onChange={(e) => setKeyName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                  className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                     Assign to Tenant Sub-Account
                   </label>
                   <div className="flex items-center gap-1.5">
                     <select
                       value={keyTenant}
                       onChange={(e) => setKeyTenant(e.target.value)}
-                      className="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                      className="flex-1 min-w-0 bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60"
                     >
                       <option value="global">Global Control Plane (Unrestricted)</option>
                       {subaccounts.map((s) => (
@@ -997,7 +1005,7 @@ print(resp.json())`}
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">
+                  <label className="text-xs font-medium text-[#d0d6e0] block mb-1">
                     RBAC Role Preset
                   </label>
                   <select
@@ -1009,7 +1017,7 @@ print(resp.json())`}
                       else if (r === "sender") setKeyPermissions(["mail:send", "analytics:read", "suppressions:read"]);
                       else if (r === "analyst") setKeyPermissions(["analytics:read", "suppressions:read", "messages:read"]);
                     }}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-white/40/60"
+                    className="w-full bg-[#08090b] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-[#d0d6e0] focus:outline-none focus:border-white/40/60"
                   >
                     <option value="sender">Sender (mail:send, analytics:read)</option>
                     <option value="admin">Administrator (Full Access)</option>
@@ -1019,7 +1027,7 @@ print(resp.json())`}
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1.5">
+                <label className="text-xs font-medium text-[#d0d6e0] block mb-1.5">
                   Permissions & Scopes
                 </label>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -1033,7 +1041,7 @@ print(resp.json())`}
                   ].map((perm) => (
                     <label
                       key={perm.id}
-                      className="flex items-center gap-2 p-2 bg-slate-950 border border-slate-800 rounded cursor-pointer hover:border-slate-700"
+                      className="flex items-center gap-2 p-2 bg-[#08090b] border border-[#23252a] rounded cursor-pointer hover:border-[#23252a]"
                     >
                       <input
                         type="checkbox"
@@ -1045,9 +1053,9 @@ print(resp.json())`}
                             setKeyPermissions(keyPermissions.filter((p) => p !== perm.id));
                           }
                         }}
-                        className="rounded border-slate-800 text-[#fcfdff] focus:ring-white/30"
+                        className="rounded border-[#23252a] text-[#fcfdff] focus:ring-white/30"
                       />
-                      <span className="font-mono text-[11px] text-slate-300">{perm.label}</span>
+                      <span className="font-mono text-[11px] text-[#d0d6e0]">{perm.label}</span>
                     </label>
                   ))}
                 </div>
@@ -1057,14 +1065,14 @@ print(resp.json())`}
                 <button
                   type="button"
                   onClick={() => setShowKeyModal(false)}
-                  className="px-3 py-2 text-xs text-slate-400 hover:text-white"
+                  className="px-3 py-2 text-xs text-[#8a8f98] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingKey}
-                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-[#010102] font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   {creatingKey ? "Generating..." : "Generate Key"}
                 </button>
@@ -1079,18 +1087,18 @@ print(resp.json())`}
       {/* ============================================================== */}
       {newlyGeneratedKey && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-emerald-500/40 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-800 bg-emerald-950/20 flex items-center gap-2 text-emerald-400">
+          <div className="bg-[#0e0f12] border border-emerald-500/40 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-[#23252a] bg-emerald-950/20 flex items-center gap-2 text-emerald-400">
               <CheckCircle2 className="w-5 h-5 shrink-0" />
               <h3 className="text-sm font-semibold">API Key Generated Successfully</h3>
             </div>
 
             <div className="p-5 space-y-4">
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[#d0d6e0] leading-relaxed">
                 Please copy this key and store it securely in your environment variables. For security reasons, <strong>it will never be displayed again in full</strong>.
               </p>
 
-              <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+              <div className="bg-[#08090b] border border-[#23252a] rounded-lg p-3 flex items-center justify-between gap-3">
                 <code className="text-xs font-mono text-[#fcfdff] break-all select-all">
                   {newlyGeneratedKey}
                 </code>
@@ -1102,7 +1110,7 @@ print(resp.json())`}
                       setTimeout(() => setCopiedKey(false), 2500);
                     }
                   }}
-                  className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-slate-950 font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5 shrink-0"
+                  className="px-3 py-1.5 bg-[#fcfdff] hover:bg-[#fcfdff]/90 text-[#010102] font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 shrink-0"
                 >
                   {copiedKey ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedKey ? "Copied!" : "Copy Key"}
@@ -1112,7 +1120,7 @@ print(resp.json())`}
               <div className="pt-2 flex justify-end">
                 <button
                   onClick={() => setNewlyGeneratedKey(null)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-all"
+                  className="px-4 py-2 bg-[#141518] hover:bg-[#1c1e24] text-[#d0d6e0] text-xs font-semibold rounded-lg transition-colors"
                 >
                   I have saved this key safely
                 </button>

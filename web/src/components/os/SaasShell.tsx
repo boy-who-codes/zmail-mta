@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Send,
@@ -18,6 +19,7 @@ import {
   Stethoscope,
   RefreshCw,
   CheckCircle2,
+  AlertCircle,
   AlertTriangle,
   XCircle,
   Lock,
@@ -42,7 +44,10 @@ import {
 } from "lucide-react";
 import { useWindowManager, isAppAllowedForUser } from "../../context/WindowManagerContext";
 import { AppId } from "../../types/os";
+import { getPathForView, resolveRouteFromPath } from "../../lib/routes";
 import {
+  fetchDomains,
+  fetchMailboxes,
   fetchOutboundPreflight,
   OutboundPreflightReport,
 } from "../../lib/api";
@@ -50,7 +55,7 @@ import {
 import { OverviewDashboard } from "./OverviewDashboard";
 import { NotificationCenter } from "./NotificationCenter";
 import { CommandPalette } from "./CommandPalette";
-import { GnomeLoginPanel } from "./GnomeLoginPanel";
+import { LoginPage } from "./LoginPage";
 
 // Existing full-featured app views
 import { CampaignsApp } from "../apps/CampaignsApp";
@@ -159,13 +164,12 @@ const SECTIONS: SidebarSection[] = [
     label: "System",
     icon: Settings,
     tabs: [
-      { id: "analytics", label: "Analytics", desc: "Delivery & provider reports", icon: BarChart3 },
-      { id: "kumomta", label: "KumoMTA Queues", desc: "Live MTA queues & shaping", icon: Cpu },
-      { id: "smtp_connect", label: "SMTP Connect", desc: "External app relay credentials", icon: KeyRound },
-      { id: "webhooks", label: "Webhooks", desc: "Real-time event endpoints", icon: Webhook },
-      { id: "subaccounts", label: "Sub-accounts & API", desc: "Client workspaces & API keys", icon: UserCheck },
-      { id: "infrastructure", label: "Server & ML", desc: "CPU, RAM, services & ML toggle", icon: Server },
-      { id: "terminal", label: "Terminal", desc: "Server diagnostics & logs", icon: TerminalIcon },
+      { id: "analytics", label: "Analytics", desc: "Delivery & engagement reports", icon: BarChart3 },
+      { id: "kumomta", label: "Delivery Queues", desc: "Live queues & delivery pacing", icon: Cpu },
+      { id: "smtp_connect", label: "Sending Setup", desc: "External app mail credentials", icon: KeyRound },
+      { id: "webhooks", label: "Webhooks", desc: "Real-time event notifications", icon: Webhook },
+      { id: "subaccounts", label: "API Keys", desc: "API keys & domain access", icon: UserCheck },
+      { id: "infrastructure", label: "Server Health", desc: "CPU, memory, storage & network", icon: Server },
       { id: "settings", label: "Settings", desc: "Access, security & preferences", icon: Settings },
     ],
   },
@@ -199,15 +203,14 @@ const NAVBAR_DROPDOWNS: { id: string; label: string; items: { id: ViewId; label:
     id: "ops",
     label: "Operations",
     items: [
-      { id: "analytics", label: "Analytics", desc: "Throughput & provider stats" },
-      { id: "kumomta", label: "KumoMTA Queues", desc: "Engine status & queues" },
-      { id: "smtp_connect", label: "SMTP Connect", desc: "Relay credentials" },
-      { id: "webhooks", label: "Webhooks", desc: "Event webhooks" },
-      { id: "subaccounts", label: "Sub-accounts & API", desc: "Tenants & API keys" },
-      { id: "infrastructure", label: "Server & ML", desc: "Resources & ML toggle" },
-      { id: "terminal", label: "Terminal", desc: "Diagnostics & logs" },
+      { id: "analytics", label: "Analytics", desc: "Delivery & engagement stats" },
+      { id: "kumomta", label: "Delivery Queues", desc: "Engine status & queues" },
+      { id: "smtp_connect", label: "Sending Setup", desc: "Mail server credentials" },
+      { id: "webhooks", label: "Webhooks", desc: "Event notifications" },
+      { id: "subaccounts", label: "API Keys", desc: "API keys & access" },
+      { id: "infrastructure", label: "Server Health", desc: "CPU, memory & network" },
       { id: "settings", label: "Settings", desc: "Security & preferences" },
-      { id: "docs", label: "Docs", desc: "Guides & help" },
+      { id: "docs", label: "User Guide", desc: "Guides & help" },
     ],
   },
 ];
@@ -243,28 +246,37 @@ export const SaasShell: React.FC = () => {
     toggleCommandPalette,
     currentUser,
     isLocked,
+    authChecked,
     lockScreen,
-  logout,
+    logout,
   } = useWindowManager();
 
-  const [currentView, setCurrentView] = useState<ViewId>(activeView);
+  const router = useRouter();
+  const pathname = usePathname() || "/";
+
+  const { view: rawView, campaignId: routeCampaignId } = useMemo(
+    () => resolveRouteFromPath(pathname),
+    [pathname]
+  );
+
+  const isRouteAllowed =
+    rawView === "overview" ||
+    rawView === "drip_sequences" ||
+    rawView.startsWith("mb_") ||
+    isAppAllowedForUser(rawView as AppId, currentUser);
+
+  const currentView: ViewId = isRouteAllowed ? (rawView as ViewId) : "overview";
+
   useEffect(() => {
-    setCurrentView(activeView);
-  }, [activeView]);
+    if (!isLocked && !isRouteAllowed) {
+      router.replace("/overview");
+    }
+  }, [isLocked, isRouteAllowed, router]);
 
   const navigateTo = (view: ViewId) => {
-    setCurrentView(view);
-    if (view === "drip_sequences") {
-      setActiveView("campaigns");
-    } else if (
-      view === "mb_senders" ||
-      view === "mb_warmup" ||
-      view === "mb_ai" ||
-      view === "mb_sim"
-    ) {
-      setActiveView("mailboxes");
-    } else {
-      setActiveView(view as AppId | "overview");
+    const target = getPathForView(view);
+    if (pathname !== target) {
+      router.push(target);
     }
     setOpenDropdown(null);
     setRightMenuOpen(false);
@@ -285,14 +297,22 @@ export const SaasShell: React.FC = () => {
   const [doctorOpen, setDoctorOpen] = useState(false);
   const [doctorLoading, setDoctorLoading] = useState(false);
   const [doctorReport, setDoctorReport] = useState<OutboundPreflightReport | null>(null);
+  const [doctorDomains, setDoctorDomains] = useState<any[]>([]);
+  const [doctorMailboxes, setDoctorMailboxes] = useState<any[]>([]);
   const [doctorError, setDoctorError] = useState("");
 
   const runDoctorProbe = async () => {
     setDoctorLoading(true);
     setDoctorError("");
     try {
-      const report = await fetchOutboundPreflight();
+      const [report, dRes, mRes] = await Promise.all([
+        fetchOutboundPreflight(),
+        fetchDomains().catch(() => []),
+        fetchMailboxes().catch(() => []),
+      ]);
       setDoctorReport(report);
+      setDoctorDomains(Array.isArray(dRes) ? dRes : []);
+      setDoctorMailboxes(Array.isArray(mRes) ? mRes : []);
     } catch (err: any) {
       setDoctorError(err?.message || "Failed to run Deliverability Doctor probe");
     } finally {
@@ -305,8 +325,76 @@ export const SaasShell: React.FC = () => {
       fetchOutboundPreflight()
         .then(setDoctorReport)
         .catch(() => {});
+      fetchDomains()
+        .then((res) => setDoctorDomains(Array.isArray(res) ? res : []))
+        .catch(() => {});
+      fetchMailboxes()
+        .then((res) => setDoctorMailboxes(Array.isArray(res) ? res : []))
+        .catch(() => {});
     }
   }, [isLocked]);
+
+  const doctorReadinessSteps = useMemo(() => {
+    const verifiedDomains = doctorDomains.filter(
+      (d) => d.dkim_status === "valid" && d.spf_status === "valid"
+    ).length;
+    const fcrdnsOk = Boolean(doctorReport?.reverse_dns?.forward_confirmed);
+    const activeMailboxes = doctorMailboxes.filter((m) => m.enabled !== false).length;
+    const warmupMailboxes = doctorMailboxes.filter((m) => m.warmup_enabled).length;
+
+    return [
+      {
+        num: "01",
+        title: "Domain Verification",
+        done: verifiedDomains > 0,
+        detail:
+          verifiedDomains > 0
+            ? `${verifiedDomains}/${doctorDomains.length} verified`
+            : doctorDomains.length > 0
+            ? "Verification pending"
+            : "Add your domain",
+        action: () => {
+          navigateTo("dns");
+          setDoctorOpen(false);
+        },
+      },
+      {
+        num: "02",
+        title: "Reverse DNS Check",
+        done: fcrdnsOk,
+        detail: fcrdnsOk
+          ? doctorReport?.reverse_dns?.ptr_hostname || "Matched"
+          : "Check PTR & A record",
+        action: runDoctorProbe,
+      },
+      {
+        num: "03",
+        title: "Sender Mailboxes",
+        done: activeMailboxes > 0,
+        detail:
+          activeMailboxes > 0
+            ? `${activeMailboxes} active sender${activeMailboxes > 1 ? "s" : ""}`
+            : "Create a mailbox",
+        action: () => {
+          navigateTo("mailboxes");
+          setDoctorOpen(false);
+        },
+      },
+      {
+        num: "04",
+        title: "IP & Domain Warmup",
+        done: warmupMailboxes > 0,
+        detail:
+          warmupMailboxes > 0
+            ? `${warmupMailboxes} warming up`
+            : "Enable warmup",
+        action: () => {
+          navigateTo("mailboxes");
+          setDoctorOpen(false);
+        },
+      },
+    ];
+  }, [doctorDomains, doctorMailboxes, doctorReport, setActiveView]);
 
   // Filter sections/tabs by RBAC
   const visibleSections = useMemo(() => {
@@ -353,8 +441,12 @@ export const SaasShell: React.FC = () => {
       ? "bg-[#ff2047]"
       : "bg-[#ffc53d]";
 
+  if (!authChecked) {
+    return <div className="h-screen w-screen bg-[#010102]" />;
+  }
+
   if (isLocked) {
-    return <GnomeLoginPanel />;
+    return <LoginPage />;
   }
 
   const ActiveViewComponent =
@@ -402,9 +494,6 @@ export const SaasShell: React.FC = () => {
             onClick={() => navigateTo("overview")}
             className="flex items-center gap-2 cursor-pointer shrink-0"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#fcfdff] text-[#010102] flex items-center justify-center font-display text-xs">
-              Z
-            </div>
             <span className="font-display text-sm sm:text-base text-[#fcfdff] tracking-wider">
               ZEVARG
             </span>
@@ -423,7 +512,7 @@ export const SaasShell: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setOpenDropdown(isOpen ? null : group.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 flex items-center gap-1 transition-colors cursor-pointer ${
                       isOpen
                         ? "bg-[#1a1c22] text-[#fcfdff]"
                         : "text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519]"
@@ -467,7 +556,7 @@ export const SaasShell: React.FC = () => {
           <button
             type="button"
             onClick={toggleCommandPalette}
-            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs text-[#8a8f98] cursor-pointer"
+            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs text-[#8a8f98] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Search</span>
@@ -483,7 +572,7 @@ export const SaasShell: React.FC = () => {
               setDoctorOpen(true);
               if (!doctorReport) runDoctorProbe();
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs font-medium text-[#f7f8f8] flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs font-medium text-[#f7f8f8] whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Open Deliverability & Port 25 Doctor"
           >
             <Stethoscope className="w-3.5 h-3.5 text-[#27a644]" />
@@ -495,7 +584,7 @@ export const SaasShell: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo("kumomta")}
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-[11px] font-mono text-[#d0d6e0] cursor-pointer"
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-[11px] font-mono text-[#d0d6e0] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             title="View KumoMTA Engine & Queues"
           >
             <span
@@ -512,10 +601,10 @@ export const SaasShell: React.FC = () => {
           <button
             type="button"
             onClick={() => openApp("webmail")}
-            className="px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs font-medium text-[#d0d6e0] hover:text-[#fcfdff] flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs font-medium text-[#d0d6e0] hover:text-[#fcfdff] whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Open Roundcube Webmail"
           >
-            <Mail className="w-3.5 h-3.5 text-[#3b9eff]" />
+            <Mail className="w-3.5 h-3.5 text-[#d0d6e0]" />
             <span className="hidden sm:inline">Webmail</span>
             <ExternalLink className="w-3 h-3 text-[#62666d] hidden sm:inline" />
           </button>
@@ -524,7 +613,7 @@ export const SaasShell: React.FC = () => {
           <button
             type="button"
             onClick={() => setRightMenuOpen((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer transition-colors ${
               rightMenuOpen
                 ? "bg-[#fcfdff] text-[#010102] border-[#fcfdff]"
                 : "bg-[#141519] hover:bg-[#1a1c22] border-[#23252a] text-[#d0d6e0] hover:text-[#fcfdff]"
@@ -555,7 +644,7 @@ export const SaasShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setUserMenuOpen((v) => !v)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs text-[#f7f8f8] cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs text-[#f7f8f8] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold uppercase">
                 {currentUser?.username?.[0] || "A"}
@@ -629,7 +718,7 @@ export const SaasShell: React.FC = () => {
             mobileDrawerOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
           } ${
             sidebarCollapsed ? "md:w-16" : "md:w-56"
-          } fixed md:static inset-y-0 left-0 top-14 md:top-0 w-60 bg-[#0b0c0f] border-r border-[#202227] flex flex-col justify-between transition-all duration-200 z-40 shrink-0`}
+          } fixed md:static inset-y-0 left-0 top-14 md:top-0 w-60 bg-[#0b0c0f] border-r border-[#202227] flex flex-col justify-between transition-[transform,width] duration-200 z-40 shrink-0`}
         >
           <nav className="p-2.5 space-y-1 overflow-y-auto flex-1">
             {visibleSections.map((sec) => {
@@ -740,7 +829,7 @@ export const SaasShell: React.FC = () => {
               <div className="flex items-center justify-between text-[11px] text-[#62666d]">
                 <span className="flex items-center gap-1.5">
                   <Server className="w-3 h-3" />
-                  <span>KumoMTA Core</span>
+                  <span>Mail Engine</span>
                 </span>
                 <span className="font-mono text-[#27a644]">LIVE</span>
               </div>
@@ -755,54 +844,27 @@ export const SaasShell: React.FC = () => {
         {/* MAIN AREA WITH TABBED VIEW */}
         <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#08090b] overflow-hidden">
           {currentView !== "overview" && activeSection && (
-            <div className="shrink-0 bg-[#0b0c0f] border-b border-[#202227] px-4 sm:px-6 pt-3.5">
-              <div className="flex items-center justify-between gap-4 pb-2.5">
+            <div className="shrink-0 bg-[#0b0c0f] border-b border-[#202227] px-4 sm:px-6 py-3">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <h1 className="font-display text-lg sm:text-xl text-[#fcfdff] tracking-wider">
                     {activeTab?.label || activeSection.label}
                   </h1>
                   {activeTab?.desc && (
-                    <p className="text-[11px] text-[#8a8f98] mt-0.5">{activeTab.desc}</p>
+                    <p className="text-xs text-[#8a8f98] mt-0.5">{activeTab.desc}</p>
                   )}
                 </div>
               </div>
-
-              {activeSection.tabs.length > 1 && (
-                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
-                  {activeSection.tabs.map((tab) => {
-                    const isTabActive = currentView === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => navigateTo(tab.id)}
-                        className={`px-3.5 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                          isTabActive
-                            ? "border-[#fcfdff] text-[#fcfdff]"
-                            : "border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           )}
 
           {/* Active Page Content (Full height for Studios!) */}
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
             {currentView === "overview" ? (
-              <OverviewDashboard
-                onOpenDoctor={() => {
-                  setDoctorOpen(true);
-                  runDoctorProbe();
-                }}
-              />
+              <OverviewDashboard />
             ) : currentView === "campaigns" ? (
               <div className="h-full min-h-[600px]">
-                <CampaignsApp initialMode="campaigns" />
+                <CampaignsApp initialMode="campaigns" initialCampaignId={routeCampaignId} />
               </div>
             ) : currentView === "drip_sequences" ? (
               <div className="h-full min-h-[600px]">
@@ -878,7 +940,7 @@ export const SaasShell: React.FC = () => {
                           key={tab.id}
                           type="button"
                           onClick={() => navigateTo(tab.id)}
-                          className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-center gap-3 cursor-pointer ${
+                          className={`w-full text-left p-2.5 rounded-lg border transition-colors flex items-center gap-3 cursor-pointer ${
                             isCurrent
                               ? "bg-white/10 border-white/25 text-[#fcfdff]"
                               : "bg-[#141518] hover:bg-[#1a1c22] border-[#23252a] text-[#d0d6e0]"
@@ -952,6 +1014,43 @@ export const SaasShell: React.FC = () => {
                 </div>
               )}
 
+              {/* Deliverability Readiness Checklist inside Doctor Modal */}
+              <div className="p-3.5 rounded-lg bg-[#141518] border border-[#23252a] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-[11px] text-[#d0d6e0] tracking-wider">
+                    DELIVERABILITY READINESS CHECKLIST
+                  </span>
+                  <span className="text-[11px] font-mono text-[#8a8f98]">
+                    {doctorReadinessSteps.filter((s) => s.done).length} / 4 READY
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {doctorReadinessSteps.map((step) => (
+                    <button
+                      key={step.num}
+                      type="button"
+                      onClick={step.action}
+                      className="text-left p-3 rounded-lg bg-[#0e0f12] hover:bg-[#18191e] border border-[#23252a] hover:border-[#34363e] transition-colors flex items-start justify-between gap-2.5 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-mono text-[#62666d]">{step.num}</span>
+                          <span className="text-xs font-semibold text-[#f7f8f8] truncate">
+                            {step.title}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#8a8f98] mt-0.5 truncate">{step.detail}</p>
+                      </div>
+                      {step.done ? (
+                        <CheckCircle2 className="w-4 h-4 text-[#27a644] shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-[#ffc53d] shrink-0 mt-0.5" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {doctorReport && (
                 <>
                   <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] flex items-center justify-between gap-3">
@@ -980,7 +1079,7 @@ export const SaasShell: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] space-y-1.5">
                       <div className="text-[11px] text-[#8a8f98] font-medium">
-                        Port 25 Outbound Egress
+                        Outbound Mail Access
                       </div>
                       <div className="flex items-center gap-2 font-semibold text-[#f7f8f8]">
                         {doctorReport.port_25_status?.is_open ? (
@@ -990,7 +1089,7 @@ export const SaasShell: React.FC = () => {
                         )}
                         <span>
                           {doctorReport.port_25_status?.is_open
-                            ? "OPEN (Port 25 reachable)"
+                            ? "OPEN (Ready to send)"
                             : "BLOCKED"}
                         </span>
                       </div>
@@ -998,7 +1097,7 @@ export const SaasShell: React.FC = () => {
 
                     <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] space-y-1.5">
                       <div className="text-[11px] text-[#8a8f98] font-medium">
-                        Reverse DNS &amp; FCrDNS
+                        Reverse DNS Check
                       </div>
                       <div className="flex items-center gap-2 font-semibold text-[#f7f8f8]">
                         {doctorReport.reverse_dns?.forward_confirmed ? (

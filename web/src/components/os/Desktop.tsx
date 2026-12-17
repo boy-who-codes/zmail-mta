@@ -56,7 +56,7 @@ import { MailboxesApp } from "../apps/MailboxesApp";
 import { WebmailApp } from "../apps/WebmailApp";
 import { DocsApp } from "../apps/DocsApp";
 
-import { GnomeLoginPanel } from "./GnomeLoginPanel";
+import { LoginPage } from "./LoginPage";
 import { TourOverlay } from "./TourOverlay";
 import { useTour } from "../../context/TourContext";
 
@@ -447,7 +447,7 @@ export const Desktop: React.FC = () => {
       </div>
 
       {/* GNOME GDM Login Screen Panel Overlay */}
-      {isLocked && <GnomeLoginPanel />}
+      {isLocked && <LoginPage />}
     </div>
   );
 };

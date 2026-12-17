@@ -829,11 +829,11 @@ export const DocsApp: React.FC = () => {
   };
 
   return (
-    <div className="flex h-full bg-[#08090c] text-xs text-[#d0d6e0] select-none">
+    <div className="flex h-full bg-[#08090b] text-xs text-[#d0d6e0] select-none">
       {/* Sidebar: Navigation & Guide Index */}
-      <div className="w-72 bg-[#0c0d12] border-r border-[#1e222c] flex flex-col shrink-0">
+      <div className="w-72 bg-[#0b0c0f] border-r border-[#23252a] flex flex-col shrink-0">
         {/* Header */}
-        <div className="p-4 border-b border-[#1e222c] space-y-3">
+        <div className="p-4 border-b border-[#23252a] space-y-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               <BookOpen className="w-4 h-4" />
@@ -851,7 +851,7 @@ export const DocsApp: React.FC = () => {
               placeholder="Search guides, apps, features..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#141720] border border-[#242938] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/40"
+              className="w-full bg-[#141518] border border-[#242938] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/40"
             />
           </div>
         </div>
@@ -869,7 +869,7 @@ export const DocsApp: React.FC = () => {
                 className={`w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer ${
                   isSelected
                     ? "bg-[#181c28] border border-white/[0.25] text-[#f7f8f8] shadow-md shadow-black/50"
-                    : "hover:bg-[#12141c] border border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
+                    : "hover:bg-[#0e0f12] border border-transparent text-[#8a8f98] hover:text-[#d0d6e0]"
                 }`}
               >
                 <div
@@ -902,16 +902,16 @@ export const DocsApp: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-[#1e222c] bg-[#090a0d] flex items-center justify-between text-[10px] text-[#62666d]">
+        <div className="p-3 border-t border-[#23252a] bg-[#090a0d] flex items-center justify-between text-[10px] text-[#62666d]">
           <span>ZEVARG Docs Engine</span>
           <span className="font-mono text-[#27a644]">v2.4.0 Live</span>
         </div>
       </div>
 
       {/* Main Content Area: Detailed Guide & UI Mockup */}
-      <div className="flex-1 flex flex-col overflow-y-auto bg-[#08090c]">
+      <div className="flex-1 flex flex-col overflow-y-auto bg-[#08090b]">
         {/* Top Header Strip */}
-        <div className="px-8 py-5 border-b border-[#1e222c] bg-[#0d0f15] flex items-center justify-between shrink-0">
+        <div className="px-8 py-5 border-b border-[#23252a] bg-[#0d0f15] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
               {React.createElement(selectedSection.icon, { className: "w-5 h-5" })}
@@ -954,7 +954,7 @@ export const DocsApp: React.FC = () => {
           {/* Key Highlights Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {selectedSection.uiMockup.stats.map((st, idx) => (
-              <div key={idx} className="p-3 rounded-lg bg-[#0e1017] border border-[#202538]">
+              <div key={idx} className="p-3 rounded-lg bg-[#0e0f12] border border-[#202538]">
                 <span className="text-[10px] font-mono uppercase text-[#8a8f98]">{st.label}</span>
                 <p className={`text-sm font-bold mt-0.5 ${st.color}`}>{st.value}</p>
               </div>
@@ -962,7 +962,7 @@ export const DocsApp: React.FC = () => {
           </div>
 
           {/* Section 1: What This Tool Does */}
-          <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-2">
+          <div className="p-6 rounded-lg bg-[#0b0c0f] border border-[#23252a] space-y-2">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff]">
               What This Tool Does
             </h3>
@@ -972,7 +972,7 @@ export const DocsApp: React.FC = () => {
           </div>
 
           {/* Section 2: Step-by-Step Instructions */}
-          <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
+          <div className="p-6 rounded-lg bg-[#0b0c0f] border border-[#23252a] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-white flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#27a644]" />
               <span>How to Use It</span>

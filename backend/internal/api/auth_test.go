@@ -25,6 +25,7 @@ func TestMasterAdminAndTenantAuth(t *testing.T) {
 	// Set test environment variables dynamically
 	t.Setenv("MASTER_ADMIN_USER", "testadmin.me")
 	t.Setenv("MASTER_ADMIN_PASSWORD", "testAdminPass!2026")
+	t.Setenv("ENABLE_TENANTS", "true")
 
 	// 1. Test Master Admin login with wrong password
 	badReqBody, _ := json.Marshal(models.AuthLoginRequest{

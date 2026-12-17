@@ -458,7 +458,7 @@ export const IpPoolsApp: React.FC = () => {
       {subScreen === "overview" && (
         <>
           {/* Top Banner */}
-      <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+      <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-[#828cf5]">
             <Layers className="w-4 h-4" />
@@ -582,7 +582,7 @@ export const IpPoolsApp: React.FC = () => {
             </div>
 
             {pools.length === 0 ? (
-              <div className="p-8 border border-[#23252a] rounded-xl bg-[#0f1011] text-center flex flex-col items-center justify-center">
+              <div className="p-8 border border-[#23252a] rounded-xl bg-[#0e0f12] text-center flex flex-col items-center justify-center">
                 <Layers className="w-8 h-8 text-[#fcfdff] mb-2 stroke-[1.5]" />
                 <h4 className="font-medium text-[#d0d6e0] mb-1">No IP Pools Created</h4>
                 <p className="text-[11px] text-[#8a8f98] max-w-sm mb-3">
@@ -715,7 +715,7 @@ export const IpPoolsApp: React.FC = () => {
             </div>
 
             {ips.length === 0 ? (
-              <div className="p-8 border border-[#23252a] rounded-xl bg-[#0f1011] text-center">
+              <div className="p-8 border border-[#23252a] rounded-xl bg-[#0e0f12] text-center">
                 <Server className="w-8 h-8 text-[#8a8f98] mb-2 mx-auto stroke-[1.5]" />
                 <p className="font-medium text-[#d0d6e0]">No Dedicated Sending IPs Configured</p>
                 <p className="text-[11px] text-[#62666d] max-w-sm mx-auto mt-1 mb-3">
@@ -909,7 +909,7 @@ export const IpPoolsApp: React.FC = () => {
             </div>
 
             {schedules.length === 0 ? (
-              <div className="p-8 border border-[#23252a] rounded-xl bg-[#0f1011] text-center">
+              <div className="p-8 border border-[#23252a] rounded-xl bg-[#0e0f12] text-center">
                 <Flame className="w-8 h-8 text-[#fcfdff]/50 mb-2 mx-auto stroke-[1.5]" />
                 <p className="font-medium text-[#d0d6e0]">No Active Warmup Schedules</p>
                 <p className="text-[11px] text-[#62666d] max-w-sm mx-auto mt-1 mb-3">
@@ -1302,7 +1302,7 @@ export const IpPoolsApp: React.FC = () => {
       {/* --- CREATE / EDIT POOL SCREEN (NO DIALOG OVERLAY) --- */}
       {subScreen === "pool-form" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("overview")}
@@ -1381,7 +1381,7 @@ export const IpPoolsApp: React.FC = () => {
       {/* --- CREATE / EDIT IP SCREEN (NO DIALOG OVERLAY) --- */}
       {subScreen === "ip-form" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("overview")}
@@ -1498,7 +1498,7 @@ export const IpPoolsApp: React.FC = () => {
       {/* --- START WARMUP SCREEN (NO DIALOG OVERLAY) --- */}
       {subScreen === "warmup-form" && (
         <div className="flex-1 flex flex-col bg-[#0a0a0c] overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSubScreen("overview")}

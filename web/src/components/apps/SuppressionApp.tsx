@@ -785,14 +785,14 @@ export const SuppressionApp: React.FC = () => {
       {/* SCREEN: ADD SUPPRESSION (NO DIALOG OVERLAY) */}
       {isAddModalOpen && (
         <div className="absolute inset-0 z-50 bg-[#0a0a0c] flex flex-col overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button onClick={() => setIsAddModalOpen(false)} className="px-2.5 py-1 rounded bg-[#18191a] hover:bg-[#23252a] text-[#8a8f98] hover:text-[#f7f8f8] text-xs transition-colors cursor-pointer">← Back to Suppressions</button>
               <span className="text-[#62666d]">/</span>
               <span className="font-semibold text-sm text-[#f7f8f8] flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-red-500" /> Add Suppression Entry</span>
             </div>
           </div>
-          <div className="max-w-xl mx-auto w-full p-6"><div className="w-full rounded-2xl bg-[#14161a] border border-[#2b2d33] p-6 shadow-2xl space-y-4">
+          <div className="max-w-xl mx-auto w-full p-6"><div className="w-full rounded-xl bg-[#14161a] border border-[#2b2d33] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-red-500" />
@@ -890,14 +890,14 @@ export const SuppressionApp: React.FC = () => {
       {/* SCREEN: SIMULATE ISP BOUNCE (NO DIALOG OVERLAY) */}
       {isSimulateModalOpen && (
         <div className="absolute inset-0 z-50 bg-[#0a0a0c] flex flex-col overflow-y-auto">
-          <div className="px-5 py-3 bg-[#0f1011] border-b border-[#23252a] flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#0e0f12] border-b border-[#23252a] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button onClick={() => setIsSimulateModalOpen(false)} className="px-2.5 py-1 rounded bg-[#18191a] hover:bg-[#23252a] text-[#8a8f98] hover:text-[#f7f8f8] text-xs transition-colors cursor-pointer">← Back to Suppressions</button>
               <span className="text-[#62666d]">/</span>
               <span className="font-semibold text-sm text-[#f7f8f8] flex items-center gap-2"><Activity className="w-4 h-4 text-amber-500" /> Simulate ISP Bounce & RFC Processing</span>
             </div>
           </div>
-          <div className="max-w-xl mx-auto w-full p-6"><div className="w-full rounded-2xl bg-[#14161a] border border-[#2b2d33] p-6 shadow-2xl space-y-4">
+          <div className="max-w-xl mx-auto w-full p-6"><div className="w-full rounded-xl bg-[#14161a] border border-[#2b2d33] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                 <Activity className="w-4 h-4 text-amber-500" />

@@ -1,5 +1,5 @@
-# MailOps KumoMTA Outbound Sources & Multi-IP Pools Configuration
-# Generated: 2026-12-10T20:40:40Z
+# ZEVARG KumoMTA Outbound Sources & Multi-IP Pools Configuration
+# Generated: 2026-12-17T22:16:36Z
 
 [source."default"]
 source_address = "0.0.0.0"

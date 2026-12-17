@@ -45,6 +45,16 @@ export async function fetchSystemStatus() {
   return res.json();
 }
 
+export async function fetchBusinessConfig(): Promise<{
+  business_name: string;
+  include_mta_label: boolean;
+  enable_tenants: boolean;
+}> {
+  const res = await fetch(`${API_BASE}/api/v1/system/business-config`);
+  if (!res.ok) throw new Error("Failed to fetch business config");
+  return res.json();
+}
+
 export async function fetchNotifications() {
   let headers: Record<string, string> = {};
   if (typeof window !== "undefined") {
@@ -785,9 +795,59 @@ export interface CampaignPayload {
   enable_branding?: boolean;
 }
 
+export interface CampaignRecipientStat {
+  message_id: string;
+  email: string;
+  sender: string;
+  status: string;
+  is_opened: boolean;
+  open_count: number;
+  click_count: number;
+  sent_at: string;
+  opened_at?: string;
+  clicked_at?: string;
+  response?: string;
+}
+
+export interface CampaignTimelineBucket {
+  label: string;
+  sent: number;
+  delivered: number;
+  opened: number;
+  failed: number;
+}
+
+export interface CampaignAnalytics {
+  campaign_id: string;
+  campaign_name: string;
+  status: string;
+  total_recipients: number;
+  sent: number;
+  delivered: number;
+  opened: number;
+  clicked: number;
+  failed: number;
+  deferred: number;
+  delivery_rate: number;
+  open_rate: number;
+  click_rate: number;
+  bounce_rate: number;
+  timeline: CampaignTimelineBucket[];
+  recipients: CampaignRecipientStat[];
+}
+
 export async function fetchCampaigns() {
   const res = await fetch(`${API_BASE}/api/v1/campaigns`);
   if (!res.ok) throw new Error("Failed to fetch campaigns");
+  return res.json();
+}
+
+export async function fetchCampaignAnalytics(campaignId: string): Promise<CampaignAnalytics> {
+  const res = await fetch(`${API_BASE}/api/v1/campaigns/${encodeURIComponent(campaignId)}/analytics`);
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "Failed to fetch campaign analytics");
+  }
   return res.json();
 }
 

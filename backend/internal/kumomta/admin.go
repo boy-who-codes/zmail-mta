@@ -55,7 +55,7 @@ type AdminClient struct {
 func NewAdminClient() *AdminClient {
 	endpoint := os.Getenv("KUMO_HTTP_URL")
 	if endpoint == "" {
-		endpoint = "http://hawkmta-mta:8000"
+		endpoint = "http://zevarg-mta:8000"
 	}
 	return &AdminClient{
 		baseURL: strings.TrimRight(endpoint, "/"),

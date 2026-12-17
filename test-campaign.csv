@@ -1,0 +1,5 @@
+email,name,ice_breaker,text
+rahul@zekea.me,Rahul,"Saw your recent work on email deliverability infrastructure at Zekea.","Quick test from ZEVARG to verify inbox placement, DKIM signing, and custom variable rendering."
+rahulsinhaoff@gmail.com,Rahul Sinha,"Hope your week is going smoothly—wanted to drop a quick note.","Testing Gmail primary tab delivery and dynamic template personalization for our upcoming rollout."
+zekea@outlook.in,Zekea Team,"Reaching out to check how Outlook.in handles our warmed-up IP pool.","Checking Outlook delivery speed, SPF/DMARC alignment, and clean HTML formatting."
+rahulsinhaoff@outlook.com,Rahul Off,"Congrats on getting the new outbound pipeline running smoothly.","Final test row to confirm Outlook.com inbox landing and custom variable substitution."

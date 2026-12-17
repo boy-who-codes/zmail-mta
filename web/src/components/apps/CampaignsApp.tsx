@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   fetchCampaigns,
+  fetchCampaignAnalytics,
+  CampaignAnalytics,
   addCampaign,
   updateCampaign,
   deleteCampaign,
@@ -32,6 +35,7 @@ import {
   fetchComplianceConfig,
   updateComplianceConfig,
   ComplianceConfig,
+  fetchBusinessConfig,
 } from "../../lib/api";
 import {
   parseSpintax,
@@ -43,6 +47,7 @@ import { Template } from "../../types/os";
 import { WorkflowsApp } from "./WorkflowsApp";
 import { useWindowManager } from "../../context/WindowManagerContext";
 import { SelectAddButton } from "../ui/SelectAddButton";
+import { AreaLineChart, DonutPieChart } from "../ui/ModernCharts";
 
 import {
   Send,
@@ -94,6 +99,13 @@ import {
   StopCircle,
   FileSpreadsheet,
   ArrowRight,
+  Download,
+  BarChart3,
+  MousePointerClick,
+  RefreshCw,
+  Maximize2,
+  Code,
+  Type,
 } from "lucide-react";
 
 export interface CampaignItem {
@@ -119,9 +131,14 @@ export interface CampaignItem {
   steps?: any[];
 }
 
-export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "workflows" }> = ({
+export const CampaignsApp: React.FC<{
+  initialMode?: "campaigns" | "cadence" | "workflows";
+  initialCampaignId?: string;
+}> = ({
   initialMode = "campaigns",
+  initialCampaignId,
 }) => {
+  const router = useRouter();
   const { openApp } = useWindowManager();
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -139,6 +156,69 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
     setActionNotice(msg);
     setTimeout(() => setActionNotice(null), 5000);
   };
+
+  const loadCampaignAnalytics = useCallback(async (campaignId: string) => {
+    if (!campaignId) return;
+    setAnalyticsLoading(true);
+    try {
+      const data = await fetchCampaignAnalytics(campaignId);
+      setAnalytics(data);
+    } catch {
+      setAnalytics(null);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }, []);
+
+  const exportAnalyticsCSV = () => {
+    if (!analytics) return;
+    const sanitizeCSV = (val: unknown) => {
+      const str = String(val ?? "");
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = [
+      "Email",
+      "Sender",
+      "Status",
+      "Opened",
+      "Open Count",
+      "Click Count",
+      "Sent At",
+      "Opened At",
+      "SMTP Response",
+    ];
+    const rows = analytics.recipients.map((r) => [
+      sanitizeCSV(r.email),
+      sanitizeCSV(r.sender),
+      sanitizeCSV(r.status),
+      sanitizeCSV(r.is_opened ? "Yes" : "No"),
+      sanitizeCSV(r.open_count),
+      sanitizeCSV(r.click_count),
+      sanitizeCSV(r.sent_at),
+      sanitizeCSV(r.opened_at || ""),
+      sanitizeCSV(r.response || ""),
+    ]);
+    const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(analytics.campaign_name || analytics.campaign_id).replace(/[^a-zA-Z0-9_-]+/g, "_")}_analytics.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  useEffect(() => {
+    if (initialCampaignId && campaigns.length > 0) {
+      const match = campaigns.find((c) => c.id === initialCampaignId);
+      if (match) {
+        setActiveCampaign(match);
+        setScreenView("inspect");
+        loadCampaignAnalytics(match.id);
+      }
+    }
+  }, [initialCampaignId, campaigns, loadCampaignAnalytics]);
 
   const loadDependencies = async () => {
     try {
@@ -163,6 +243,16 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
         setSystemSettings(sysSet);
         if (sysSet.company_address) setFormCompanyAddress(sysSet.company_address);
       }
+      fetchBusinessConfig()
+        .then((cfg) => {
+          if (cfg) {
+            if (cfg.business_name) setBusinessName(cfg.business_name);
+            const allowLabel = Boolean(cfg.include_mta_label);
+            setIncludeMTALabel(allowLabel);
+            setFormEnableBranding(allowLabel);
+          }
+        })
+        .catch(() => {});
       if (mbPoolList && mbPoolList.length > 0 && !selectedPoolId) {
         setSelectedPoolId(mbPoolList[0].id);
         setSelectedStrategy(mbPoolList[0].strategy);
@@ -270,9 +360,42 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
   const [formCustomFooter, setFormCustomFooter] = useState("");
   const [formUnsubURL, setFormUnsubURL] = useState("");
   const [formUnsubText, setFormUnsubText] = useState("Click here to unsubscribe or update preferences");
+  const [formTrackOpens, setFormTrackOpens] = useState(true);
+  const [formTrackClicks, setFormTrackClicks] = useState(true);
+  const [formTrackingDomain, setFormTrackingDomain] = useState("");
+
+  // Campaign Analytics Detail State
+  const [analytics, setAnalytics] = useState<CampaignAnalytics | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsFilter, setAnalyticsFilter] = useState<"all" | "opened" | "delivered" | "failed">("all");
+
+  // HTML / Rendered / Text Editor + Big Modal State
+  const [bodyEditorMode, setBodyEditorMode] = useState<"html" | "rendered" | "text">("html");
+  const [isEditorExpanded, setIsEditorExpanded] = useState(false);
+  const bodyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const insertTokenAtCursor = (token: string) => {
+    const snippet = `{{${token}}}`;
+    const el = bodyTextareaRef.current;
+    if (el && (bodyEditorMode === "html" || bodyEditorMode === "text")) {
+      const start = el.selectionStart ?? formBody.length;
+      const end = el.selectionEnd ?? formBody.length;
+      const next = formBody.slice(0, start) + snippet + formBody.slice(end);
+      setFormBody(next);
+      requestAnimationFrame(() => {
+        el.focus();
+        const pos = start + snippet.length;
+        el.setSelectionRange(pos, pos);
+      });
+    } else {
+      setFormBody((prev) => `${prev}${prev && !prev.endsWith(" ") && !prev.endsWith("\n") ? " " : ""}${snippet}`);
+    }
+  };
   const [formCompanyAddress, setFormCompanyAddress] = useState("100 Enterprise Way, Suite 400, San Francisco, CA 94107");
   const [formEnableOneClick, setFormEnableOneClick] = useState(true);
-  const [formEnableBranding, setFormEnableBranding] = useState(true);
+  const [formEnableBranding, setFormEnableBranding] = useState(false);
+  const [includeMTALabel, setIncludeMTALabel] = useState(false);
+  const [businessName, setBusinessName] = useState("ZEVARG");
   const [showAdvancedControls, setShowAdvancedControls] = useState(false);
   const [showComplianceStudio, setShowComplianceStudio] = useState(false);
   const [complianceCfg, setComplianceCfg] = useState<ComplianceConfig | null>(null);
@@ -512,6 +635,28 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
     return Array.from(set);
   }, [contacts]);
 
+  // Available template tokens (built-in + CSV headers + contact custom_fields)
+  const availableTokens = useMemo(() => {
+    const set = new Set<string>([
+      "first_name",
+      "company",
+      "email",
+      "sender_name",
+      "unsubscribe_url",
+    ]);
+    csvImportVars.forEach((v) => {
+      if (v) set.add(v);
+    });
+    contacts.forEach((c: any) => {
+      if (c?.custom_fields && typeof c.custom_fields === "object") {
+        Object.keys(c.custom_fields).forEach((k) => {
+          if (k) set.add(k);
+        });
+      }
+    });
+    return Array.from(set);
+  }, [csvImportVars, contacts]);
+
   // Compute final recipients array based on mode
   const finalRecipients = useMemo(() => {
     if (recipientMode === "custom") {
@@ -563,6 +708,13 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
     setFormBody(
       "<h2>Hello {{first_name | 'Operator'}},</h2>\n<p>We are delighted to share our infrastructure benchmark update from {{company | 'ZEVARG'}}.</p>\n<p><a href=\"#\">Confirm Delivery Pipeline &rarr;</a></p>"
     );
+    setFormCustomFooter("");
+    setFormUnsubText("Click here to unsubscribe or update preferences");
+    setFormUnsubURL("");
+    setFormCompanyAddress("");
+    setFormTrackOpens(true);
+    setFormTrackClicks(true);
+    setFormTrackingDomain(primaryDomain !== "your-domain.com" ? primaryDomain : "");
     setFormSchedule("immediate");
     setScreenView("create");
   };
@@ -588,6 +740,16 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
     }
 
     setFormBody(c.bodyHtml || c.bodyPreview);
+    const rawC = c as any;
+    setFormCustomFooter(rawC.custom_footer_html || "");
+    setFormUnsubText(rawC.unsubscribe_text || "Click here to unsubscribe or update preferences");
+    setFormUnsubURL(rawC.unsubscribe_url || "");
+    setFormCompanyAddress(rawC.company_address || "");
+    if (typeof rawC.enable_branding === "boolean") setFormEnableBranding(rawC.enable_branding);
+    if (typeof rawC.enable_one_click === "boolean") setFormEnableOneClick(rawC.enable_one_click);
+    setFormTrackOpens(rawC.track_opens !== false);
+    setFormTrackClicks(rawC.track_clicks !== false);
+    setFormTrackingDomain(rawC.tracking_domain || "");
     setTimelineSteps(c.steps || []);
     setFormSchedule(c.status === "scheduled" ? "scheduled" : "immediate");
     setScreenView("edit");
@@ -714,6 +876,9 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
         company_address: formCompanyAddress,
         enable_one_click: formEnableOneClick,
         enable_branding: formEnableBranding,
+        track_opens: formTrackOpens,
+        track_clicks: formTrackClicks,
+        tracking_domain: formTrackingDomain.trim() || undefined,
       });
 
       if (formSchedule === "immediate" && created.id) {
@@ -755,6 +920,15 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
         recipients: finalRecipients,
         template_id: formTemplateId || undefined,
         steps: timelineSteps,
+        custom_footer_html: formCustomFooter,
+        unsubscribe_url: formUnsubURL,
+        unsubscribe_text: formUnsubText,
+        company_address: formCompanyAddress,
+        enable_one_click: formEnableOneClick,
+        enable_branding: formEnableBranding,
+        track_opens: formTrackOpens,
+        track_clicks: formTrackClicks,
+        tracking_domain: formTrackingDomain.trim() || undefined,
       });
       showNotice(`Campaign "${formName}" updated successfully!`);
       setScreenView("list");
@@ -787,7 +961,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
   });
 
   return (
-    <div className="flex flex-col h-full bg-[#08090c] text-xs select-none font-sans">
+    <div className="flex flex-col h-full bg-[#08090b] text-xs select-none font-sans">
       {/* Toast Notice */}
       {actionNotice && (
         <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-lg bg-[#14161d] border border-white/[0.35] shadow-2xl shadow-black text-[#f7f8f8] flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
@@ -798,18 +972,18 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
       {/* SCREEN VIEW 1: CREATE / EDIT CAMPAIGN (FULL IN-WINDOW SCREEN) */}
       {screenView === "create" || screenView === "edit" ? (
-        <div className="flex-1 flex flex-col overflow-hidden bg-[#0a0b0e]">
+        <div className="flex-1 flex flex-col overflow-hidden bg-[#08090b]">
           {/* Top Bar */}
-          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e1015] border-b border-[#20242e] shrink-0">
+          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setScreenView("list")}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1e2a] border border-[#262c3b] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1e2a] border border-[#23252a] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Campaigns</span>
               </button>
-              <div className="h-4 w-px bg-[#262c3b]" />
+              <div className="h-4 w-px bg-[#23252a]" />
               <div className="flex items-center gap-2">
                 <span className="text-[#8a8f98]">Campaign Operations</span>
                 <span className="text-[#62666d]">/</span>
@@ -823,14 +997,14 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               <button
                 type="button"
                 onClick={() => setShowPlaybookModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1f2433] border border-[#262c3b] text-xs text-[#fcfdff] font-semibold transition-all shadow-sm cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#23252a] border border-[#23252a] text-xs text-[#fcfdff] font-semibold transition-all shadow-sm cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Sequence Playbooks ({playbooks.length})</span>
               </button>
               <button
                 onClick={() => setScreenView("list")}
-                className="px-3 py-1.5 rounded-lg text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141720]"
+                className="px-3 py-1.5 rounded-lg text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141518]"
               >
                 Cancel
               </button>
@@ -849,7 +1023,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
           </div>
 
           {/* Unified Timeline Studio Status Header */}
-          <div className="flex items-center justify-between px-6 py-2 bg-[#0c0d12] border-b border-[#1b1e26] text-xs">
+          <div className="flex items-center justify-between px-6 py-2 bg-[#0b0c0f] border-b border-[#1b1e26] text-xs">
             <div className="flex items-center gap-2 text-[#a0a6b5]">
               <span className="w-2 h-2 rounded-full bg-[#27a644]" />
               <span className="font-semibold text-white">Unified Timeline Studio</span>
@@ -867,9 +1041,9 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
           {/* Form + Preview 2-Column Grid */}
           <div className="flex-1 flex overflow-hidden">
             {/* Left Column: Configuration Controls */}
-            <div className="w-1/2 p-6 overflow-y-auto space-y-5 border-r border-[#20242e]">
+            <div className="w-1/2 p-6 overflow-y-auto space-y-5 border-r border-[#23252a]">
               {/* CARD 1: SENDER IDENTITY & ROTATION ENGINE */}
-              <div className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-4">
+              <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-sm text-[#f7f8f8] flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-[#181d27] border border-[#2b3342] flex items-center justify-center text-[11px] font-mono text-[#fcfdff]">
@@ -892,7 +1066,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       placeholder="e.g. Q4 Enterprise Security Benchmark Report"
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                      className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -904,7 +1078,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       placeholder="[Q4-Outbound]"
                       value={formCategoryTag}
                       onChange={(e) => setFormCategoryTag(e.target.value)}
-                      className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
+                      className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -914,7 +1088,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   <label className="text-[11px] font-semibold text-[#8a8f98] block mb-2 uppercase tracking-wider font-mono">
                     Sender Selection Mode
                   </label>
-                  <div className="grid grid-cols-2 gap-3 p-1 rounded-xl bg-[#141720] border border-[#232733]">
+                  <div className="grid grid-cols-2 gap-3 p-1 rounded-xl bg-[#141518] border border-[#23252a]">
                     <button
                       type="button"
                       onClick={() => setSenderMode("pool")}
@@ -944,7 +1118,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
                 {/* MODE A: MAILBOX POOL (AUTO-ROTATE) */}
                 {senderMode === "pool" ? (
-                  <div className="p-4 rounded-xl bg-[#12141c] border border-[#222736] space-y-3">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#222736] space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="text-[11px] font-semibold text-white block mb-1">
@@ -954,7 +1128,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           <select
                             value={selectedPoolId}
                             onChange={(e) => setSelectedPoolId(e.target.value)}
-                            className="flex-1 min-w-0 bg-[#181b24] border border-[#2a3040] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
+                            className="flex-1 min-w-0 bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
                           >
                             {mailboxPools.length === 0 && (
                               <option value="" disabled>No mailbox pools — click + to add</option>
@@ -980,7 +1154,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         <select
                           value={selectedStrategy}
                           onChange={(e) => setSelectedStrategy(e.target.value)}
-                          className="w-full bg-[#181b24] border border-[#2a3040] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
+                          className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-white font-mono focus:border-white/40 focus:outline-none"
                         >
                           <option value="least_utilized">Least Utilized (% of Daily Quota)</option>
                           <option value="round_robin">Pure Round Robin</option>
@@ -1026,7 +1200,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           placeholder="e.g. Acme Ops"
                           value={formFromName}
                           onChange={(e) => setFormFromName(e.target.value)}
-                          className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                          className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                         />
                       </div>
 
@@ -1039,7 +1213,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           placeholder="e.g. news@yourdomain.com"
                           value={formFromEmail}
                           onChange={(e) => setFormFromEmail(e.target.value)}
-                          className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
+                          className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1059,7 +1233,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                 setFormReplyTo(`replies@${dom}`);
                               }
                             }}
-                            className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                            className="flex-1 min-w-0 bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                           >
                             <option value="">{domains.length === 0 ? "No domains — click + to add" : "Choose Domain..."}</option>
                             {domains.map((d) => (
@@ -1084,7 +1258,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           <select
                             value={formIPPool}
                             onChange={(e) => setFormIPPool(e.target.value)}
-                            className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                            className="flex-1 min-w-0 bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                           >
                             <option value="default">Default Pool (Round-Robin)</option>
                             {ipPools.map((p) => (
@@ -1119,7 +1293,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   </button>
 
                   {showAdvancedControls && (
-                    <div className="mt-3 p-3.5 rounded-xl bg-[#12141c] border border-[#202533] space-y-3 animate-fadeIn">
+                    <div className="mt-3 p-3.5 rounded-xl bg-[#0e0f12] border border-[#202533] space-y-3 animate-fadeIn">
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="text-[10px] font-mono text-[#8a8f98]">Custom Reply-To Email</label>
@@ -1128,7 +1302,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             value={formReplyTo}
                             onChange={(e) => setFormReplyTo(e.target.value)}
                             placeholder="replies@growth.company.com"
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1138,7 +1312,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             value={formReturnPath}
                             onChange={(e) => setFormReturnPath(e.target.value)}
                             placeholder="bounces.company.com"
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                       </div>
@@ -1150,7 +1324,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             type="time"
                             value={formSendWindowStart}
                             onChange={(e) => setFormSendWindowStart(e.target.value)}
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1159,7 +1333,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             type="time"
                             value={formSendWindowEnd}
                             onChange={(e) => setFormSendWindowEnd(e.target.value)}
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1167,7 +1341,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           <select
                             value={formSendDays}
                             onChange={(e: any) => setFormSendDays(e.target.value)}
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           >
                             <option value="business_days">Mon - Fri Only</option>
                             <option value="all_days">All 7 Days</option>
@@ -1182,7 +1356,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             type="number"
                             value={formJitterMin}
                             onChange={(e) => setFormJitterMin(Number(e.target.value))}
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1191,7 +1365,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             type="number"
                             value={formJitterMax}
                             onChange={(e) => setFormJitterMax(Number(e.target.value))}
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                         <div>
@@ -1200,7 +1374,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             type="number"
                             value={formDailyCap}
                             onChange={(e) => setFormDailyCap(Number(e.target.value))}
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                         </div>
                       </div>
@@ -1210,7 +1384,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               </div>
 
               {/* CARD 2: AUDIENCE & RECIPIENTS TARGET (3 MODES) */}
-              <div className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-4">
+              <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-sm text-[#f7f8f8] flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-[#181d27] border border-[#2b3342] flex items-center justify-center text-[11px] font-mono text-[#fcfdff]">
@@ -1224,11 +1398,11 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 </div>
 
                 {/* Upload CSV with Custom {{variables}} */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#10131b] border border-[#232733]">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#10131b] border border-[#23252a]">
                   <div className="text-[11px] text-[#8a8f98]">
                     Upload a CSV to import leads &amp; use any column header as <code className="text-[#fcfdff] font-mono">{"{{column_name}}"}</code>
                   </div>
-                  <label className="px-2.5 py-1.5 rounded-lg bg-[#181c26] hover:bg-[#232836] border border-[#2d3344] text-[11px] font-medium text-[#fcfdff] flex items-center gap-1.5 cursor-pointer">
+                  <label className="px-2.5 py-1.5 rounded-lg bg-[#141518] hover:bg-[#232836] border border-[#2d3344] text-[11px] font-medium text-[#fcfdff] flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3.5 h-3.5 text-[#3b9eff]" />
                     <span>{isImportingCampaignCSV ? "Importing..." : "Import CSV"}</span>
                     <input
@@ -1241,17 +1415,38 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         if (!file) return;
                         try {
                           setIsImportingCampaignCSV(true);
+                          const rawText = await file.text();
+                          const firstLine = rawText.split(/\r?\n/)[0] || "";
+                          const clientHeaders = firstLine
+                            .replace(/^\uFEFF/, "")
+                            .split(",")
+                            .map((h) =>
+                              h
+                                .trim()
+                                .replace(/^"|"$/g, "")
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, "_")
+                                .replace(/^_+|_+$/g, "")
+                            )
+                            .filter(Boolean);
+
                           const res = await importContactsCSV(file);
                           if (Array.isArray(res.emails) && res.emails.length > 0) {
                             setRecipientMode("custom");
                             setCustomEmailsText(res.emails.join(", "));
                           }
-                          if (Array.isArray(res.variables)) {
-                            setCsvImportVars(res.variables);
+                          const mergedVars = Array.from(
+                            new Set([
+                              ...(Array.isArray(res.variables) ? res.variables : []),
+                              ...clientHeaders,
+                            ])
+                          );
+                          if (mergedVars.length > 0) {
+                            setCsvImportVars(mergedVars);
                           }
                           const latestContacts = await fetchContacts().catch(() => []);
                           setContacts(latestContacts);
-                          showNotice(`Imported ${res.imported} leads from CSV`);
+                          showNotice(`Imported ${res.imported} leads from CSV (${mergedVars.length} variables)`);
                         } catch (err: any) {
                           showNotice(err?.message || "CSV import failed");
                         } finally {
@@ -1271,7 +1466,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         key={v}
                         type="button"
                         onClick={() => setFormBody((prev) => `${prev}${prev ? " " : ""}{{${v}}}`)}
-                        className="px-2 py-0.5 rounded bg-[#181c26] hover:bg-[#262c3b] border border-[#2d3344] text-[10px] font-mono text-[#3b9eff] cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-[#141518] hover:bg-[#23252a] border border-[#2d3344] text-[10px] font-mono text-[#3b9eff] cursor-pointer"
                       >
                         {`{{${v}}}`}
                       </button>
@@ -1280,7 +1475,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 )}
 
                 {/* Recipient Mode Tabs */}
-                <div className="flex items-center gap-1 bg-[#141720] p-1 rounded-xl border border-[#232733]">
+                <div className="flex items-center gap-1 bg-[#141518] p-1 rounded-xl border border-[#23252a]">
                   <button
                     type="button"
                     onClick={() => setRecipientMode("custom")}
@@ -1338,7 +1533,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       value={customEmailsText}
                       onChange={(e) => setCustomEmailsText(e.target.value)}
                       placeholder="lead1@acme.com&#10;cto@enterprise.io&#10;sarah.connor@cloudscale.net"
-                      className="w-full bg-[#141720] border border-[#262c3b] rounded-xl p-3 text-xs font-mono text-[#f7f8f8] focus:border-white/40/60 focus:outline-none leading-relaxed"
+                      className="w-full bg-[#141518] border border-[#23252a] rounded-xl p-3 text-xs font-mono text-[#f7f8f8] focus:border-white/40/60 focus:outline-none leading-relaxed"
                     />
                   </div>
                 )}
@@ -1354,7 +1549,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           placeholder="Search contacts by name, email, or company..."
                           value={contactSearch}
                           onChange={(e) => setContactSearch(e.target.value)}
-                          className="w-full bg-[#141720] border border-[#262c3b] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#62666d] focus:outline-none focus:border-white/40"
+                          className="w-full bg-[#141518] border border-[#23252a] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#62666d] focus:outline-none focus:border-white/40"
                         />
                       </div>
                       <button
@@ -1372,7 +1567,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       </button>
                     </div>
 
-                    <div className="max-h-48 overflow-y-auto divide-y divide-[#181b24] border border-[#20242e] rounded-xl bg-[#12141c]">
+                    <div className="max-h-48 overflow-y-auto divide-y divide-[#141518] border border-[#23252a] rounded-xl bg-[#0e0f12]">
                       {filteredContacts.length === 0 ? (
                         <div className="p-4 text-center text-xs text-[#62666d]">No contacts found</div>
                       ) : (
@@ -1382,7 +1577,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           return (
                             <label
                               key={id}
-                              className="flex items-center gap-3 p-2.5 hover:bg-[#181c26] cursor-pointer text-xs"
+                              className="flex items-center gap-3 p-2.5 hover:bg-[#141518] cursor-pointer text-xs"
                             >
                               <input
                                 type="checkbox"
@@ -1424,7 +1619,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                           selectedTag === "all"
                             ? "bg-[#fcfdff] text-black border-white/40 font-semibold"
-                            : "bg-[#141720] text-[#8a8f98] border-[#262c3b] hover:text-white"
+                            : "bg-[#141518] text-[#8a8f98] border-[#23252a] hover:text-white"
                         }`}
                       >
                         All Subscribed ({contacts.length})
@@ -1437,7 +1632,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
                             selectedTag === tag
                               ? "bg-[#fcfdff] text-black border-white/40 font-semibold"
-                              : "bg-[#141720] text-[#8a8f98] border-[#262c3b] hover:text-white"
+                              : "bg-[#141518] text-[#8a8f98] border-[#23252a] hover:text-white"
                           }`}
                         >
                           {tag}
@@ -1449,7 +1644,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               </div>
 
               {/* CARD 3: TEMPLATES, EMAIL CONTENT & COMPLIANCE */}
-              <div className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-4">
+              <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-sm text-[#f7f8f8] flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-[#181d27] border border-[#2b3342] flex items-center justify-center text-[11px] font-mono text-[#fcfdff]">
@@ -1461,7 +1656,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 </div>
 
                 {/* Template Selector Dropdown */}
-                <div className="bg-[#141722] p-3 rounded-xl border border-[#252a39] space-y-2">
+                <div className="bg-[#141518] p-3 rounded-xl border border-[#252a39] space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-semibold text-white flex items-center gap-1.5">
                       <FileCode2 className="w-3.5 h-3.5 text-[#fcfdff]" />
@@ -1473,7 +1668,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     <select
                       value={formTemplateId}
                       onChange={(e) => handleSelectTemplate(e.target.value)}
-                      className="flex-1 min-w-0 bg-[#0d0e14] border border-[#2a3040] rounded-lg px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
+                      className="flex-1 min-w-0 bg-[#0d0e14] border border-[#23252a] rounded-lg px-3 py-2 text-xs text-white focus:border-white/40 focus:outline-none"
                     >
                       <option value="">(None - Custom Blank Email)</option>
                       {templates.map((t) => (
@@ -1499,32 +1694,80 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     placeholder="e.g. 2026 Deliverability Index for {{company}}"
                     value={formSubject}
                     onChange={(e) => setFormSubject(e.target.value)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-medium text-[#8a8f98]">
-                      Message Body (HTML with Dynamic Tokens &amp; Spintax)
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-[#62666d]">Tokens:</span>
-                      {["first_name", "company", "email", "sender_name", "unsubscribe_url"].map((tag) => (
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <label className="text-[11px] font-medium text-[#8a8f98]">
+                        Message Body
+                      </label>
+                      <div className="flex items-center bg-[#0e0f12] p-0.5 rounded-lg border border-[#23252a] text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() => setBodyEditorMode("html")}
+                          className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                            bodyEditorMode === "html" ? "bg-[#23252a] text-[#fcfdff]" : "text-[#8a8f98] hover:text-[#fcfdff]"
+                          }`}
+                        >
+                          <Code className="w-3 h-3" />
+                          <span>HTML</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBodyEditorMode("rendered")}
+                          className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                            bodyEditorMode === "rendered" ? "bg-[#23252a] text-[#fcfdff]" : "text-[#8a8f98] hover:text-[#fcfdff]"
+                          }`}
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>Rendered</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBodyEditorMode("text")}
+                          className={`px-2 py-0.5 rounded-md flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                            bodyEditorMode === "text" ? "bg-[#23252a] text-[#fcfdff]" : "text-[#8a8f98] hover:text-[#fcfdff]"
+                          }`}
+                        >
+                          <Type className="w-3 h-3" />
+                          <span>Text</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      <span className="text-[10px] text-[#62666d] whitespace-nowrap">Tokens:</span>
+                      {availableTokens.map((tag) => (
                         <button
                           key={tag}
                           type="button"
-                          onClick={() => setFormBody((prev) => prev + ` {{${tag}}}`)}
-                          className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#181b24] text-[#fcfdff] hover:bg-[#202532] cursor-pointer"
+                          onClick={() => insertTokenAtCursor(tag)}
+                          className={`text-[10px] font-mono px-1.5 py-0.5 rounded whitespace-nowrap shrink-0 cursor-pointer ${
+                            csvImportVars.includes(tag)
+                              ? "bg-[#162033] text-[#3b9eff] border border-[#2b4269] hover:bg-[#1e2c45]"
+                              : "bg-[#141518] text-[#fcfdff] hover:bg-[#202532]"
+                          }`}
                         >
                           {`{{${tag}}}`}
                         </button>
                       ))}
+                      <button
+                        type="button"
+                        onClick={() => setIsEditorExpanded(true)}
+                        className="px-2 py-0.5 rounded bg-[#141518] hover:bg-[#23293a] border border-[#2d3344] text-[10px] text-[#fcfdff] flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                        title="Open Big HTML & Live Render Modal"
+                      >
+                        <Maximize2 className="w-3 h-3 text-[#3b9eff]" />
+                        <span>Expand</span>
+                      </button>
                     </div>
                   </div>
 
                   {/* Spintax Controls in Broadcast Modal */}
-                  <div className="p-2.5 rounded-lg bg-[#0e1017] border border-[#1d222e] mb-2 space-y-1.5">
+                  <div className="p-2.5 rounded-lg bg-[#0e0f12] border border-[#1d222e] mb-2 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[10px] text-[#8a8f98] font-semibold flex items-center gap-1">
@@ -1560,7 +1803,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           key={p.label}
                           type="button"
                           onClick={() => setFormBody((prev) => prev + (prev.endsWith("\n") || prev === "" ? "" : " ") + p.snippet)}
-                          className="px-1.5 py-0.5 rounded bg-[#12151e] hover:bg-[#1a202d] border border-[#23293a] text-[10px] text-[#fcfdff] font-mono cursor-pointer"
+                          className="px-1.5 py-0.5 rounded bg-[#141518] hover:bg-[#1a202d] border border-[#23293a] text-[10px] text-[#fcfdff] font-mono cursor-pointer"
                         >
                           + {p.label}
                         </button>
@@ -1568,13 +1811,205 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     </div>
                   </div>
 
-                  <textarea
-                    rows={7}
-                    value={formBody}
-                    onChange={(e) => setFormBody(e.target.value)}
-                    placeholder="Compose body with {Spintax|Phrasing} and {{variables}}..."
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none resize-none leading-relaxed"
-                  />
+                  {bodyEditorMode === "html" ? (
+                    <textarea
+                      ref={bodyTextareaRef}
+                      rows={8}
+                      value={formBody}
+                      onChange={(e) => setFormBody(e.target.value)}
+                      placeholder="Compose HTML body with {Spintax|Phrasing} and {{variables}}..."
+                      className="w-full bg-[#141518] border border-[#23252a] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none resize-y leading-relaxed"
+                    />
+                  ) : bodyEditorMode === "rendered" ? (
+                    <div className="w-full min-h-[200px] max-h-[360px] overflow-y-auto bg-white text-[#111827] border border-[#23252a] rounded-xl p-4 text-xs leading-relaxed">
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: replaceVariables(
+                            parseSpintax(formBody, String(spintaxSeed)),
+                            (() => {
+                              const firstEmail = finalRecipients[0];
+                              const matched = contacts.find((c: any) =>
+                                firstEmail ? c.email?.toLowerCase() === firstEmail.toLowerCase() : true
+                              );
+                              return {
+                                first_name: matched?.name || "Rahul",
+                                name: matched?.name || "Rahul",
+                                email: matched?.email || firstEmail || "recipient@example.com",
+                                company: matched?.company || "Zekea",
+                                sender_name: formFromName || "ZEVARG Team",
+                                unsubscribe_url: formUnsubURL || "https://example.com/unsubscribe",
+                                ...(matched?.custom_fields || {}),
+                              };
+                            })()
+                          ),
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <textarea
+                      ref={bodyTextareaRef}
+                      rows={8}
+                      value={formBody.replace(/<[^>]+>/g, "")}
+                      onChange={(e) => setFormBody(e.target.value)}
+                      placeholder="Compose plain text body with {{variables}}..."
+                      className="w-full bg-[#141518] border border-[#23252a] rounded-xl p-3 text-xs text-[#f7f8f8] font-sans focus:border-white/40/60 focus:outline-none resize-y leading-relaxed"
+                    />
+                  )}
+                </div>
+
+                {/* TRACKING & ANALYTICS SETTINGS */}
+                <div className="p-3.5 rounded-xl bg-[#101218] border border-[#23252a] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-semibold text-[#fcfdff] uppercase tracking-wider font-mono">
+                        Tracking &amp; Attribution
+                      </span>
+                      <p className="text-[10px] text-[#8a8f98] mt-0.5">
+                        Enable open pixel and verified link click tracking via your custom tracking domain.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label className="flex items-center justify-between p-2.5 rounded-lg bg-[#141518] border border-[#23252a] cursor-pointer">
+                      <span className="text-xs text-[#d0d6e0]">Track Email Opens</span>
+                      <input
+                        type="checkbox"
+                        checked={formTrackOpens}
+                        onChange={(e) => setFormTrackOpens(e.target.checked)}
+                        className="accent-[#27a644] w-4 h-4 cursor-pointer"
+                      />
+                    </label>
+                    <label className="flex items-center justify-between p-2.5 rounded-lg bg-[#141518] border border-[#23252a] cursor-pointer">
+                      <span className="text-xs text-[#d0d6e0]">Track Link Clicks</span>
+                      <input
+                        type="checkbox"
+                        checked={formTrackClicks}
+                        onChange={(e) => setFormTrackClicks(e.target.checked)}
+                        className="accent-[#27a644] w-4 h-4 cursor-pointer"
+                      />
+                    </label>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-mono text-[#8a8f98]">
+                      Tracking Domain (e.g. track.yourdomain.com — leave blank to use primary domain)
+                    </label>
+                    <input
+                      type="text"
+                      value={formTrackingDomain}
+                      onChange={(e) => setFormTrackingDomain(e.target.value)}
+                      placeholder="track.yourdomain.com"
+                      className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* DEDICATED CAMPAIGN FOOTER EDITOR */}
+                <div className="p-3.5 rounded-xl bg-[#101218] border border-[#23252a] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-semibold text-[#fcfdff] uppercase tracking-wider font-mono">
+                        Email Footer Editor
+                      </span>
+                      <p className="text-[10px] text-[#8a8f98] mt-0.5">
+                        Customize the footer appended to every email in this campaign.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormCustomFooter(
+                            "<p>Sent by {{sender_name}} · Reply anytime or manage preferences below.</p>"
+                          )
+                        }
+                        className="px-2 py-1 rounded-md bg-[#141518] hover:bg-[#23252a] border border-[#23252a] text-[10px] text-[#d0d6e0] whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        + Outreach Preset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormCustomFooter("")}
+                        className="px-2 py-1 rounded-md bg-[#141518] hover:bg-[#23252a] border border-[#23252a] text-[10px] text-[#8a8f98] whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-mono text-[#8a8f98]">Custom Footer HTML</label>
+                    <textarea
+                      rows={2}
+                      value={formCustomFooter}
+                      onChange={(e) => setFormCustomFooter(e.target.value)}
+                      placeholder="<p>Thanks, {{sender_name}} — You received this because we thought it was relevant.</p>"
+                      className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg p-2.5 text-xs text-white font-mono focus:outline-none resize-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[10px] font-mono text-[#8a8f98]">Unsubscribe Link Text</label>
+                      <input
+                        type="text"
+                        value={formUnsubText}
+                        onChange={(e) => setFormUnsubText(e.target.value)}
+                        placeholder="Click here to unsubscribe or update preferences"
+                        className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-mono text-[#8a8f98]">Custom Unsubscribe URL (Optional)</label>
+                      <input
+                        type="text"
+                        value={formUnsubURL}
+                        onChange={(e) => setFormUnsubURL(e.target.value)}
+                        placeholder="https://yourdomain.com/unsubscribe"
+                        className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-mono text-[#8a8f98]">
+                      Physical Postal Address (CAN-SPAM)
+                    </label>
+                    <input
+                      type="text"
+                      value={formCompanyAddress}
+                      onChange={(e) => setFormCompanyAddress(e.target.value)}
+                      placeholder="100 Enterprise Way, Suite 400, San Francisco, CA 94107"
+                      className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                    />
+                  </div>
+
+                  {includeMTALabel && (
+                    <label className="flex items-center gap-2 cursor-pointer text-[11px] text-[#d0d6e0]">
+                      <input
+                        type="checkbox"
+                        checked={formEnableBranding}
+                        onChange={(e) => setFormEnableBranding(e.target.checked)}
+                        className="accent-white"
+                      />
+                      <span>Show &quot;Delivered via {businessName}&quot; attribution</span>
+                    </label>
+                  )}
+
+                  {(formCustomFooter || formUnsubText || formCompanyAddress || (includeMTALabel && formEnableBranding)) && (
+                    <div className="p-2.5 rounded-lg bg-[#0a0b0f] border border-[#1d2029] text-[11px] text-[#8a8f98] space-y-1">
+                      <div className="text-[9px] font-mono uppercase text-[#62666d]">Footer Preview</div>
+                      {formCustomFooter && (
+                        <div className="text-[#d0d6e0]" dangerouslySetInnerHTML={{ __html: formCustomFooter }} />
+                      )}
+                      <div>
+                        <span className="underline text-[#fcfdff]">{formUnsubText || "Unsubscribe"}</span>
+                      </div>
+                      {formCompanyAddress && <div className="text-[10px] text-[#62666d]">{formCompanyAddress}</div>}
+                      {includeMTALabel && formEnableBranding && (
+                        <div className="text-[10px] text-[#62666d]">Delivered via {businessName}</div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* COLLAPSIBLE COMPLIANCE & LEGAL FOOTER STUDIO */}
@@ -1592,9 +2027,9 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   </button>
 
                   {showComplianceStudio && (
-                    <div className="mt-3 p-3.5 rounded-xl bg-[#12141c] border border-[#202533] space-y-3 animate-fadeIn">
+                    <div className="mt-3 p-3.5 rounded-xl bg-[#0e0f12] border border-[#202533] space-y-3 animate-fadeIn">
                       {/* Updatable Global Regulations Engine */}
-                      <div className="p-3 rounded-lg bg-[#0a0b10] border border-[#1f2433] space-y-2.5">
+                      <div className="p-3 rounded-lg bg-[#0a0b10] border border-[#23252a] space-y-2.5">
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-semibold text-white">
                             Updatable Compliance Rules &amp; Footer Links
@@ -1617,7 +2052,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         {complianceCfg && (
                           <>
                             <div className="grid grid-cols-2 gap-2 text-[10px]">
-                              <label className="flex items-center justify-between p-2 rounded bg-[#12141c] border border-[#1e222e] cursor-pointer">
+                              <label className="flex items-center justify-between p-2 rounded bg-[#0e0f12] border border-[#23252a] cursor-pointer">
                                 <span className="text-[#d0d6e0]">Auto-Inject Footer Links</span>
                                 <input
                                   type="checkbox"
@@ -1626,7 +2061,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                   className="accent-[#27a644]"
                                 />
                               </label>
-                              <label className="flex items-center justify-between p-2 rounded bg-[#12141c] border border-[#1e222e] cursor-pointer">
+                              <label className="flex items-center justify-between p-2 rounded bg-[#0e0f12] border border-[#23252a] cursor-pointer">
                                 <span className="text-[#d0d6e0]">Enforce RFC 8058 One-Click</span>
                                 <input
                                   type="checkbox"
@@ -1644,7 +2079,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                   type="text"
                                   value={complianceCfg.subscribe_label}
                                   onChange={(e) => setComplianceCfg({ ...complianceCfg, subscribe_label: e.target.value })}
-                                  className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[11px] text-white focus:outline-none"
+                                  className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded px-2 py-1 text-[11px] text-white focus:outline-none"
                                 />
                               </div>
                               <div>
@@ -1653,7 +2088,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                   type="text"
                                   value={complianceCfg.privacy_portal_label}
                                   onChange={(e) => setComplianceCfg({ ...complianceCfg, privacy_portal_label: e.target.value })}
-                                  className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[11px] text-white focus:outline-none"
+                                  className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded px-2 py-1 text-[11px] text-white focus:outline-none"
                                 />
                               </div>
                               <div>
@@ -1662,14 +2097,14 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                   type="email"
                                   value={complianceCfg.grievance_officer_email}
                                   onChange={(e) => setComplianceCfg({ ...complianceCfg, grievance_officer_email: e.target.value })}
-                                  className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[11px] text-white font-mono focus:outline-none"
+                                  className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded px-2 py-1 text-[11px] text-white font-mono focus:outline-none"
                                 />
                               </div>
                             </div>
 
                             <div className="space-y-1.5">
                               {complianceCfg.rules.map((rule, idx) => (
-                                <div key={rule.id} className="flex items-center justify-between gap-2 p-2 rounded bg-[#12141c] border border-[#1e222e] text-[10px]">
+                                <div key={rule.id} className="flex items-center justify-between gap-2 p-2 rounded bg-[#0e0f12] border border-[#23252a] text-[10px]">
                                   <div className="min-w-0 flex-1">
                                     <span className="font-mono text-[#ff2e88] mr-1.5">[{rule.regulation}]</span>
                                     <span className="text-[#f7f8f8] font-medium">{rule.label}</span>
@@ -1710,14 +2145,14 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                 value={newRuleReg}
                                 onChange={(e) => setNewRuleReg(e.target.value)}
                                 placeholder="Regulation (e.g. UK PECR)"
-                                className="w-36 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[10px] text-white focus:outline-none"
+                                className="w-36 bg-[#141518] border border-[#23252a] rounded px-2 py-1 text-[10px] text-white focus:outline-none"
                               />
                               <input
                                 type="text"
                                 value={newRuleLabel}
                                 onChange={(e) => setNewRuleLabel(e.target.value)}
                                 placeholder="New compliance rule requirement..."
-                                className="flex-1 bg-[#181b24] border border-[#2a3040] rounded px-2 py-1 text-[10px] text-white focus:outline-none"
+                                className="flex-1 bg-[#141518] border border-[#23252a] rounded px-2 py-1 text-[10px] text-white focus:outline-none"
                               />
                               <button
                                 type="button"
@@ -1740,7 +2175,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                   setNewRuleReg("");
                                   setNewRuleLabel("");
                                 }}
-                                className="px-2.5 py-1 rounded bg-[#1f2433] hover:bg-[#2a3145] border border-[#343b52] text-white text-[10px] font-medium cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-[#23252a] hover:bg-[#2a3145] border border-[#343b52] text-white text-[10px] font-medium cursor-pointer"
                               >
                                 + Add Rule
                               </button>
@@ -1749,10 +2184,10 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#0e1016] border border-[#1b1f2b]">
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#0e0f12] border border-[#1b1f2b]">
                         <div>
-                          <div className="text-xs font-semibold text-white">RFC 8058 One-Click List-Unsubscribe Header</div>
-                          <div className="text-[10px] text-[#8a8f98]">Mandatory for Google &amp; Yahoo primary inbox delivery post-2024.</div>
+                          <div className="text-xs font-semibold text-white">One-Click Unsubscribe Support</div>
+                          <div className="text-[11px] text-[#8a8f98]">Required by Gmail &amp; Yahoo for primary inbox delivery.</div>
                         </div>
                         <input
                           type="checkbox"
@@ -1760,65 +2195,6 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           onChange={(e) => setFormEnableOneClick(e.target.checked)}
                           className="accent-[#27a644] w-4 h-4 cursor-pointer"
                         />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-[10px] font-mono text-[#8a8f98]">Unsubscribe Link Copy</label>
-                          <input
-                            type="text"
-                            value={formUnsubText}
-                            onChange={(e) => setFormUnsubText(e.target.value)}
-                            placeholder="Click here to unsubscribe or update preferences"
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[10px] font-mono text-[#8a8f98]">Custom Unsubscribe Web URL (Optional)</label>
-                          <input
-                            type="text"
-                            value={formUnsubURL}
-                            onChange={(e) => setFormUnsubURL(e.target.value)}
-                            placeholder="https://yourdomain.com/unsubscribe"
-                            className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="text-[10px] font-mono text-[#8a8f98]">
-                          Mandatory CAN-SPAM Physical Postal Street Address
-                        </label>
-                        <input
-                          type="text"
-                          value={formCompanyAddress}
-                          onChange={(e) => setFormCompanyAddress(e.target.value)}
-                          placeholder="100 Enterprise Way, Suite 400, San Francisco, CA 94107"
-                          className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-[10px] font-mono text-[#8a8f98]">Custom Legal Footer HTML (Optional)</label>
-                        <textarea
-                          rows={2}
-                          value={formCustomFooter}
-                          onChange={(e) => setFormCustomFooter(e.target.value)}
-                          placeholder="<p>Confidential enterprise communication. To modify preferences, click above.</p>"
-                          className="w-full mt-1 bg-[#181b24] border border-[#2a3040] rounded-lg p-2 text-xs text-white font-mono focus:outline-none resize-none"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between pt-1">
-                        <label className="flex items-center gap-2 cursor-pointer text-[11px] text-[#d0d6e0]">
-                          <input
-                            type="checkbox"
-                            checked={formEnableBranding}
-                            onChange={(e) => setFormEnableBranding(e.target.checked)}
-                            className="accent-white"
-                          />
-                          <span>Show "Delivered via ZEVARG High-Velocity MTA" attribution</span>
-                        </label>
                       </div>
                     </div>
                   )}
@@ -1828,7 +2204,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               {/* TIMELINE CONNECTOR & AUTOMATED FOLLOW-UP STEPS */}
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-px h-6 bg-gradient-to-b from-[#20242e] to-white/40 ml-6" />
+                  <div className="w-px h-6 bg-gradient-to-b from-[#23252a] to-white/40 ml-6" />
                   <span className="text-[10px] font-mono text-[#fcfdff] uppercase tracking-wider font-semibold">
                     &darr; Automated Cadence Timeline
                   </span>
@@ -1837,7 +2213,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 {timelineSteps.map((step, idx) => (
                   <div
                     key={step.id || idx}
-                    className="p-5 rounded-2xl bg-[#0e1015] border border-white/[0.2] space-y-4 relative shadow-lg shadow-black/40 animate-fadeIn"
+                    className="p-5 rounded-xl bg-[#0e0f12] border border-white/[0.2] space-y-4 relative shadow-lg shadow-black/40 animate-fadeIn"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -1855,7 +2231,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           const updated = timelineSteps.filter((_, sIdx) => sIdx !== idx);
                           setTimelineSteps(updated);
                         }}
-                        className="p-1 rounded-lg bg-[#141720] hover:bg-rose-950/40 text-[#8a8f98] hover:text-rose-400 transition-colors text-xs"
+                        className="p-1 rounded-lg bg-[#141518] hover:bg-rose-950/40 text-[#8a8f98] hover:text-rose-400 transition-colors text-xs"
                         title="Remove Step"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1887,7 +2263,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                               updated[idx].delay_days = val;
                               setTimelineSteps(updated);
                             }}
-                            className="w-16 bg-[#141720] border border-[#262c3b] rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none"
+                            className="w-16 bg-[#141518] border border-[#23252a] rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none"
                           />
                           <span className="text-xs text-[#d0d6e0]">Days later</span>
                         </div>
@@ -1902,7 +2278,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             updated[idx].send_days = e.target.value;
                             setTimelineSteps(updated);
                           }}
-                          className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none"
+                          className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none"
                         >
                           <option value="business_days">Business Days Only (Mon-Fri)</option>
                           <option value="all_days">All 7 Days</option>
@@ -1918,7 +2294,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             updated[idx].trigger_condition = e.target.value;
                             setTimelineSteps(updated);
                           }}
-                          className="w-full mt-1 bg-[#141720] border border-[#262c3b] rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none"
+                          className="w-full mt-1 bg-[#141518] border border-[#23252a] rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:outline-none"
                         >
                           <option value="no_reply">If No Reply Received (Cold Outreach)</option>
                           <option value="no_open">If Not Opened</option>
@@ -1929,7 +2305,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     </div>
 
                     {/* THREADING TOGGLE */}
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-[#141720] border border-[#222736]">
+                    <div className="flex items-center justify-between p-2 rounded-lg bg-[#141518] border border-[#222736]">
                       <label className="flex items-center gap-2 text-xs text-[#d0d6e0] cursor-pointer">
                         <input
                           type="checkbox"
@@ -1962,7 +2338,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                 updated[idx].body_html += ` {{${tag}}}`;
                                 setTimelineSteps(updated);
                               }}
-                              className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#181b24] text-[#fcfdff] hover:bg-[#202532] cursor-pointer"
+                              className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#141518] text-[#fcfdff] hover:bg-[#202532] cursor-pointer"
                             >
                               {`{{${tag}}}`}
                             </button>
@@ -1977,7 +2353,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           updated[idx].body_html = e.target.value;
                           setTimelineSteps(updated);
                         }}
-                        className="w-full bg-[#141720] border border-[#262c3b] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none resize-none leading-relaxed"
+                        className="w-full bg-[#141518] border border-[#23252a] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none resize-none leading-relaxed"
                       />
                     </div>
                   </div>
@@ -2006,7 +2382,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       setTimelineSteps([...timelineSteps, newStep]);
                       setPreviewStepNumber(newStepNum);
                     }}
-                    className="w-full py-3 rounded-2xl border-2 border-dashed border-[#262c3b] hover:border-white/40/60 bg-[#0e1015]/60 hover:bg-[#141720] text-xs font-semibold text-[#fcfdff] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-3 rounded-xl border-2 border-dashed border-[#23252a] hover:border-white/40/60 bg-[#0e0f12]/60 hover:bg-[#141518] text-xs font-semibold text-[#fcfdff] flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>+ Add Automated Follow-up Step (Timeline Step {timelineSteps.length + 2})</span>
@@ -2015,7 +2391,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               </div>
 
               {/* CARD 4: DISPATCH SCHEDULE */}
-              <div className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-3">
+              <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
                 <span className="text-[11px] font-semibold text-[#8a8f98] uppercase tracking-wider font-mono">
                   Dispatch Schedule
                 </span>
@@ -2046,7 +2422,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
             {/* Right Column: Live Recipient Email Preview */}
             <div className="w-1/2 p-6 flex flex-col bg-[#07080b]">
-              <div className="flex items-center justify-between pb-3 border-b border-[#20242e] mb-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#23252a] mb-4">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-[#fcfdff]" />
                   <span className="text-[10px] font-semibold uppercase tracking-wider font-mono text-[#8a8f98]">
@@ -2056,7 +2432,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
                 <div className="flex items-center gap-2">
                   {/* Step Selector for Preview */}
-                  <div className="flex items-center bg-[#141720] rounded-lg p-0.5 border border-[#262c3b] text-[10px] font-mono">
+                  <div className="flex items-center bg-[#141518] rounded-lg p-0.5 border border-[#23252a] text-[10px] font-mono">
                     <button
                       type="button"
                       onClick={() => setPreviewStepNumber(1)}
@@ -2085,12 +2461,12 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   </div>
 
                   {/* Device Switcher */}
-                  <div className="flex items-center bg-[#141720] rounded-lg p-0.5 border border-[#262c3b] text-[11px]">
+                  <div className="flex items-center bg-[#141518] rounded-lg p-0.5 border border-[#23252a] text-[11px]">
                     <button
                       onClick={() => setPreviewDevice("desktop")}
                       className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors ${
                         previewDevice === "desktop"
-                          ? "bg-[#1f2433] text-[#f7f8f8] font-medium"
+                          ? "bg-[#23252a] text-[#f7f8f8] font-medium"
                           : "text-[#8a8f98] hover:text-[#f7f8f8]"
                       }`}
                     >
@@ -2101,7 +2477,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       onClick={() => setPreviewDevice("mobile")}
                       className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors ${
                         previewDevice === "mobile"
-                          ? "bg-[#1f2433] text-[#f7f8f8] font-medium"
+                          ? "bg-[#23252a] text-[#f7f8f8] font-medium"
                           : "text-[#8a8f98] hover:text-[#f7f8f8]"
                       }`}
                     >
@@ -2135,12 +2511,12 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
               {/* Email Simulated Frame */}
               <div
-                className={`mx-auto rounded-2xl bg-[#0f1118] border border-[#222735] shadow-2xl overflow-hidden flex flex-col flex-1 ${
+                className={`mx-auto rounded-xl bg-[#0e0f12] border border-[#23252a] shadow-2xl overflow-hidden flex flex-col flex-1 ${
                   previewDevice === "mobile" ? "max-w-sm w-full" : "w-full"
                 }`}
               >
                 {/* Simulated Header */}
-                <div className="p-4 border-b border-[#20242e] bg-[#141722] space-y-2">
+                <div className="p-4 border-b border-[#23252a] bg-[#141518] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-[#f7f8f8] truncate max-w-[320px]">
                       {previewStepNumber === 1
@@ -2185,7 +2561,28 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 <div className="p-5 flex-1 overflow-auto text-xs text-[#d0d6e0] leading-relaxed whitespace-pre-wrap font-sans space-y-4">
                   {previewStepNumber === 1 ? (
                     formBody ? (
-                      <div dangerouslySetInnerHTML={{ __html: parseSpintax(formBody, String(spintaxSeed)) }} />
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: replaceVariables(
+                            parseSpintax(formBody, String(spintaxSeed)),
+                            (() => {
+                              const firstEmail = finalRecipients[0];
+                              const matched = contacts.find((c: any) =>
+                                firstEmail ? c.email?.toLowerCase() === firstEmail.toLowerCase() : true
+                              );
+                              return {
+                                first_name: matched?.name || "Rahul",
+                                name: matched?.name || "Rahul",
+                                email: matched?.email || firstEmail || "recipient@example.com",
+                                company: matched?.company || "Zekea",
+                                sender_name: formFromName || "ZEVARG Team",
+                                unsubscribe_url: formUnsubURL || "https://example.com/unsubscribe",
+                                ...(matched?.custom_fields || {}),
+                              };
+                            })()
+                          ),
+                        }}
+                      />
                     ) : (
                       "Select a template or start typing message body to see preview..."
                     )
@@ -2193,7 +2590,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     /* Threaded Reply Simulation */
                     <div className="space-y-4">
                       {/* Active Reply Body */}
-                      <div className="p-3.5 rounded-xl bg-[#141722] border border-white/[0.2] space-y-2">
+                      <div className="p-3.5 rounded-xl bg-[#141518] border border-white/[0.2] space-y-2">
                         <div className="text-[10px] font-mono text-[#fcfdff] font-semibold flex items-center gap-1">
                           <CornerDownRight className="w-3 h-3" /> Step {previewStepNumber} Threaded Reply Body:
                         </div>
@@ -2222,27 +2619,32 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   </div>
                 </div>
 
-                {/* Simulated Footer */}
-                <div className="p-3 border-t border-[#20242e] bg-[#11131a] text-[10px] text-[#62666d] flex items-center justify-between">
-                  <span>Delivered via ZEVARG High-Velocity MTA &bull; IP Pool: {formIPPool}</span>
-                  <span className="underline cursor-pointer">One-Click Unsubscribe (RFC 8058)</span>
-                </div>
+                {/* Simulated Footer (Only shown when MTA attribution is enabled) */}
+                {formEnableBranding && (
+                  <div className="p-3 border-t border-[#23252a] bg-[#0e0f12] text-[11px] text-[#8a8f98] flex items-center justify-between">
+                    <span>Delivered via ZEVARG</span>
+                    <span className="underline cursor-pointer">One-Click Unsubscribe</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
       ) : screenView === "inspect" && activeCampaign ? (
-        <div className="flex-1 flex flex-col overflow-hidden bg-[#0a0b0e]">
-          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e1015] border-b border-[#20242e] shrink-0">
+        <div className="flex-1 min-h-0 h-full flex flex-col overflow-hidden bg-[#08090b]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => setScreenView("list")}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1e2a] border border-[#262c3b] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                onClick={() => {
+                  setScreenView("list");
+                  router.push("/campaigns");
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1e2a] border border-[#23252a] text-[#d0d6e0] hover:text-[#f7f8f8] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>
               </button>
-              <div className="h-4 w-px bg-[#262c3b]" />
+              <div className="h-4 w-px bg-[#23252a]" />
               <div>
                 <h2 className="font-bold text-sm text-[#f7f8f8]">{activeCampaign.name}</h2>
                 <p className="text-[10px] text-[#8a8f98] font-mono">ID: {activeCampaign.id}</p>
@@ -2251,8 +2653,28 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
             <div className="flex items-center gap-2">
               <button
-                onClick={(e) => handleDispatch(activeCampaign, e)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white text-[#0a0a0c] font-bold text-xs shadow-md transition-all cursor-pointer"
+                type="button"
+                onClick={() => loadCampaignAnalytics(activeCampaign.id)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1e2a] border border-[#23252a] text-xs font-medium text-[#d0d6e0] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
+                <span>Refresh</span>
+              </button>
+              <button
+                type="button"
+                onClick={exportAnalyticsCSV}
+                disabled={!analytics || analytics.recipients.length === 0}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1e2a] border border-[#23252a] text-xs font-medium text-[#fcfdff] whitespace-nowrap shrink-0 transition-colors disabled:opacity-40 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#3b9eff]" />
+                <span>Export CSV</span>
+              </button>
+              <button
+                onClick={async (e) => {
+                  await handleDispatch(activeCampaign, e);
+                  await loadCampaignAnalytics(activeCampaign.id);
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white text-[#0a0a0c] font-bold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Dispatch Broadcast Now</span>
@@ -2260,51 +2682,219 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
             </div>
           </div>
 
-          <div className="flex-1 p-6 overflow-y-auto space-y-6 max-w-5xl mx-auto w-full">
-            {/* Meta Cards Grid */}
-            <div className="grid grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e]">
-                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Status</span>
-                <p className="text-base font-bold text-white capitalize mt-1">{activeCampaign.status}</p>
+          <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-6 max-w-6xl mx-auto w-full">
+            {/* KPI Analytics Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+                <div className="flex items-center justify-between text-[11px] text-[#8a8f98]">
+                  <span>Dispatched</span>
+                  <Send className="w-3.5 h-3.5 text-[#d0d6e0]" />
+                </div>
+                <p className="font-display text-2xl text-[#fcfdff] mt-1.5 font-mono tabular-nums">
+                  {analytics?.sent ?? activeCampaign.sentCount ?? 0}
+                </p>
+                <p className="text-[10px] text-[#62666d] mt-0.5">
+                  of {analytics?.total_recipients ?? activeCampaign.recipientCount} target(s)
+                </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e]">
-                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Total Recipients</span>
-                <p className="text-base font-bold text-[#fcfdff] mt-1">{activeCampaign.recipientCount}</p>
+
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+                <div className="flex items-center justify-between text-[11px] text-[#8a8f98]">
+                  <span>Delivered</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#27a644]" />
+                </div>
+                <p className="font-display text-2xl text-[#27a644] mt-1.5 font-mono tabular-nums">
+                  {analytics?.delivered ?? 0}
+                </p>
+                <p className="text-[10px] text-[#8a8f98] mt-0.5 font-mono">
+                  {(analytics?.delivery_rate ?? 0).toFixed(1)}% rate
+                </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e]">
-                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">From Address</span>
-                <p className="text-xs font-mono text-zinc-300 truncate mt-1">{activeCampaign.fromEmail}</p>
+
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+                <div className="flex items-center justify-between text-[11px] text-[#8a8f98]">
+                  <span>Opened</span>
+                  <Eye className="w-3.5 h-3.5 text-[#3b9eff]" />
+                </div>
+                <p className="font-display text-2xl text-[#3b9eff] mt-1.5 font-mono tabular-nums">
+                  {analytics?.opened ?? 0}
+                </p>
+                <p className="text-[10px] text-[#8a8f98] mt-0.5 font-mono">
+                  {(analytics?.open_rate ?? 0).toFixed(1)}% open rate
+                </p>
               </div>
-              <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e]">
-                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Egress Pool</span>
-                <p className="text-xs font-mono text-emerald-400 mt-1">{activeCampaign.ipPool || "default"}</p>
+
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+                <div className="flex items-center justify-between text-[11px] text-[#8a8f98]">
+                  <span>Clicked</span>
+                  <MousePointerClick className="w-3.5 h-3.5 text-[#ffc53d]" />
+                </div>
+                <p className="font-display text-2xl text-[#ffc53d] mt-1.5 font-mono tabular-nums">
+                  {analytics?.clicked ?? 0}
+                </p>
+                <p className="text-[10px] text-[#8a8f98] mt-0.5 font-mono">
+                  {(analytics?.click_rate ?? 0).toFixed(1)}% CTR
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a]">
+                <div className="flex items-center justify-between text-[11px] text-[#8a8f98]">
+                  <span>Failed / Bounced</span>
+                  <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                </div>
+                <p className="font-display text-2xl text-red-400 mt-1.5 font-mono tabular-nums">
+                  {analytics?.failed ?? 0}
+                </p>
+                <p className="text-[10px] text-[#8a8f98] mt-0.5 font-mono">
+                  {(analytics?.bounce_rate ?? 0).toFixed(1)}% bounce
+                </p>
               </div>
             </div>
 
-            {/* Recipient Details */}
-            <div className="p-5 rounded-xl bg-[#11131a] border border-[#20242e] space-y-3">
-              <h4 className="font-bold text-xs uppercase tracking-wider text-white">Target Recipients</h4>
-              {activeCampaign.recipients && activeCampaign.recipients.length > 0 ? (
-                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
-                  {activeCampaign.recipients.map((r, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 rounded bg-[#181c26] text-zinc-300 font-mono text-[11px] border border-[#262c3b]"
+            {/* Graphs: Donut Breakdown + Gradient Area Line Chart */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#fcfdff] flex items-center gap-1.5">
+                    <BarChart3 className="w-3.5 h-3.5 text-[#d0d6e0]" />
+                    Delivery &amp; Engagement Breakdown
+                  </span>
+                  <span className="text-[11px] font-mono text-[#8a8f98]">
+                    {activeCampaign.fromEmail}
+                  </span>
+                </div>
+                <DonutPieChart
+                  centerValue={`${(analytics?.open_rate ?? 0).toFixed(0)}%`}
+                  centerLabel="Open Rate"
+                  slices={[
+                    { label: "Opened", value: analytics?.opened ?? 0, color: "#3b9eff" },
+                    {
+                      label: "Delivered (Unopened)",
+                      value: Math.max(0, (analytics?.delivered ?? 0) - (analytics?.opened ?? 0)),
+                      color: "#27a644",
+                    },
+                    { label: "Failed / Bounced", value: analytics?.failed ?? 0, color: "#eb5757" },
+                  ]}
+                />
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#fcfdff] flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5 text-[#27a644]" />
+                    Delivery &amp; Open Trend
+                  </span>
+                  <span className="text-[11px] font-mono text-[#8a8f98]">UTC</span>
+                </div>
+                <AreaLineChart
+                  data={
+                    analytics && analytics.timeline.length > 0
+                      ? analytics.timeline.map((b) => ({
+                          label: b.label,
+                          primary: b.delivered,
+                          secondary: b.opened,
+                        }))
+                      : [
+                          { label: "Start", primary: 0, secondary: 0 },
+                          { label: "Now", primary: analytics?.delivered ?? 0, secondary: analytics?.opened ?? 0 },
+                        ]
+                  }
+                  primaryLabel="Delivered"
+                  secondaryLabel="Opened"
+                  primaryColor="#27a644"
+                  secondaryColor="#3b9eff"
+                  yAxisLabel="Messages"
+                  xAxisLabel="Time (UTC)"
+                  height={128}
+                />
+              </div>
+            </div>
+
+            {/* Per-Recipient Status & Engagement Table */}
+            <div className="rounded-xl bg-[#0e0f12] border border-[#23252a] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#23252a] flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-semibold text-xs text-[#fcfdff]">
+                  Recipient Delivery &amp; Open Log ({analytics?.recipients.length ?? 0})
+                </h4>
+                <div className="flex items-center gap-1">
+                  {(["all", "opened", "delivered", "failed"] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setAnalyticsFilter(f)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium capitalize whitespace-nowrap shrink-0 cursor-pointer ${
+                        analyticsFilter === f
+                          ? "bg-[#fcfdff] text-[#010102]"
+                          : "bg-[#141518] text-[#8a8f98] hover:text-[#fcfdff]"
+                      }`}
                     >
-                      {r}
-                    </span>
+                      {f}
+                    </button>
                   ))}
                 </div>
-              ) : (
-                <p className="text-xs text-zinc-500">Audience: {activeCampaign.audience}</p>
-              )}
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#1d1f24] text-[10px] font-mono uppercase text-[#8a8f98] bg-[#111318]">
+                      <th className="py-2.5 px-4">Recipient</th>
+                      <th className="py-2.5 px-4">Sender</th>
+                      <th className="py-2.5 px-4">Status</th>
+                      <th className="py-2.5 px-4">Opens</th>
+                      <th className="py-2.5 px-4">Clicks</th>
+                      <th className="py-2.5 px-4">SMTP Response</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1a1c22]">
+                    {(analytics?.recipients || [])
+                      .filter((r) => {
+                        if (analyticsFilter === "opened") return r.is_opened;
+                        if (analyticsFilter === "delivered") return r.status === "delivered" || r.status === "waiting_to_send";
+                        if (analyticsFilter === "failed") return r.status === "bounced" || r.status === "failed";
+                        return true;
+                      })
+                      .map((r) => (
+                        <tr key={r.message_id} className="hover:bg-[#14161c]">
+                          <td className="py-2.5 px-4 font-mono text-[#fcfdff]">{r.email}</td>
+                          <td className="py-2.5 px-4 font-mono text-[#8a8f98]">{r.sender}</td>
+                          <td className="py-2.5 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-mono uppercase ${
+                                r.is_opened
+                                  ? "bg-[#3b9eff]/15 text-[#3b9eff]"
+                                  : r.status === "bounced" || r.status === "failed"
+                                  ? "bg-red-500/15 text-red-400"
+                                  : "bg-[#27a644]/15 text-[#27a644]"
+                              }`}
+                            >
+                              {r.is_opened ? "opened" : r.status}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-4 font-mono text-[#d0d6e0]">{r.open_count}</td>
+                          <td className="py-2.5 px-4 font-mono text-[#d0d6e0]">{r.click_count}</td>
+                          <td className="py-2.5 px-4 font-mono text-[11px] text-[#8a8f98] max-w-xs truncate">
+                            {r.response || "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    {(!analytics || analytics.recipients.length === 0) && (
+                      <tr>
+                        <td colSpan={6} className="py-8 px-4 text-center text-xs text-[#62666d]">
+                          No dispatch events recorded for this campaign yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             {/* Content Preview */}
-            <div className="p-5 rounded-xl bg-[#11131a] border border-[#20242e] space-y-2">
+            <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
               <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Subject Line</span>
               <p className="text-sm font-semibold text-white">{activeCampaign.subject}</p>
-              <div className="mt-3 p-4 rounded-lg bg-[#0c0d12] border border-[#1e222c] text-xs text-zinc-300 font-mono whitespace-pre-wrap">
+              <div className="mt-3 p-4 rounded-lg bg-[#0b0c0f] border border-[#23252a] text-xs text-zinc-300 font-mono whitespace-pre-wrap">
                 {activeCampaign.bodyPreview}
               </div>
             </div>
@@ -2313,18 +2903,18 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
       ) : (
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Universal Mode Switcher Bar */}
-          <div className="flex items-center justify-between px-5 py-2.5 bg-[#0a0b0e] border-b border-[#1e222c] shrink-0">
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#06070a] border border-[#1a1e28]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2.5 bg-[#08090b] border-b border-[#23252a] shrink-0">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-[#06070a] border border-[#23252a] overflow-x-auto scrollbar-none max-w-full">
               <button
                 type="button"
                 onClick={() => setAppMode("campaigns")}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   appMode === "campaigns"
-                    ? "bg-[#fcfdff] text-[#0a0a0c] shadow-md shadow-black/70"
+                    ? "bg-[#fcfdff] text-[#0a0a0c]"
                     : "text-[#8a8f98] hover:text-[#f7f8f8]"
                 }`}
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5 shrink-0" />
                 <span>Mass Broadcast Campaigns</span>
               </button>
 
@@ -2334,33 +2924,33 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   setAppMode("cadence");
                   loadCadenceData();
                 }}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   appMode === "cadence"
-                    ? "bg-[#fcfdff] text-[#0a0a0c] shadow-md shadow-black/70"
+                    ? "bg-[#fcfdff] text-[#0a0a0c]"
                     : "text-[#8a8f98] hover:text-[#f7f8f8]"
                 }`}
               >
-                <GitCommit className="w-3.5 h-3.5" />
+                <GitCommit className="w-3.5 h-3.5 shrink-0" />
                 <span>Multi-Step Drip Cadence</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setAppMode("workflows")}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   appMode === "workflows"
-                    ? "bg-[#fcfdff] text-[#0a0a0c] shadow-md shadow-black/70"
+                    ? "bg-[#fcfdff] text-[#0a0a0c]"
                     : "text-[#8a8f98] hover:text-[#f7f8f8]"
                 }`}
               >
-                <Zap className="w-3.5 h-3.5" />
+                <Zap className="w-3.5 h-3.5 shrink-0" />
                 <span>Sequence Workflows (Studio)</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#11131a] border border-[#202532] text-[#8a8f98]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
+            <div className="flex items-center gap-2 text-xs shrink-0">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0e0f12] border border-[#202532] text-[#8a8f98] whitespace-nowrap shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#27a644] shrink-0" />
                 <span>MTA Status: ONLINE</span>
               </span>
             </div>
@@ -2373,9 +2963,9 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
             </div>
           ) : appMode === "cadence" ? (
             /* VIEW: MULTI-STEP DRIP CADENCE STUDIO */
-            <div className="flex-1 flex flex-col overflow-hidden bg-[#0a0b0e]">
+            <div className="flex-1 flex flex-col overflow-hidden bg-[#08090b]">
               {/* Top Header & Actions Strip */}
-              <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e1015] border-b border-[#20242e] shrink-0">
+              <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-2">
                     <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
@@ -2400,7 +2990,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   <button
                     type="button"
                     onClick={() => setShowCsvModal(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1c2130] border border-[#2a3142] text-xs font-semibold text-[#f7f8f8] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1c2130] border border-[#2a3142] text-xs font-semibold text-[#f7f8f8] transition-colors cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5 text-[#fcfdff]" />
                     <span>Import Leads (CSV)</span>
@@ -2420,7 +3010,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     type="button"
                     onClick={loadCadenceData}
                     disabled={loadingCadence}
-                    className="p-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1e28] border border-[#242936] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#141518] hover:bg-[#23252a] border border-[#242936] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
                     title="Refresh Cadence"
                   >
                     <Activity className={`w-3.5 h-3.5 ${loadingCadence ? "animate-spin" : ""}`} />
@@ -2432,19 +3022,19 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 {/* Metrics Row */}
                 <div className="grid grid-cols-4 gap-4">
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Total Leads Enrolled</span>
                       <p className="text-xl font-bold text-white mt-1">
                         {sequenceStats ? sequenceStats.total_leads : sequenceLeadsList.length}
                       </p>
                     </div>
-                    <div className="w-9 h-9 rounded-xl bg-[#181c26] border border-[#262c3b] flex items-center justify-center text-[#fcfdff]">
+                    <div className="w-9 h-9 rounded-xl bg-[#141518] border border-[#23252a] flex items-center justify-center text-[#fcfdff]">
                       <Users className="w-4 h-4" />
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Active in Cadence</span>
                       <p className="text-xl font-bold text-[#27a644] mt-1">
@@ -2456,7 +3046,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Replies Caught</span>
@@ -2474,7 +3064,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Completed Journey</span>
                       <p className="text-xl font-bold text-[#3b9eff] mt-1">
@@ -2488,7 +3078,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 </div>
 
                 {/* Dynamic Sequence Pipeline Cards & Editor */}
-                <div className="p-5 rounded-2xl bg-[#0d0f15] border border-[#1e2330] space-y-4">
+                <div className="p-5 rounded-xl bg-[#0d0f15] border border-[#1e2330] space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <Layers className="w-4 h-4 text-[#fcfdff]" />
@@ -2500,7 +3090,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             setSelectedSequenceCampaignId(e.target.value);
                             setIsEditingSequence(false);
                           }}
-                          className="bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-white/40"
+                          className="bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1 text-xs font-semibold text-white focus:outline-none focus:border-white/40"
                         >
                           {campaigns.length === 0 && (
                             <option value="" disabled>No campaigns — click + to create</option>
@@ -2545,7 +3135,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             <button
                               type="button"
                               onClick={openSequenceEditor}
-                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141720] hover:bg-[#1c2130] border border-[#262c3b] text-[11px] font-semibold text-[#d0d6e0] transition-colors cursor-pointer"
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141518] hover:bg-[#1c2130] border border-[#23252a] text-[11px] font-semibold text-[#d0d6e0] transition-colors cursor-pointer"
                             >
                               <Edit3 className="w-3 h-3" />
                               <span>Edit Steps</span>
@@ -2567,7 +3157,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   </div>
 
                   {!activeSequenceCampaign ? (
-                    <div className="p-8 rounded-xl bg-[#11131a] border border-dashed border-[#262c3b] text-center space-y-2">
+                    <div className="p-8 rounded-xl bg-[#0e0f12] border border-dashed border-[#23252a] text-center space-y-2">
                       <p className="text-xs text-[#8a8f98]">No campaigns or drip sequences configured yet.</p>
                       <button
                         type="button"
@@ -2586,7 +3176,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       {/* Live Pipeline Flow */}
                       <div className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-1">
                         {/* Step 1: Initial Campaign Touch */}
-                        <div className="min-w-[230px] flex-1 p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
+                        <div className="min-w-[230px] flex-1 p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.08] text-[#fcfdff] font-bold">STEP 1</span>
                             <span className="text-[10px] text-[#8a8f98] font-mono">Day 0 (Initial)</span>
@@ -2622,7 +3212,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                               .reduce((acc: number, s: any) => acc + (Number(s.delay_days) || 0), 0);
                             return (
                               <React.Fragment key={idx}>
-                                <div className="min-w-[125px] flex flex-col items-center justify-center text-center p-2.5 rounded-lg bg-[#0e1017] border border-dashed border-[#262c3b] shrink-0">
+                                <div className="min-w-[125px] flex flex-col items-center justify-center text-center p-2.5 rounded-lg bg-[#0e0f12] border border-dashed border-[#23252a] shrink-0">
                                   <Clock className="w-4 h-4 text-[#8a8f98] mb-1" />
                                   <span className="text-[10px] font-mono text-zinc-300 font-semibold">
                                     Wait {step.delay_days || 0} Day{Number(step.delay_days) === 1 ? "" : "s"}
@@ -2639,7 +3229,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                   <ArrowRight className="w-3.5 h-3.5 text-[#8a8f98] mt-1" />
                                 </div>
 
-                                <div className="min-w-[230px] flex-1 p-4 rounded-xl bg-[#12141c] border border-[#262c3b] space-y-2">
+                                <div className="min-w-[230px] flex-1 p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-2">
                                   <div className="flex items-center justify-between">
                                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#3b9eff]/10 text-[#3b9eff] font-bold">
                                       STEP {idx + 2}
@@ -2676,7 +3266,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
                       {/* Inline Drip Step Editor */}
                       {isEditingSequence && (
-                        <div className="p-4 rounded-xl bg-[#11131a] border border-[#262c3b] space-y-3">
+                        <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
                           <div className="flex items-center justify-between">
                             <h4 className="text-xs font-bold text-white uppercase tracking-wider">
                               Configure Follow-Up Steps ({editingSequenceSteps.length})
@@ -2685,7 +3275,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                               <button
                                 type="button"
                                 onClick={() => setIsEditingSequence(false)}
-                                className="px-2.5 py-1 rounded bg-[#181b24] text-[#8a8f98] hover:text-white text-[11px] cursor-pointer"
+                                className="px-2.5 py-1 rounded bg-[#141518] text-[#8a8f98] hover:text-white text-[11px] cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -2736,7 +3326,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                           next[idx] = { ...next[idx], delay_days: Number(e.target.value) || 1 };
                                           setEditingSequenceSteps(next);
                                         }}
-                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                                        className="w-full bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                                       />
                                     </div>
                                     <div>
@@ -2748,7 +3338,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                           next[idx] = { ...next[idx], trigger_condition: e.target.value as any };
                                           setEditingSequenceSteps(next);
                                         }}
-                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                        className="w-full bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
                                       >
                                         <option value="no_reply">If No Reply (Auto-Halt)</option>
                                         <option value="no_open">If Not Opened</option>
@@ -2765,7 +3355,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                           next[idx] = { ...next[idx], send_days: e.target.value as any };
                                           setEditingSequenceSteps(next);
                                         }}
-                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                        className="w-full bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
                                       >
                                         <option value="business_days">Mon–Fri Only</option>
                                         <option value="all_days">All 7 Days</option>
@@ -2781,7 +3371,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                           next[idx] = { ...next[idx], subject: e.target.value };
                                           setEditingSequenceSteps(next);
                                         }}
-                                        className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                                        className="w-full bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
                                       />
                                     </div>
                                   </div>
@@ -2796,7 +3386,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                         next[idx] = { ...next[idx], body_html: e.target.value };
                                         setEditingSequenceSteps(next);
                                       }}
-                                      className="w-full bg-[#141720] border border-[#262c3b] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
+                                      className="w-full bg-[#141518] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
                                     />
                                   </div>
                                 </div>
@@ -2810,12 +3400,12 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 </div>
 
                 {/* Live Sequence Leads Table */}
-                <div className="rounded-2xl bg-[#0e1015] border border-[#20242e] overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-[#20242e] flex items-center justify-between bg-[#12141c]">
+                <div className="rounded-xl bg-[#0e0f12] border border-[#23252a] overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-[#23252a] flex items-center justify-between bg-[#0e0f12]">
                     <div className="flex items-center gap-2">
                       <Users className="w-4 h-4 text-[#fcfdff]" />
                       <h4 className="font-bold text-xs uppercase tracking-wider text-white">Live Enrolled Leads Progression</h4>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#181d28] text-[#8a8f98] border border-[#262c3b]">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#181d28] text-[#8a8f98] border border-[#23252a]">
                         {sequenceLeadsList.length} Leads Tracked
                       </span>
                     </div>
@@ -2830,7 +3420,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#20242e] bg-[#0c0d12] text-[#8a8f98] font-mono text-[11px]">
+                        <tr className="border-b border-[#23252a] bg-[#0b0c0f] text-[#8a8f98] font-mono text-[11px]">
                           <th className="py-3 px-4">Lead Email / Contact</th>
                           <th className="py-3 px-4">Company</th>
                           <th className="py-3 px-4">Current Step</th>
@@ -2840,7 +3430,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           <th className="py-3 px-4 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#181c26]">
+                      <tbody className="divide-y divide-[#141518]">
                         {sequenceLeadsList.length === 0 ? (
                           <tr>
                             <td colSpan={7} className="text-center py-10 text-[#8a8f98]">
@@ -2849,7 +3439,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                           </tr>
                         ) : (
                           sequenceLeadsList.map((lead) => (
-                            <tr key={lead.id} className="hover:bg-[#12151e]/80 transition-colors">
+                            <tr key={lead.id} className="hover:bg-[#141518]/80 transition-colors">
                               <td className="py-3 px-4">
                                 <div className="font-medium text-white">{lead.first_name ? `${lead.first_name} (${lead.email})` : lead.email}</div>
                                 <div className="text-[10px] text-[#8a8f98] font-mono">Enrolled {new Date(lead.created_at).toLocaleDateString()}</div>
@@ -2888,7 +3478,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                                     Completed
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#181c26] text-[#8a8f98] border border-[#262c3b] font-semibold text-[10px]">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#141518] text-[#8a8f98] border border-[#23252a] font-semibold text-[10px]">
                                     {lead.status}
                                   </span>
                                 )}
@@ -2928,17 +3518,17 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
             /* VIEW C: CAMPAIGNS DIRECTORY LIST */
             <div className="flex-1 flex flex-col overflow-hidden">
               {/* List Header */}
-              <div className="flex items-center justify-between px-5 py-3.5 bg-[#0c0d12] border-b border-[#1f232d] shrink-0">
+              <div className="flex items-center justify-between px-5 py-3.5 bg-[#0b0c0f] border-b border-[#1f232d] shrink-0">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <Send className="w-4 h-4 text-[#fcfdff]" />
                 <span className="font-semibold text-sm text-[#f7f8f8]">Campaign Broadcast Operations</span>
-                <span className="text-[10px] text-[#8a8f98] font-mono px-2 py-0.5 rounded-full bg-[#141720] border border-[#222735]">
+                <span className="text-[10px] text-[#8a8f98] font-mono px-2 py-0.5 rounded-full bg-[#141518] border border-[#23252a]">
                   {campaigns.length} total
                 </span>
               </div>
 
-              <div className="h-4 w-px bg-[#222735] hidden sm:block" />
+              <div className="h-4 w-px bg-[#23252a] hidden sm:block" />
 
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-[#8a8f98] absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -2947,7 +3537,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   placeholder="Search campaigns, audience..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-[#12141c] border border-[#222735] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/[0.35] w-60"
+                  className="bg-[#0e0f12] border border-[#23252a] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/[0.35] w-60"
                 />
               </div>
             </div>
@@ -2978,8 +3568,10 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   onClick={() => {
                     setActiveCampaign(c);
                     setScreenView("inspect");
+                    loadCampaignAnalytics(c.id);
+                    router.push(`/campaigns/${encodeURIComponent(c.id)}`);
                   }}
-                  className="p-4 rounded-2xl bg-[#0e1017] border border-[#1f232f] hover:border-[#384055] hover:bg-[#12151e] transition-all cursor-pointer shadow-lg shadow-black/40 group"
+                  className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] hover:border-[#384055] hover:bg-[#141518] transition-all cursor-pointer shadow-lg shadow-black/40 group"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5 min-w-0 flex-1">
@@ -3016,7 +3608,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0 border-l border-[#1f232f] pl-4">
+                    <div className="flex items-center gap-2 shrink-0 border-l border-[#23252a] pl-4">
                       <button
                         onClick={(e) => handleDispatch(c, e)}
                         title="Dispatch Campaign"
@@ -3028,7 +3620,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       <button
                         onClick={(e) => handleOpenEditScreen(c, e)}
                         title="Edit Campaign"
-                        className="p-2 rounded-lg bg-[#141722] hover:bg-[#1c2130] text-zinc-300 hover:text-white border border-[#242938] transition-all"
+                        className="p-2 rounded-lg bg-[#141518] hover:bg-[#1c2130] text-zinc-300 hover:text-white border border-[#242938] transition-all"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -3060,8 +3652,8 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
       {/* PLAYBOOK DIRECTORY MODAL */}
       {showPlaybookModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0f1117] border border-[#262c3b] shadow-2xl p-6 space-y-5 animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-[#20242e]">
+          <div className="w-full max-w-2xl rounded-xl bg-[#0f1117] border border-[#23252a] shadow-2xl p-6 space-y-5 animate-scaleUp">
+            <div className="flex items-center justify-between pb-3 border-b border-[#23252a]">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
                   <BookOpen className="w-4 h-4" />
@@ -3085,7 +3677,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
               {playbooks.map((pb) => (
                 <div
                   key={pb.id}
-                  className="p-4 rounded-xl bg-[#12141c] border border-[#222736] hover:border-white/[0.25] transition-all flex items-start justify-between gap-4"
+                  className="p-4 rounded-xl bg-[#0e0f12] border border-[#222736] hover:border-white/[0.25] transition-all flex items-start justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -3120,7 +3712,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       setShowPlaybookModal(false);
                       showNotice(`Loaded sequence playbook: "${pb.name}"`);
                     }}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-[#ff52a5] text-black font-semibold text-xs transition-all shadow-md shadow-black/70 shrink-0 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white text-black font-semibold text-xs transition-all shadow-md shadow-black/70 shrink-0 cursor-pointer"
                   >
                     Load Sequence
                   </button>
@@ -3134,8 +3726,8 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
       {/* CSV / PASTE IMPORT MODAL */}
       {showCsvModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-[#0f1117] border border-[#262c3b] shadow-2xl p-6 space-y-4 animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-[#20242e]">
+          <div className="w-full max-w-xl rounded-xl bg-[#0f1117] border border-[#23252a] shadow-2xl p-6 space-y-4 animate-scaleUp">
+            <div className="flex items-center justify-between pb-3 border-b border-[#23252a]">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
                   <FileSpreadsheet className="w-4 h-4" />
@@ -3161,7 +3753,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   <label className="text-xs font-semibold text-[#8a8f98]">
                     CSV Data <span className="font-mono text-[10px] text-[#62666d]">(Any column headers: email, first_name, company, ...)</span>
                   </label>
-                  <label className="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-[#232836] border border-[#2d3344] text-[11px] font-medium text-[#fcfdff] flex items-center gap-1.5 cursor-pointer">
+                  <label className="px-2.5 py-1 rounded-lg bg-[#141518] hover:bg-[#232836] border border-[#2d3344] text-[11px] font-medium text-[#fcfdff] flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3 h-3 text-[#3b9eff]" />
                     <span>Upload .csv</span>
                     <input
@@ -3187,11 +3779,11 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   value={csvText}
                   onChange={(e) => setCsvText(e.target.value)}
                   placeholder="elena.rostova@cloudscale.io,Elena,CloudScale"
-                  className="w-full bg-[#141720] border border-[#262c3b] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono leading-relaxed focus:outline-none focus:border-white/40"
+                  className="w-full bg-[#141518] border border-[#23252a] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono leading-relaxed focus:outline-none focus:border-white/40"
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#20242e]">
+              <div className="flex items-center justify-between pt-2 border-t border-[#23252a]">
                 <span className="text-[11px] text-[#8a8f98] font-mono">
                   Auto-deduplicated & syntax validated
                 </span>
@@ -3199,7 +3791,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                   <button
                     type="button"
                     onClick={() => setShowCsvModal(false)}
-                    className="px-3.5 py-1.5 rounded-lg border border-[#262c3b] text-xs text-[#8a8f98] hover:text-[#f7f8f8] cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg border border-[#23252a] text-xs text-[#8a8f98] hover:text-[#f7f8f8] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -3223,6 +3815,118 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* BIG EXPANDED HTML & RENDER MODAL */}
+      {isEditorExpanded && (
+        <div
+          onClick={() => setIsEditorExpanded(false)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-6xl h-[88vh] rounded-xl bg-[#0e0f12] border border-[#23252a] shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="px-5 py-3.5 border-b border-[#23252a] flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-3">
+                <Code className="w-4 h-4 text-[#3b9eff]" />
+                <span className="font-display text-sm text-[#fcfdff] tracking-wider">
+                  HTML &amp; LIVE RENDER COMPOSER
+                </span>
+                <div className="flex items-center bg-[#141519] p-0.5 rounded-lg border border-[#23252a] text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setBodyEditorMode("html")}
+                    className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                      bodyEditorMode === "html" ? "bg-[#23252a] text-[#fcfdff]" : "text-[#8a8f98]"
+                    }`}
+                  >
+                    HTML
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBodyEditorMode("text")}
+                    className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                      bodyEditorMode === "text" ? "bg-[#23252a] text-[#fcfdff]" : "text-[#8a8f98]"
+                    }`}
+                  >
+                    Text
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsEditorExpanded(false)}
+                className="px-3 py-1.5 rounded-lg bg-[#fcfdff] text-[#010102] text-xs font-semibold cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+
+            <div className="px-5 py-2 border-b border-[#1d1f24] bg-[#111216] flex items-center gap-1.5 flex-wrap shrink-0">
+              <span className="text-[10px] text-[#8a8f98] font-mono">Insert Token:</span>
+              {availableTokens.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => insertTokenAtCursor(tag)}
+                  className={`text-[10px] font-mono px-2 py-0.5 rounded cursor-pointer ${
+                    csvImportVars.includes(tag)
+                      ? "bg-[#162033] text-[#3b9eff] border border-[#2b4269]"
+                      : "bg-[#141518] text-[#fcfdff]"
+                  }`}
+                >
+                  {`{{${tag}}}`}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#23252a]">
+              <div className="flex flex-col min-h-0 p-4 bg-[#0b0c0f]">
+                <div className="text-[10px] font-mono uppercase text-[#8a8f98] mb-2">
+                  {bodyEditorMode === "text" ? "Plain Text Editor" : "HTML Source Editor"}
+                </div>
+                <textarea
+                  ref={bodyTextareaRef}
+                  value={bodyEditorMode === "text" ? formBody.replace(/<[^>]+>/g, "") : formBody}
+                  onChange={(e) => setFormBody(e.target.value)}
+                  className="flex-1 w-full bg-[#121318] border border-[#23252a] rounded-lg p-3 text-xs text-[#fcfdff] font-mono focus:outline-none resize-none leading-relaxed"
+                />
+              </div>
+
+              <div className="flex flex-col min-h-0 p-4 bg-[#0e0f12]">
+                <div className="text-[10px] font-mono uppercase text-[#8a8f98] mb-2">
+                  Live Rendered Email (with Variable Injection)
+                </div>
+                <div className="flex-1 overflow-y-auto rounded-lg bg-white text-[#111827] p-5 text-xs leading-relaxed">
+                  <div
+                    dangerouslySetInnerHTML={{
+                      __html: replaceVariables(
+                        parseSpintax(formBody, String(spintaxSeed)),
+                        (() => {
+                          const firstEmail = finalRecipients[0];
+                          const matched = contacts.find((c: any) =>
+                            firstEmail ? c.email?.toLowerCase() === firstEmail.toLowerCase() : true
+                          );
+                          return {
+                            first_name: matched?.name || "Rahul",
+                            name: matched?.name || "Rahul",
+                            email: matched?.email || firstEmail || "recipient@example.com",
+                            company: matched?.company || "Zekea",
+                            sender_name: formFromName || "ZEVARG Team",
+                            unsubscribe_url: formUnsubURL || "https://example.com/unsubscribe",
+                            ...(matched?.custom_fields || {}),
+                          };
+                        })()
+                      ),
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

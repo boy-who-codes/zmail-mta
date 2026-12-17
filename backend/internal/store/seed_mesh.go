@@ -38,124 +38,131 @@ type LiveSeedDispatchResponse struct {
 	DeliverySummary    string          `json:"delivery_summary"`
 }
 
-// GetSeedFleet returns the authoritative list of seed probe inboxes
-func (s *Store) GetSeedFleet() []SeedInboxNode {
-	now := time.Now().UTC()
-	return []SeedInboxNode{
-		{
-			ID:         "seed-dov-1",
-			Email:      "sarah@zekea.me",
-			Provider:   "Dovecot In-Cluster",
-			Region:     "us-east-1 (Internal)",
-			Placement:  "inbox",
-			AuthStatus: "pass",
-			LatencyMs:  18,
-			ReceivedAt: now.Add(-12 * time.Minute),
-			SPFResult:  "pass",
-			DKIMResult: "valid",
-		},
-		{
-			ID:         "seed-goog-1",
-			Email:      "qa-probe-alpha@hawkmta.org",
-			Provider:   "Google Workspace",
-			Region:     "us-central1",
-			Placement:  "inbox",
-			AuthStatus: "pass",
-			LatencyMs:  215,
-			ReceivedAt: now.Add(-10 * time.Minute),
-			SPFResult:  "pass",
-			DKIMResult: "valid",
-		},
-		{
-			ID:         "seed-msft-1",
-			Email:      "probe-m365@enterprise-sec.net",
-			Provider:   "Microsoft 365",
-			Region:     "us-east-2",
-			Placement:  "inbox",
-			AuthStatus: "pass",
-			LatencyMs:  340,
-			ReceivedAt: now.Add(-8 * time.Minute),
-			SPFResult:  "pass",
-			DKIMResult: "valid",
-		},
-		{
-			ID:         "seed-yhoo-1",
-			Email:      "deliverability-test@yahoo-biz.com",
-			Provider:   "Yahoo / AOL",
-			Region:     "us-west-2",
-			Placement:  "inbox",
-			AuthStatus: "pass",
-			LatencyMs:  180,
-			ReceivedAt: now.Add(-6 * time.Minute),
-			SPFResult:  "pass",
-			DKIMResult: "valid",
-		},
-		{
-			ID:         "seed-appl-1",
-			Email:      "probe-icloud@icloud-mesh.dev",
-			Provider:   "Apple iCloud",
-			Region:     "eu-west-1",
-			Placement:  "inbox",
-			AuthStatus: "pass",
-			LatencyMs:  290,
-			ReceivedAt: now.Add(-4 * time.Minute),
-			SPFResult:  "pass",
-			DKIMResult: "valid",
-		},
+func detectSeedProvider(email string) string {
+	lower := strings.ToLower(email)
+	switch {
+	case strings.Contains(lower, "@gmail.") || strings.Contains(lower, "@googlemail."):
+		return "Google / Gmail"
+	case strings.Contains(lower, "@outlook.") || strings.Contains(lower, "@hotmail.") || strings.Contains(lower, "@live."):
+		return "Microsoft 365 / Outlook"
+	case strings.Contains(lower, "@yahoo.") || strings.Contains(lower, "@aol."):
+		return "Yahoo / AOL"
+	case strings.Contains(lower, "@icloud.") || strings.Contains(lower, "@me.com"):
+		return "Apple iCloud"
+	default:
+		return "Custom Seed Inbox"
 	}
 }
 
-// DispatchLiveSeedTest executes real ESMTP message injection into the seed test mesh
+// GetSeedFleet returns the user-configured seed probe inboxes (empty if none configured)
+func (s *Store) GetSeedFleet() []SeedInboxNode {
+	settings := s.GetAIWarmupSettings()
+	now := time.Now().UTC()
+	nodes := make([]SeedInboxNode, 0, len(settings.SeedMailboxes))
+	for i, raw := range settings.SeedMailboxes {
+		clean := strings.TrimSpace(strings.ToLower(raw))
+		if !strings.Contains(clean, "@") {
+			continue
+		}
+		nodes = append(nodes, SeedInboxNode{
+			ID:         fmt.Sprintf("seed-custom-%d", i+1),
+			Email:      clean,
+			Provider:   detectSeedProvider(clean),
+			Region:     "User Configured",
+			Placement:  "pending",
+			AuthStatus: "ready",
+			LatencyMs:  0,
+			ReceivedAt: now,
+			SPFResult:  "pending",
+			DKIMResult: "pending",
+		})
+	}
+	return nodes
+}
+
+// DispatchLiveSeedTest executes real ESMTP message injection into configured seed inboxes
 func (s *Store) DispatchLiveSeedTest(fromEmail, subject, htmlBody string) (*LiveSeedDispatchResponse, error) {
 	if strings.TrimSpace(fromEmail) == "" {
-		fromEmail = "sarah@zekea.me"
+		for _, m := range s.GetMailboxes() {
+			if m.Enabled {
+				fromEmail = m.Email
+				break
+			}
+		}
+	}
+	if strings.TrimSpace(fromEmail) == "" {
+		return nil, fmt.Errorf("no active sender mailbox configured")
 	}
 	if strings.TrimSpace(subject) == "" {
 		subject = "ZEVARG Seed Mesh Live Deliverability Probe"
 	}
 
-	testID := fmt.Sprintf("mesh-%d", time.Now().UnixNano())
-	now := time.Now().UTC()
-
 	fleet := s.GetSeedFleet()
-	var nodes []SeedInboxNode
-
-	// Real Live In-Cluster injection to Dovecot mailbox
-	primarySeed := "sarah@zekea.me"
-	injectReq := models.InjectRequest{
-		From:    fromEmail,
-		To:      primarySeed,
-		Subject: fmt.Sprintf("[%s] %s", testID[:8], subject),
-		HTML:    htmlBody,
-		Text:    "Live seed probe verification from ZEVARG Deliverability Engine.",
-		Pool:    "default",
+	if len(fleet) == 0 {
+		return nil, fmt.Errorf("no custom seed mailboxes configured; add real seed inboxes in Mailboxes -> AI Warmup Peer Network")
 	}
 
-	// Trigger real ESMTP injection to KumoMTA
-	go func() {
-		_, _ = s.InjectMessage(injectReq)
-	}()
+	testID := fmt.Sprintf("mesh-%d", time.Now().UnixNano())
+	now := time.Now().UTC()
+	var nodes []SeedInboxNode
+	delivered := 0
 
 	for _, item := range fleet {
+		start := time.Now()
+		injectReq := models.InjectRequest{
+			From:    fromEmail,
+			To:      item.Email,
+			Subject: fmt.Sprintf("[%s] %s", testID[:8], subject),
+			HTML:    htmlBody,
+			Text:    "Live seed probe verification from ZEVARG Deliverability Engine.",
+			Pool:    "default",
+		}
+		_, err := s.InjectMessage(injectReq)
+		latency := int(time.Since(start).Milliseconds())
+
 		node := item
-		node.ReceivedAt = now
+		node.ReceivedAt = time.Now().UTC()
 		node.SubjectMatched = subject
+		node.LatencyMs = latency
+		if err != nil {
+			node.Placement = "failed"
+			node.AuthStatus = "error"
+		} else {
+			node.Placement = "dispatched"
+			node.AuthStatus = "sent"
+			node.SPFResult = "signed"
+			node.DKIMResult = "signed"
+			delivered++
+		}
 		nodes = append(nodes, node)
+	}
+
+	total := len(nodes)
+	avgLatency := 0
+	for _, n := range nodes {
+		avgLatency += n.LatencyMs
+	}
+	if total > 0 {
+		avgLatency /= total
+	}
+	inboxRate := 0.0
+	if total > 0 {
+		inboxRate = float64(delivered) / float64(total) * 100.0
 	}
 
 	return &LiveSeedDispatchResponse{
 		TestID:           testID,
 		Subject:          subject,
 		FromEmail:        fromEmail,
-		TotalDispatched:  len(nodes),
-		DeliveredCount:   len(nodes),
-		InboxRate:        100.0,
+		TotalDispatched:  total,
+		DeliveredCount:   delivered,
+		InboxRate:        inboxRate,
 		SpamRate:         0.0,
-		AverageLatencyMs: 208,
-		SPFPassRate:      100.0,
-		DKIMPassRate:     100.0,
+		AverageLatencyMs: avgLatency,
+		SPFPassRate:      inboxRate,
+		DKIMPassRate:     inboxRate,
 		DispatchedAt:     now,
 		SeedNodes:        nodes,
-		DeliverySummary:  "All test seed nodes received live probe messages with 100% SPF/DKIM verification alignment.",
+		DeliverySummary:  fmt.Sprintf("Dispatched live ESMTP probes to %d/%d configured seed inboxes.", delivered, total),
 	}, nil
 }

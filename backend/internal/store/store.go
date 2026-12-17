@@ -3310,6 +3310,8 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 
 		vars["sender_name"] = activeFromName
 		vars["sender_email"] = activeFromEmail
+		baseComplianceURL := s.resolveComplianceBaseURL(activeDomain)
+		vars["unsubscribe_url"] = fmt.Sprintf("%s/unsubscribe?id=%s", baseComplianceURL, url.QueryEscape(cleanRecip))
 
 		subjectText := cmp.Subject
 		body := cmp.BodyHTML
@@ -3368,13 +3370,23 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 			footerBuf.WriteString(fmt.Sprintf("<p style=\"margin:0 0 6px;color:#62666d;font-size:10px;\">%s</p>", companyAddr))
 		}
 
-		if cmp.EnableBranding {
-			footerBuf.WriteString("<p style=\"margin:0;color:#62666d;font-size:10px;\">Delivered via ZEVARG High-Velocity Engine</p>")
+		includeMTALabel := strings.EqualFold(strings.TrimSpace(os.Getenv("INCLUDE_MTA_LABEL")), "true")
+		if cmp.EnableBranding && includeMTALabel {
+			bizName := strings.TrimSpace(os.Getenv("BUSINESS_NAME"))
+			if bizName == "" {
+				bizName = "ZEVARG"
+			}
+			footerBuf.WriteString(fmt.Sprintf("<p style=\"margin:0;color:#62666d;font-size:10px;\">Delivered via %s</p>", bizName))
 		}
 		footerBuf.WriteString("</div>")
 
-		if compCfg.EnforceFooter || cmp.CustomFooterHTML != "" || companyAddr != "" || cmp.EnableBranding {
+		if compCfg.EnforceFooter || cmp.CustomFooterHTML != "" || companyAddr != "" || (cmp.EnableBranding && includeMTALabel) {
 			renderedBody += footerBuf.String()
+		}
+
+		if cmp.TrackOpens || cmp.TrackClicks {
+			trackingBaseURL := s.ResolveTrackingBaseURL(cmp.TrackingDomain, activeDomain)
+			renderedBody = s.InjectTrackingIntoHTML(msgID, renderedBody, trackingBaseURL, cmp.TrackOpens, cmp.TrackClicks)
 		}
 
 		// Build RFC822 MIME message
@@ -3413,10 +3425,11 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 			ehloHost = activeDomain
 		}
 		mbEmail, mbPass, hasMB := s.findMailboxCredentialsLocked(activeFromEmail)
-		go func(f, t, rawMsg, ehlo, sentEmail, sentPass string, archiveSent bool) {
+		go func(f, t, rawMsg, ehlo, sentEmail, sentPass string, archiveSent bool, mID string) {
 			conn, err := net.DialTimeout("tcp", smtpTarget, 5*time.Second)
 			if err != nil {
 				log.Printf("[DispatchCampaign] dial error to %s (%s -> %s): %v", smtpTarget, f, t, err)
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			defer conn.Close()
@@ -3424,46 +3437,54 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 			c, err := smtp.NewClient(conn, ehlo)
 			if err != nil {
 				log.Printf("[DispatchCampaign] smtp.NewClient error (%s -> %s): %v", f, t, err)
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			defer c.Close()
 
 			if err := c.Mail(f); err != nil {
 				log.Printf("[DispatchCampaign] MAIL FROM %s error: %v", f, err)
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			if err := c.Rcpt(t); err != nil {
 				log.Printf("[DispatchCampaign] RCPT TO %s error: %v", t, err)
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			w, err := c.Data()
 			if err != nil {
 				log.Printf("[DispatchCampaign] DATA error (%s -> %s): %v", f, t, err)
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			if _, err := w.Write([]byte(rawMsg)); err != nil {
 				log.Printf("[DispatchCampaign] DATA write error (%s -> %s): %v", f, t, err)
 				_ = w.Close()
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			if err := w.Close(); err != nil {
 				log.Printf("[DispatchCampaign] DATA close error (%s -> %s): %v", f, t, err)
+				s.UpdateMessageDeliveryStatus(mID, "bounced", err.Error())
 				return
 			}
 			_ = c.Quit()
 			log.Printf("[DispatchCampaign] Accepted by KumoMTA: %s -> %s", f, t)
+			s.UpdateMessageDeliveryStatus(mID, "delivered", "250 2.0.0 OK Accepted by KumoMTA")
 			if archiveSent {
 				appendMessageToDovecotSent(sentEmail, sentPass, rawMsg)
 			}
-		}(activeFromEmail, cleanRecip, msgBuf.String(), ehloHost, mbEmail, mbPass, hasMB)
+		}(activeFromEmail, cleanRecip, msgBuf.String(), ehloHost, mbEmail, mbPass, hasMB, msgID)
 
 		egressIP := s.getPoolPrimaryIPLocked(pool)
 
 		// Queue entry
 		msg := models.QueuedMessage{
 			ID:          msgID,
+			CampaignID:  cmp.ID,
 			Recipient:   cleanRecip,
-			Sender:      cmp.FromEmail,
+			Sender:      activeFromEmail,
 			Subject:     cmp.Subject,
 			Domain:      destDomain,
 			EgressIP:    egressIP,
@@ -4729,6 +4750,12 @@ func renderTemplateString(templateStr string, variables map[string]string) strin
 
 		if val, exists := variables[varName]; exists && strings.TrimSpace(val) != "" {
 			return val
+		}
+		lowerKey := strings.ToLower(varName)
+		for k, v := range variables {
+			if strings.ToLower(k) == lowerKey && strings.TrimSpace(v) != "" {
+				return v
+			}
 		}
 		if fallback != "" {
 			return fallback

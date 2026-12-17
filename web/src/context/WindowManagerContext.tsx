@@ -1,10 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { AppId, WindowInstance, ClusterStatus, SystemNotification, AuthUser } from "../types/os";
 import { APPS, INITIAL_CLUSTER_STATUS, INITIAL_NOTIFICATIONS } from "../data/mockData";
 import { fetchSystemStatus, fetchNotifications, getAuthMe, clearAuthSession } from "../lib/api";
 import { getRoundcubeUrl } from "../lib/roundcube";
+import { getPathForView, resolveRouteFromPath, ViewId } from "../lib/routes";
 
 export type WallpaperId = "obsidian" | "midnight" | "matrix" | "aurora" | "slate" | "cosmic";
 
@@ -31,6 +33,7 @@ interface WindowManagerContextType {
   updateAccessibility: (settings: Partial<AccessibilitySettings>) => void;
   currentUser: AuthUser | null;
   isLocked: boolean;
+  authChecked: boolean;
   lockScreen: () => void;
   unlockScreen: (user: AuthUser) => void;
   logout: () => void;
@@ -69,10 +72,12 @@ export function isAppAllowedForUser(appId: string, user: AuthUser | null | undef
 const WindowManagerContext = createContext<WindowManagerContextType | null>(null);
 
 export function WindowManagerProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname() || "/";
+
   // Start with a clean desktop - NO apps opened by default!
   const [windows, setWindows] = useState<WindowInstance[]>([]);
   const [activeWindowId, setActiveWindowId] = useState<string | null>(null);
-  const [activeView, setActiveView] = useState<AppId | "overview">("overview");
   const [clusterStatus, setClusterStatus] = useState<ClusterStatus>(INITIAL_CLUSTER_STATUS);
   const [notifications, setNotifications] = useState<SystemNotification[]>(INITIAL_NOTIFICATIONS);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
@@ -81,6 +86,26 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
   // Authentication & Screen Lock State (GNOME GDM parity)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [isLocked, setIsLocked] = useState<boolean>(true);
+  const [authChecked, setAuthChecked] = useState<boolean>(false);
+
+  const activeView = useMemo<AppId | "overview">(() => {
+    const { view } = resolveRouteFromPath(pathname);
+    if (view === "drip_sequences") return "campaigns";
+    if (view === "mb_senders" || view === "mb_warmup" || view === "mb_ai" || view === "mb_sim") {
+      return "mailboxes";
+    }
+    return view as AppId | "overview";
+  }, [pathname]);
+
+  const setActiveView = useCallback(
+    (view: AppId | "overview") => {
+      const target = getPathForView(view as ViewId);
+      if (pathname !== target) {
+        router.push(target);
+      }
+    },
+    [pathname, router]
+  );
 
   // Wallpaper & Accessibility State
   const [wallpaper, setWallpaperState] = useState<WallpaperId>("obsidian");
@@ -113,7 +138,7 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       } catch {}
       setIsLocked(true);
     };
-    initAuth();
+    initAuth().finally(() => setAuthChecked(true));
   }, []);
 
   const unlockScreen = (user: AuthUser) => {
@@ -456,6 +481,7 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
         updateAccessibility,
         currentUser,
         isLocked,
+        authChecked,
         lockScreen,
         unlockScreen,
         logout,

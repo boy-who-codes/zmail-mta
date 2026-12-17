@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Providers } from "../components/Providers";
 
 export const metadata: Metadata = {
   title: "ZEVARG — Enterprise Mail Transfer Agent & Deliverability Platform",
@@ -24,7 +25,7 @@ export default function RootLayout({
         />
       </head>
       <body className="h-full w-full overflow-hidden bg-[#010102] text-[#f7f8f8]">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

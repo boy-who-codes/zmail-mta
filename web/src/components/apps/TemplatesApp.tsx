@@ -333,7 +333,7 @@ export const TemplatesApp: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col h-full bg-[#0a0b0e] text-[#e1e4ea] select-none font-sans overflow-hidden">
+    <div className="flex flex-col h-full bg-[#08090b] text-[#e1e4ea] select-none font-sans overflow-hidden">
       {/* Top Header / App Navigation */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-[#101217] border-b border-[#21242d] shrink-0">
         <div className="flex items-center gap-3">
@@ -449,7 +449,7 @@ export const TemplatesApp: React.FC = () => {
                       onClick={() => selectTemplate(t)}
                       className={`w-full text-left p-2.5 rounded-lg transition-all ${
                         isSelected
-                          ? "bg-[#181b24] border border-white/[0.2] shadow-sm"
+                          ? "bg-[#141518] border border-white/[0.2] shadow-sm"
                           : "hover:bg-[#12141a] border border-transparent"
                       }`}
                     >
@@ -474,7 +474,7 @@ export const TemplatesApp: React.FC = () => {
           </div>
 
           {/* Center Column: Editor */}
-          <div className="flex-1 flex flex-col min-w-0 bg-[#0a0b0e] border-r border-[#1f222b]">
+          <div className="flex-1 flex flex-col min-w-0 bg-[#08090b] border-r border-[#1f222b]">
             {/* Editor Toolbar */}
             <div className="p-3 bg-[#111319] border-b border-[#1f222b] flex items-center justify-between gap-3">
               <div className="flex-1 flex items-center gap-2">
@@ -535,7 +535,7 @@ export const TemplatesApp: React.FC = () => {
                   <button
                     key={tag}
                     onClick={() => copyTag(tag)}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#181b24] hover:bg-[#222634] text-zinc-300 hover:text-white border border-[#282d3c] transition-all flex items-center gap-1"
+                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141518] hover:bg-[#222634] text-zinc-300 hover:text-white border border-[#282d3c] transition-all flex items-center gap-1"
                   >
                     {copiedTag === tag ? (
                       <Check className="w-2.5 h-2.5 text-emerald-400" />
@@ -640,7 +640,7 @@ export const TemplatesApp: React.FC = () => {
               </div>
 
               {/* Viewport switcher */}
-              <div className="flex items-center gap-1 bg-[#181b24] p-1 rounded-md border border-[#262a36]">
+              <div className="flex items-center gap-1 bg-[#141518] p-1 rounded-md border border-[#262a36]">
                 <button
                   onClick={() => setPreviewDevice("desktop")}
                   className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
@@ -679,10 +679,10 @@ export const TemplatesApp: React.FC = () => {
             {/* Preview Viewport Frame */}
             <div className="flex-1 overflow-y-auto bg-[#08090b] p-4 flex items-start justify-center">
               {previewDevice === "desktop" ? (
-                <div className="w-full bg-[#101217] rounded-lg border border-[#232733] overflow-hidden shadow-2xl">
+                <div className="w-full bg-[#101217] rounded-lg border border-[#23252a] overflow-hidden shadow-2xl">
                   {bodyMode === "html" ? (
                     <iframe
-                      srcDoc={renderedHTML}
+                      srcDoc={renderedHTML.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")}
                       title="Desktop Live Preview"
                       className="w-full h-[520px] bg-white border-0"
                       sandbox="allow-same-origin"
@@ -697,10 +697,10 @@ export const TemplatesApp: React.FC = () => {
                 /* Mobile Phone Frame */
                 <div className="w-[340px] bg-[#1a1d26] rounded-[36px] p-2.5 border-4 border-[#2d3243] shadow-2xl">
                   <div className="w-24 h-4 bg-[#2d3243] rounded-full mx-auto mb-2" />
-                  <div className="bg-[#101217] rounded-[24px] overflow-hidden border border-[#232733]">
+                  <div className="bg-[#101217] rounded-[24px] overflow-hidden border border-[#23252a]">
                     {bodyMode === "html" ? (
                       <iframe
-                        srcDoc={renderedHTML}
+                        srcDoc={renderedHTML.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")}
                         title="Mobile Live Preview"
                         className="w-full h-[460px] bg-white border-0"
                         sandbox="allow-same-origin"
@@ -718,12 +718,12 @@ export const TemplatesApp: React.FC = () => {
         </div>
       ) : (
         /* Deliverability Health Radar View */
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-[#0a0b0e]">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-[#08090b]">
           {/* Header Card */}
           <div className="bg-[#111319] border border-[#21242e] rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
             <div className="flex items-center gap-4">
               <div
-                className={`w-16 h-16 rounded-2xl flex items-center justify-center font-mono font-bold text-2xl border ${
+                className={`w-16 h-16 rounded-xl flex items-center justify-center font-mono font-bold text-2xl border ${
                   (radar?.overall_score ?? 100) >= 85
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                     : (radar?.overall_score ?? 100) >= 60
@@ -791,7 +791,7 @@ export const TemplatesApp: React.FC = () => {
               </button>
             </div>
             {mlScore && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#1e222e]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#23252a]">
                 <div className="p-3 rounded-lg bg-[#0b0c10] border border-[#1c202b]">
                   <div className="text-[10px] font-mono uppercase text-zinc-400">Predicted Inbox Score</div>
                   <div className="text-xl font-bold font-mono text-emerald-400 mt-0.5">{mlScore.inbox_score}%</div>

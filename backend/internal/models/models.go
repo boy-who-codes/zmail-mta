@@ -74,22 +74,71 @@ type DestinationQueue struct {
 
 // QueuedMessage represents an individual email in the delivery pipeline
 type QueuedMessage struct {
-	ID          string    `json:"id"`
-	Recipient   string    `json:"recipient"`
-	Sender      string    `json:"sender"`
-	Subject     string    `json:"subject"`
-	Domain      string    `json:"domain"`
-	EgressIP    string    `json:"egress_ip"`
-	Status      string    `json:"status"` // "waiting_to_send", "delivered", "temporarily_delayed", "bounced"
-	Attempts    int       `json:"attempts"`
-	LastAttempt time.Time `json:"last_attempt"`
-	CreatedAt   time.Time `json:"created_at"`
-	Response    string    `json:"response,omitempty"`
-	HTML        string    `json:"html,omitempty"`
-	Text        string    `json:"text,omitempty"`
-	Pool        string    `json:"pool,omitempty"`
-	IsOpened    bool      `json:"is_opened,omitempty"`
-	Placement   string    `json:"placement,omitempty"` // "inbox", "spam", "bounced"
+	ID          string     `json:"id"`
+	CampaignID  string     `json:"campaign_id,omitempty"`
+	Recipient   string     `json:"recipient"`
+	Sender      string     `json:"sender"`
+	Subject     string     `json:"subject"`
+	Domain      string     `json:"domain"`
+	EgressIP    string     `json:"egress_ip"`
+	Status      string     `json:"status"` // "waiting_to_send", "delivered", "temporarily_delayed", "bounced"
+	Attempts    int        `json:"attempts"`
+	LastAttempt time.Time  `json:"last_attempt"`
+	CreatedAt   time.Time  `json:"created_at"`
+	Response    string     `json:"response,omitempty"`
+	HTML        string     `json:"html,omitempty"`
+	Text        string     `json:"text,omitempty"`
+	Pool        string     `json:"pool,omitempty"`
+	IsOpened    bool       `json:"is_opened,omitempty"`
+	OpenCount   int        `json:"open_count,omitempty"`
+	ClickCount  int        `json:"click_count,omitempty"`
+	OpenedAt    *time.Time `json:"opened_at,omitempty"`
+	ClickedAt   *time.Time `json:"clicked_at,omitempty"`
+	Placement   string     `json:"placement,omitempty"` // "inbox", "spam", "bounced"
+}
+
+// CampaignRecipientStat represents per-recipient delivery and engagement telemetry
+type CampaignRecipientStat struct {
+	MessageID  string     `json:"message_id"`
+	Email      string     `json:"email"`
+	Sender     string     `json:"sender"`
+	Status     string     `json:"status"`
+	IsOpened   bool       `json:"is_opened"`
+	OpenCount  int        `json:"open_count"`
+	ClickCount int        `json:"click_count"`
+	SentAt     time.Time  `json:"sent_at"`
+	OpenedAt   *time.Time `json:"opened_at,omitempty"`
+	ClickedAt  *time.Time `json:"clicked_at,omitempty"`
+	Response   string     `json:"response,omitempty"`
+}
+
+// CampaignTimelineBucket aggregates delivery and opens by hour
+type CampaignTimelineBucket struct {
+	Label     string `json:"label"`
+	Sent      int    `json:"sent"`
+	Delivered int    `json:"delivered"`
+	Opened    int    `json:"opened"`
+	Failed    int    `json:"failed"`
+}
+
+// CampaignAnalytics is the full breakdown for GET /api/v1/campaigns/{id}/analytics
+type CampaignAnalytics struct {
+	CampaignID      string                   `json:"campaign_id"`
+	CampaignName    string                   `json:"campaign_name"`
+	Status          string                   `json:"status"`
+	TotalRecipients int                      `json:"total_recipients"`
+	Sent            int                      `json:"sent"`
+	Delivered       int                      `json:"delivered"`
+	Opened          int                      `json:"opened"`
+	Clicked         int                      `json:"clicked"`
+	Failed          int                      `json:"failed"`
+	Deferred        int                      `json:"deferred"`
+	DeliveryRate    float64                  `json:"delivery_rate"`
+	OpenRate        float64                  `json:"open_rate"`
+	ClickRate       float64                  `json:"click_rate"`
+	BounceRate      float64                  `json:"bounce_rate"`
+	Timeline        []CampaignTimelineBucket `json:"timeline"`
+	Recipients      []CampaignRecipientStat  `json:"recipients"`
 }
 
 // InjectRequest is the body for POST /api/v1/inject

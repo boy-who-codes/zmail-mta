@@ -356,7 +356,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
     <div className="flex flex-col h-full bg-[#010102] text-[#f7f8f8] select-none font-sans overflow-hidden">
       {/* GLOBAL TOAST NOTICE */}
       {notice && (
-        <div className="fixed top-4 right-4 z-50 bg-[#0f1011] border border-white/30 text-[#f7f8f8] px-4 py-2.5 rounded-lg text-xs flex items-center gap-2 shadow-2xl animate-fadeIn font-mono">
+        <div className="fixed top-4 right-4 z-50 bg-[#0e0f12] border border-white/30 text-[#f7f8f8] px-4 py-2.5 rounded-lg text-xs flex items-center gap-2 shadow-2xl animate-fadeIn font-mono">
           <Zap className="w-3.5 h-3.5 text-[#fcfdff]" />
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="ml-2 text-xs opacity-60 hover:opacity-100">
@@ -366,7 +366,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
       )}
 
       {/* TOP SUB-HEADER: MODE SWITCHER & QUICK TELEMETRY */}
-      <div className="h-11 bg-[#0f1011] border-b border-[#23252a] px-4 flex items-center justify-between shrink-0">
+      <div className="h-11 bg-[#0e0f12] border-b border-[#23252a] px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 pr-3 border-r border-[#23252a]">
             <div className="w-6 h-6 rounded-md bg-white/10 border border-white/20 flex items-center justify-center text-[#fcfdff]">
@@ -460,7 +460,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
       {activeTab === "inbox" && (
         <div className="flex flex-1 overflow-hidden">
           {/* LEFT SIDEBAR: FOLDERS & ACCOUNTS */}
-          <div className="w-60 bg-[#0f1011] border-r border-[#23252a] flex flex-col justify-between shrink-0 p-3">
+          <div className="w-60 bg-[#0e0f12] border-r border-[#23252a] flex flex-col justify-between shrink-0 p-3">
             <div className="space-y-4">
               {/* Compose CTA Button */}
               <button
@@ -589,7 +589,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
           </div>
 
           {/* MIDDLE: MESSAGE LIST */}
-          <div className="w-80 bg-[#0f1011] border-r border-[#23252a] flex flex-col shrink-0">
+          <div className="w-80 bg-[#0e0f12] border-r border-[#23252a] flex flex-col shrink-0">
             {/* Search & Refresh bar */}
             <div className="p-2.5 border-b border-[#23252a] flex items-center gap-2">
               <div className="relative flex-1">
@@ -668,7 +668,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
             {selectedMessage ? (
               <>
                 {/* Message Header */}
-                <div className="p-5 border-b border-[#23252a] space-y-3 shrink-0 bg-[#0f1011]">
+                <div className="p-5 border-b border-[#23252a] space-y-3 shrink-0 bg-[#0e0f12]">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <h2 className="text-base font-semibold text-[#f7f8f8] tracking-tight">{selectedMessage.subject}</h2>
@@ -717,7 +717,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
                 </div>
 
                 {/* Quick Reply Drawer */}
-                <div className="p-4 bg-[#0f1011] border-t border-[#23252a] space-y-3 shrink-0">
+                <div className="p-4 bg-[#0e0f12] border-t border-[#23252a] space-y-3 shrink-0">
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-medium text-[#f7f8f8]">
                       <Reply className="w-3.5 h-3.5 text-[#fcfdff]" />
@@ -783,7 +783,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
           </div>
 
           {/* Master Control Table */}
-          <div className="border border-[#23252a] rounded-lg overflow-hidden bg-[#0f1011]">
+          <div className="border border-[#23252a] rounded-lg overflow-hidden bg-[#0e0f12]">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#141516] text-[#8a8f98] font-mono uppercase text-[10px] border-b border-[#23252a]">
                 <tr>
@@ -896,7 +896,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
 
           {/* Admin Policy Summary Card */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div className="p-4 rounded-lg bg-[#0f1011] border border-[#23252a] space-y-1.5">
+            <div className="p-4 rounded-lg bg-[#0e0f12] border border-[#23252a] space-y-1.5">
               <span className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#27a644]" />
                 Zero Seat Licensing
@@ -906,7 +906,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#0f1011] border border-[#23252a] space-y-1.5">
+            <div className="p-4 rounded-lg bg-[#0e0f12] border border-[#23252a] space-y-1.5">
               <span className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-[#fcfdff]" />
                 SSO Auth Bridge
@@ -916,7 +916,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#0f1011] border border-[#23252a] space-y-1.5">
+            <div className="p-4 rounded-lg bg-[#0e0f12] border border-[#23252a] space-y-1.5">
               <span className="font-semibold text-[#f7f8f8] flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#27a644]" />
                 Dovecot IMAP / Maildir
@@ -934,7 +934,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
       {/* ============================================================== */}
       {showComposeModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-[#0f1011] border border-[#23252a] rounded-xl shadow-2xl overflow-hidden flex flex-col font-sans">
+          <div className="w-full max-w-xl bg-[#0e0f12] border border-[#23252a] rounded-xl shadow-2xl overflow-hidden flex flex-col font-sans">
             <div className="px-5 py-3.5 border-b border-[#23252a] bg-[#141516] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#fcfdff]" />
@@ -1048,7 +1048,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
       {/* ============================================================== */}
       {passwordModalMailbox && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#0f1011] border border-[#23252a] rounded-xl shadow-2xl overflow-hidden flex flex-col font-sans">
+          <div className="w-full max-w-md bg-[#0e0f12] border border-[#23252a] rounded-xl shadow-2xl overflow-hidden flex flex-col font-sans">
             <div className="px-5 py-3.5 border-b border-[#23252a] bg-[#141516] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Key className="w-4 h-4 text-[#fcfdff]" />

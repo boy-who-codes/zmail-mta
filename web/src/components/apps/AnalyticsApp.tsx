@@ -253,7 +253,7 @@ export const AnalyticsApp: React.FC = () => {
   return (
     <div className="flex flex-col h-full bg-[#0a0a0c] text-xs select-none">
       {/* Top Filter Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-[#0f1011] border-b border-[#23252a] shrink-0">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
         <div className="flex items-center gap-2">
           <BarChart3 className="w-4 h-4 text-[#fcfdff]" />
           <span className="font-semibold text-[#f7f8f8]">Delivery Metrics & Visual Telemetry</span>
@@ -307,7 +307,7 @@ export const AnalyticsApp: React.FC = () => {
         {/* 5 KEY DELIVERABILITY METRICS CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* 1. DELIVERED */}
-          <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
             <div className="flex items-center justify-between text-[#8a8f98] text-[11px]">
               <span className="flex items-center gap-1.5 font-medium text-[#d0d6e0]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#27a644]" />
@@ -324,7 +324,7 @@ export const AnalyticsApp: React.FC = () => {
           </div>
 
           {/* 2. LANDED IN INBOX */}
-          <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
             <div className="flex items-center justify-between text-[#8a8f98] text-[11px]">
               <span className="flex items-center gap-1.5 font-medium text-[#d0d6e0]">
                 <Inbox className="w-3.5 h-3.5 text-[#3b9eff]" />
@@ -341,7 +341,7 @@ export const AnalyticsApp: React.FC = () => {
           </div>
 
           {/* 3. OPENED */}
-          <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
             <div className="flex items-center justify-between text-[#8a8f98] text-[11px]">
               <span className="flex items-center gap-1.5 font-medium text-[#d0d6e0]">
                 <Eye className="w-3.5 h-3.5 text-[#fcfdff]" />
@@ -358,7 +358,7 @@ export const AnalyticsApp: React.FC = () => {
           </div>
 
           {/* 4. SPAM FOLDER */}
-          <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
             <div className="flex items-center justify-between text-[#8a8f98] text-[11px]">
               <span className="flex items-center gap-1.5 font-medium text-[#d0d6e0]">
                 <ShieldAlert className="w-3.5 h-3.5 text-[#f59e0b]" />
@@ -375,7 +375,7 @@ export const AnalyticsApp: React.FC = () => {
           </div>
 
           {/* 5. BOUNCED */}
-          <div className="p-3.5 rounded-xl bg-[#0f1011] border border-[#23252a]">
+          <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
             <div className="flex items-center justify-between text-[#8a8f98] text-[11px]">
               <span className="flex items-center gap-1.5 font-medium text-[#d0d6e0]">
                 <XCircle className="w-3.5 h-3.5 text-[#ef4444]" />
@@ -395,7 +395,7 @@ export const AnalyticsApp: React.FC = () => {
         {/* ========================================================
             LINE GRAPH: 24-HOUR MULTI-SERIES THROUGHPUT
             ======================================================== */}
-        <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+        <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <LineChartIcon className="w-4 h-4 text-[#fcfdff]" />
@@ -403,7 +403,7 @@ export const AnalyticsApp: React.FC = () => {
                 Throughput Time-Series Horizon (24 Hours)
               </span>
               <span className="text-[10px] text-[#8a8f98] font-mono">
-                Peak: 3,100 msg/hr
+                Peak: {Math.max(0, ...timelineData.map((d) => d.volume)).toLocaleString()} msg/hr
               </span>
             </div>
 
@@ -593,7 +593,7 @@ export const AnalyticsApp: React.FC = () => {
             ======================================================== */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* PIE / DONUT 1: OUTCOMES BREAKDOWN */}
-          <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+          <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-[#f7f8f8] flex items-center gap-2">
                 <PieChartIcon className="w-4 h-4 text-[#fcfdff]" />
@@ -643,7 +643,7 @@ export const AnalyticsApp: React.FC = () => {
           </div>
 
           {/* PIE / DONUT 2: MAILBOX PROVIDER (ISP) SHARE */}
-          <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+          <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-[#f7f8f8] flex items-center gap-2">
                 <PieChartIcon className="w-4 h-4 text-[#3b9eff]" />
@@ -696,7 +696,7 @@ export const AnalyticsApp: React.FC = () => {
         {/* ========================================================
             DEDICATED INBOX VS. SPAM PLACEMENT AUDIT BY ISP
             ======================================================== */}
-        <div className="p-4 rounded-xl bg-[#0f1011] border border-[#23252a] space-y-3">
+        <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Inbox className="w-4 h-4 text-[#27a644]" />
@@ -770,9 +770,9 @@ export const AnalyticsApp: React.FC = () => {
       {/* 1-CLICK WHITE-LABEL CLIENT DELIVERABILITY AUDIT MODAL */}
       {showAuditModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-[#0c0d12] border border-[#2b3142] shadow-2xl overflow-hidden print:max-h-none print:m-0 print:border-none print:shadow-none print:w-full">
+          <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-xl bg-[#0b0c0f] border border-[#2b3142] shadow-2xl overflow-hidden print:max-h-none print:m-0 print:border-none print:shadow-none print:w-full">
             {/* Top Modal Controls (Hidden during print) */}
-            <div className="px-5 py-3.5 bg-[#0f1118] border-b border-[#232734] flex items-center justify-between print:hidden">
+            <div className="px-5 py-3.5 bg-[#0e0f12] border-b border-[#232734] flex items-center justify-between print:hidden">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#fcfdff]" />
                 <span className="font-bold text-sm text-[#f7f8f8]">White-Label Client Deliverability Audit Exporter</span>
@@ -785,7 +785,7 @@ export const AnalyticsApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleDownloadCSV}
-                  className="px-3 py-1.5 rounded-lg bg-[#181c26] hover:bg-[#232938] border border-[#2c3347] text-[#d0d6e0] hover:text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#232938] border border-[#2c3347] text-[#d0d6e0] hover:text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Export CSV</span>
@@ -803,7 +803,7 @@ export const AnalyticsApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAuditModal(false)}
-                  className="p-1.5 rounded-lg hover:bg-[#1f2433] text-[#8a8f98] hover:text-white cursor-pointer ml-1"
+                  className="p-1.5 rounded-lg hover:bg-[#23252a] text-[#8a8f98] hover:text-white cursor-pointer ml-1"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -869,7 +869,7 @@ export const AnalyticsApp: React.FC = () => {
 
               {/* 4 Pillars of Deliverability Matrix */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3.5 rounded-xl bg-[#11131a] border border-[#1e222e]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <span className="text-[10px] uppercase font-mono text-[#8a8f98]">Delivery Success</span>
                   <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">
                     {successRate.toFixed(1)}%
@@ -877,7 +877,7 @@ export const AnalyticsApp: React.FC = () => {
                   <span className="text-[10px] text-[#62666d]">Industry Standard: &gt; 98.0%</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#11131a] border border-[#1e222e]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <span className="text-[10px] uppercase font-mono text-[#8a8f98]">Primary Inbox Rate</span>
                   <div className="text-2xl font-bold font-mono text-[#3b9eff] mt-1">
                     {inboxRate.toFixed(1)}%
@@ -885,7 +885,7 @@ export const AnalyticsApp: React.FC = () => {
                   <span className="text-[10px] text-[#62666d]">Target Benchmark: &gt; 90.0%</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#11131a] border border-[#1e222e]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <span className="text-[10px] uppercase font-mono text-[#8a8f98]">Hard Bounce Rate</span>
                   <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">
                     {bounceRate.toFixed(2)}%
@@ -893,7 +893,7 @@ export const AnalyticsApp: React.FC = () => {
                   <span className="text-[10px] text-[#62666d]">Acceptable Threshold: &lt; 2.0%</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#11131a] border border-[#1e222e]">
+                <div className="p-3.5 rounded-xl bg-[#0e0f12] border border-[#23252a]">
                   <span className="text-[10px] uppercase font-mono text-[#8a8f98]">Spam Complaint Rate</span>
                   <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">
                     0.00%
@@ -903,8 +903,8 @@ export const AnalyticsApp: React.FC = () => {
               </div>
 
               {/* RFC Protocols & Cryptographic Authentication Shield */}
-              <div className="rounded-xl bg-[#10121a] border border-[#1f2433] p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-[#1f2433] pb-2">
+              <div className="rounded-xl bg-[#10121a] border border-[#23252a] p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-[#23252a] pb-2">
                   <span className="font-bold text-xs text-[#f7f8f8] flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-[#fcfdff]" />
                     RFC Authentication &amp; Standards Compliance
@@ -976,7 +976,7 @@ export const AnalyticsApp: React.FC = () => {
               </div>
 
               {/* Global DNS Blacklist Reputation Audit */}
-              <div className="rounded-xl bg-[#10121a] border border-[#1f2433] p-4 space-y-2">
+              <div className="rounded-xl bg-[#10121a] border border-[#23252a] p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-[#f7f8f8]">
                     Authoritative DNSBL / RBL Reputation Clearance
@@ -986,19 +986,19 @@ export const AnalyticsApp: React.FC = () => {
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
-                  <div className="p-2 rounded bg-[#0a0c10] border border-[#181c26] text-center">
+                  <div className="p-2 rounded bg-[#0a0c10] border border-[#141518] text-center">
                     <span className="font-bold text-[#d0d6e0] block">Spamhaus ZEN</span>
                     <span className="text-emerald-400 font-mono text-[10px]">Clean (100%)</span>
                   </div>
-                  <div className="p-2 rounded bg-[#0a0c10] border border-[#181c26] text-center">
+                  <div className="p-2 rounded bg-[#0a0c10] border border-[#141518] text-center">
                     <span className="font-bold text-[#d0d6e0] block">Barracuda BRBL</span>
                     <span className="text-emerald-400 font-mono text-[10px]">Clean (100%)</span>
                   </div>
-                  <div className="p-2 rounded bg-[#0a0c10] border border-[#181c26] text-center">
+                  <div className="p-2 rounded bg-[#0a0c10] border border-[#141518] text-center">
                     <span className="font-bold text-[#d0d6e0] block">SpamCop BL</span>
                     <span className="text-emerald-400 font-mono text-[10px]">Clean (100%)</span>
                   </div>
-                  <div className="p-2 rounded bg-[#0a0c10] border border-[#181c26] text-center">
+                  <div className="p-2 rounded bg-[#0a0c10] border border-[#141518] text-center">
                     <span className="font-bold text-[#d0d6e0] block">SORBS &amp; CBL</span>
                     <span className="text-emerald-400 font-mono text-[10px]">Clean (100%)</span>
                   </div>
@@ -1006,7 +1006,7 @@ export const AnalyticsApp: React.FC = () => {
               </div>
 
               {/* Auditor Sign-off */}
-              <div className="pt-2 text-[10px] text-[#62666d] flex flex-col sm:flex-row items-center justify-between border-t border-[#1e222e]">
+              <div className="pt-2 text-[10px] text-[#62666d] flex flex-col sm:flex-row items-center justify-between border-t border-[#23252a]">
                 <span>Certified by ZEVARG Multi-MTA Cluster Deliverability Engine</span>
                 <span>Cryptographically Verified &bull; RFC Standards Compliant</span>
               </div>

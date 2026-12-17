@@ -1156,7 +1156,7 @@ export const WorkflowsApp: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#08090c] text-xs select-none">
+    <div className="flex flex-col h-full bg-[#08090b] text-xs select-none">
       {/* Toast Notification */}
       {saveToast && (
         <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-lg bg-[#14161d] border border-white/[0.35] shadow-2xl shadow-black text-[#f7f8f8] flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
@@ -1169,18 +1169,18 @@ export const WorkflowsApp: React.FC = () => {
           SCREEN VIEW A: CREATE NEW WORKFLOW (FULL IN-WINDOW SCREEN, NO DIALOG)
           ======================================================== */}
       {isCreatingNewScreen ? (
-        <div className="flex-1 flex flex-col bg-[#0a0b0e] overflow-auto">
+        <div className="flex-1 flex flex-col bg-[#08090b] overflow-auto">
           {/* Top Breadcrumb Header */}
-          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e1015] border-b border-[#20242e] shrink-0">
+          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsCreatingNewScreen(false)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1e2a] border border-[#262c3b] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1e2a] border border-[#23252a] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sequences</span>
               </button>
-              <div className="h-4 w-px bg-[#262c3b]" />
+              <div className="h-4 w-px bg-[#23252a]" />
               <div className="flex items-center gap-2">
                 <span className="text-[#8a8f98]">ZEVARG Workflows</span>
                 <span className="text-[#62666d]">/</span>
@@ -1192,7 +1192,7 @@ export const WorkflowsApp: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsCreatingNewScreen(false)}
-                className="px-3 py-1.5 rounded-lg text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141720]"
+                className="px-3 py-1.5 rounded-lg text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141518]"
               >
                 Cancel
               </button>
@@ -1217,7 +1217,7 @@ export const WorkflowsApp: React.FC = () => {
             </div>
 
             {/* Step 1: Details */}
-            <div className="p-6 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-4">
+            <div className="p-6 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
               <h3 className="font-semibold text-sm text-[#f7f8f8] flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[#181d27] border border-[#2b3342] flex items-center justify-center text-[11px] font-mono text-[#fcfdff]">
                   1
@@ -1236,7 +1236,7 @@ export const WorkflowsApp: React.FC = () => {
                     placeholder="e.g. VIP Enterprise Customer Drip v3"
                     value={newWfName}
                     onChange={(e) => setNewWfName(e.target.value)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-sm text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-sm text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
 
@@ -1247,7 +1247,7 @@ export const WorkflowsApp: React.FC = () => {
                   <select
                     value={newWfFolder}
                     onChange={(e) => setNewWfFolder(e.target.value)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-sm text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-sm text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   >
                     {folders
                       .filter((f) => f.id !== "all")
@@ -1262,7 +1262,7 @@ export const WorkflowsApp: React.FC = () => {
             </div>
 
             {/* Step 2: Choose Starting Architecture */}
-            <div className="p-6 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-4">
+            <div className="p-6 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
               <h3 className="font-semibold text-sm text-[#f7f8f8] flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[#181d27] border border-[#2b3342] flex items-center justify-center text-[11px] font-mono text-[#fcfdff]">
                   2
@@ -1277,7 +1277,7 @@ export const WorkflowsApp: React.FC = () => {
                   className={`p-4 rounded-xl border transition-all cursor-pointer ${
                     selectedPresetTemplate === "onboarding"
                       ? "bg-[#161a25] border-white/40 ring-1 ring-white/30 shadow-lg shadow-black"
-                      : "bg-[#11141c] border-[#222735] hover:border-[#32394c]"
+                      : "bg-[#11141c] border-[#23252a] hover:border-[#32394c]"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -1297,7 +1297,7 @@ export const WorkflowsApp: React.FC = () => {
                   className={`p-4 rounded-xl border transition-all cursor-pointer ${
                     selectedPresetTemplate === "blank"
                       ? "bg-[#161a25] border-white/40 ring-1 ring-white/30 shadow-lg shadow-black"
-                      : "bg-[#11141c] border-[#222735] hover:border-[#32394c]"
+                      : "bg-[#11141c] border-[#23252a] hover:border-[#32394c]"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -1321,10 +1321,10 @@ export const WorkflowsApp: React.FC = () => {
            ======================================================== */
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* 1. TOP TOOLBAR */}
-          <div className="h-12 bg-[#0c0d12] border-b border-[#1f232d] px-4 flex items-center justify-between shrink-0">
+          <div className="h-12 bg-[#0b0c0f] border-b border-[#1f232d] px-4 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
               {/* Tab Switcher: Canvas vs Directory */}
-              <div className="flex items-center bg-[#14161f] p-0.5 rounded-lg border border-[#262c3b]">
+              <div className="flex items-center bg-[#14161f] p-0.5 rounded-lg border border-[#23252a]">
                 <button
                   type="button"
                   className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#fcfdff] text-black shadow-sm"
@@ -1343,7 +1343,7 @@ export const WorkflowsApp: React.FC = () => {
                 </button>
               </div>
 
-              <div className="h-4 w-px bg-[#262c3b]" />
+              <div className="h-4 w-px bg-[#23252a]" />
 
               {/* Workflow Switcher Dropdown */}
               <div className="flex items-center gap-2">
@@ -1373,7 +1373,7 @@ export const WorkflowsApp: React.FC = () => {
                     setNewWfFolder("onboarding");
                     setIsCreatingNewScreen(true);
                   }}
-                  className="p-1 px-2 rounded-lg bg-[#181d28] hover:bg-[#202738] border border-[#262c3b] text-[#fcfdff] text-[11px] font-semibold flex items-center gap-1"
+                  className="p-1 px-2 rounded-lg bg-[#181d28] hover:bg-[#202738] border border-[#23252a] text-[#fcfdff] text-[11px] font-semibold flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" /> New
                 </button>
@@ -1383,7 +1383,7 @@ export const WorkflowsApp: React.FC = () => {
             {/* Canvas View Controls (Undo, Redo, Zoom, History, Pulse) */}
             <div className="flex items-center gap-2">
               {/* Undo & Redo History Controls */}
-              <div className="flex items-center bg-[#13151d] rounded-lg border border-[#232733] p-0.5 text-[11px]">
+              <div className="flex items-center bg-[#13151d] rounded-lg border border-[#23252a] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={handleUndo}
@@ -1406,7 +1406,7 @@ export const WorkflowsApp: React.FC = () => {
               </div>
 
               {/* Zoom Controls */}
-              <div className="flex items-center bg-[#13151d] rounded-lg border border-[#232733] p-0.5 text-[11px]">
+              <div className="flex items-center bg-[#13151d] rounded-lg border border-[#23252a] p-0.5 text-[11px]">
                 <button
                   onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
                   title="Zoom Out"
@@ -1437,7 +1437,7 @@ export const WorkflowsApp: React.FC = () => {
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] transition-colors cursor-pointer ${
                   isExecutionHistoryOpen
                     ? "bg-[#181d28] border-white/[0.35] text-[#fcfdff]"
-                    : "bg-[#13151d] border-[#232733] text-[#8a8f98] hover:text-[#d0d6e0]"
+                    : "bg-[#13151d] border-[#23252a] text-[#8a8f98] hover:text-[#d0d6e0]"
                 }`}
               >
                 <Activity className="w-3.5 h-3.5" />
@@ -1463,7 +1463,7 @@ export const WorkflowsApp: React.FC = () => {
               )}
 
               {/* Import CSV Leads with Custom {{variables}} */}
-              <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#d0d6e0] font-medium text-[11px] transition-colors cursor-pointer">
+              <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141518] hover:bg-[#1a1f2b] border border-[#23252a] text-[#d0d6e0] font-medium text-[11px] transition-colors cursor-pointer">
                 <Upload className="w-3.5 h-3.5 text-[#3b9eff]" />
                 <span>Import CSV</span>
                 <input
@@ -1508,7 +1508,7 @@ export const WorkflowsApp: React.FC = () => {
                 onClick={() => handleSaveWorkflow(false)}
                 disabled={isSaving}
                 title="Ctrl+S to save"
-                className="px-3 py-1 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#d0d6e0] font-medium text-[11px] transition-colors cursor-pointer"
+                className="px-3 py-1 rounded-lg bg-[#141518] hover:bg-[#1a1f2b] border border-[#23252a] text-[#d0d6e0] font-medium text-[11px] transition-colors cursor-pointer"
               >
                 {isSaving ? "Saving..." : "Save Draft"}
               </button>
@@ -1528,7 +1528,7 @@ export const WorkflowsApp: React.FC = () => {
           {/* 2. THREE-PANE n8n WORKSPACE: LEFT LIBRARY + CENTER CANVAS + RIGHT PERSISTENT INSPECTOR */}
           <div className="flex-1 flex overflow-hidden relative">
             {/* 2A. LEFT PANEL: CATEGORIZED NODE LIBRARY */}
-            <div className="w-64 bg-[#0a0b0f] border-r border-[#1e222c] flex flex-col justify-between shrink-0">
+            <div className="w-64 bg-[#0a0b0f] border-r border-[#23252a] flex flex-col justify-between shrink-0">
               <div className="p-3 space-y-3 overflow-auto flex-1">
                 <div className="flex items-center justify-between px-1">
                   <span className="text-[10px] font-semibold uppercase tracking-wider font-mono text-[#8a8f98]">
@@ -1569,7 +1569,7 @@ export const WorkflowsApp: React.FC = () => {
                             <button
                               key={item.title}
                               onClick={() => handleAddNodeFromLibrary(item)}
-                              className="w-full p-2 rounded-lg bg-[#111319] hover:bg-[#181a24] border border-[#1f232f] hover:border-white/[0.25] flex items-center gap-2.5 text-left transition-all cursor-pointer group"
+                              className="w-full p-2 rounded-lg bg-[#111319] hover:bg-[#181a24] border border-[#23252a] hover:border-white/[0.25] flex items-center gap-2.5 text-left transition-all cursor-pointer group"
                             >
                               <div
                                 className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${
@@ -1611,7 +1611,7 @@ export const WorkflowsApp: React.FC = () => {
               </div>
 
               {/* Bottom Quick Tips */}
-              <div className="p-3 border-t border-[#1e222c] bg-[#0c0d12] text-[10px] text-[#62666d]">
+              <div className="p-3 border-t border-[#23252a] bg-[#0b0c0f] text-[10px] text-[#62666d]">
                 Click any node on canvas to customize parameters in the right inspector.
               </div>
             </div>
@@ -1625,7 +1625,7 @@ export const WorkflowsApp: React.FC = () => {
               {selectedNodeIds.length > 0 && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="sticky top-0 z-30 mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0e1017]/95 border border-white/20 backdrop-blur-md shadow-2xl shadow-black/80"
+                  className="sticky top-0 z-30 mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0e0f12]/95 border border-white/20 backdrop-blur-md shadow-2xl shadow-black/80"
                 >
                   <span className="text-[11px] font-mono text-white/60 px-1 border-r border-white/10">
                     {selectedNodeIds.length} node{selectedNodeIds.length > 1 ? "s" : ""} selected
@@ -1676,7 +1676,7 @@ export const WorkflowsApp: React.FC = () => {
               )}
               {/* Dot matrix grid pattern (n8n signature) */}
               <div
-                className="absolute inset-0 bg-[radial-gradient(#1e222e_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-60"
+                className="absolute inset-0 bg-[radial-gradient(#23252a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none opacity-60"
                 style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: "0 0" }}
               />
 
@@ -1714,12 +1714,12 @@ export const WorkflowsApp: React.FC = () => {
                       className={`absolute w-[210px] rounded-xl border select-none z-10 transition-all ${
                         isSelected
                           ? "bg-[#131620] border-[#ff2e88] shadow-2xl shadow-black/80 ring-2 ring-[#ff2e88]/30 shadow-[0_0_20px_rgba(255,46,136,0.22)]"
-                          : "bg-[#0e1017] border-[#222735] hover:border-[#384055] hover:bg-[#12151e] shadow-lg shadow-black/60"
+                          : "bg-[#0e0f12] border-[#23252a] hover:border-[#384055] hover:bg-[#141518] shadow-lg shadow-black/60"
                       }`}
                     >
                       {/* Left input port dot */}
                       {node.type !== "trigger" && (
-                        <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#1e222e] border-2 border-white/40 flex items-center justify-center">
+                        <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#23252a] border-2 border-white/40 flex items-center justify-center">
                           <div className="w-1.5 h-1.5 rounded-full bg-[#fcfdff]" />
                         </div>
                       )}
@@ -1729,19 +1729,19 @@ export const WorkflowsApp: React.FC = () => {
                         <>
                           <div
                             title="True / Yes Path"
-                            className="absolute -right-2 top-[35%] -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#1e222e] border-2 border-[#27a644] flex items-center justify-center"
+                            className="absolute -right-2 top-[35%] -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#23252a] border-2 border-[#27a644] flex items-center justify-center"
                           >
                             <div className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
                           </div>
                           <div
                             title="False / No Path"
-                            className="absolute -right-2 top-[65%] -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#1e222e] border-2 border-[#f59e0b] flex items-center justify-center"
+                            className="absolute -right-2 top-[65%] -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#23252a] border-2 border-[#f59e0b] flex items-center justify-center"
                           >
                             <div className="w-1.5 h-1.5 rounded-full bg-[#f59e0b]" />
                           </div>
                         </>
                       ) : node.type !== "end" ? (
-                        <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#1e222e] border-2 border-[#4f5565] flex items-center justify-center">
+                        <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#23252a] border-2 border-[#4f5565] flex items-center justify-center">
                           <div className="w-1.5 h-1.5 rounded-full bg-[#4f5565]" />
                         </div>
                       ) : null}
@@ -1835,7 +1835,7 @@ export const WorkflowsApp: React.FC = () => {
                         );
                         setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                       }}
-                      className="w-full bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                      className="w-full bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                     />
                   </div>
 
@@ -1857,7 +1857,7 @@ export const WorkflowsApp: React.FC = () => {
                               );
                               setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                             }}
-                            className="flex-1 min-w-0 bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none font-mono text-[11px]"
+                            className="flex-1 min-w-0 bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none font-mono text-[11px]"
                           >
                             {domains.length > 0 ? (
                               domains.map((d) => (
@@ -1892,7 +1892,7 @@ export const WorkflowsApp: React.FC = () => {
                               );
                               setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                             }}
-                            className="flex-1 min-w-0 bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                            className="flex-1 min-w-0 bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                           >
                             <option value="default">default (Round-Robin Pool)</option>
                             {ipPools.map((p) => (
@@ -1937,7 +1937,7 @@ export const WorkflowsApp: React.FC = () => {
                               );
                               setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                             }}
-                            className="flex-1 min-w-0 bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                            className="flex-1 min-w-0 bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                           >
                             <option value="">(Custom / Inline Content)</option>
                             {templates.map((t) => (
@@ -1971,12 +1971,12 @@ export const WorkflowsApp: React.FC = () => {
                             setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                           }}
                           placeholder="e.g. Quick question regarding your infrastructure..."
-                          className="w-full bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                          className="w-full bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                         />
                       </div>
 
                       {/* LIVE STEP TEST EXECUTION VIA KUMOMTA */}
-                      <div className="p-3 rounded-lg bg-[#111319] border border-[#262c3b] space-y-2">
+                      <div className="p-3 rounded-lg bg-[#111319] border border-[#23252a] space-y-2">
                         <span className="text-[10px] font-semibold text-white uppercase tracking-wider flex items-center gap-1">
                           <Zap className="w-3 h-3 text-[#fcfdff]" /> Test Step via KumoMTA
                         </span>
@@ -2029,7 +2029,7 @@ export const WorkflowsApp: React.FC = () => {
                       </div>
 
                       {/* Advanced Toggles */}
-                      <div className="p-3 rounded-lg bg-[#111319] border border-[#1f232f] space-y-2">
+                      <div className="p-3 rounded-lg bg-[#111319] border border-[#23252a] space-y-2">
                         <label className="flex items-center justify-between text-[11px] text-[#d0d6e0] cursor-pointer">
                           <span>Stop Sequence on Reply</span>
                           <input
@@ -2089,16 +2089,16 @@ export const WorkflowsApp: React.FC = () => {
                               );
                               setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                             }}
-                            className="bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8]"
+                            className="bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8]"
                           />
-                          <select className="bg-[#13151d] border border-[#232733] rounded-lg px-2 py-1.5 text-xs text-[#f7f8f8]">
+                          <select className="bg-[#13151d] border border-[#23252a] rounded-lg px-2 py-1.5 text-xs text-[#f7f8f8]">
                             <option>Hours</option>
                             <option>Days</option>
                           </select>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-[#111319] border border-[#1f232f]">
+                      <div className="p-3 rounded-lg bg-[#111319] border border-[#23252a]">
                         <label className="flex items-center justify-between text-[11px] text-[#d0d6e0] cursor-pointer">
                           <span>Business Hours Only (09:00 - 17:00)</span>
                           <input
@@ -2137,7 +2137,7 @@ export const WorkflowsApp: React.FC = () => {
                             );
                             setActiveWorkflow({ ...activeWorkflow, nodes: updatedNodes });
                           }}
-                          className="w-full bg-[#13151d] border border-[#232733] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8]"
+                          className="w-full bg-[#13151d] border border-[#23252a] rounded-lg px-2.5 py-1.5 text-xs text-[#f7f8f8]"
                         >
                           <option value="has_opened">Recipient Opened Email</option>
                           <option value="has_clicked">Recipient Clicked Specific Link</option>
@@ -2146,7 +2146,7 @@ export const WorkflowsApp: React.FC = () => {
                         </select>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-[#111319] border border-[#1f232f] space-y-1.5 text-[11px]">
+                      <div className="p-3 rounded-lg bg-[#111319] border border-[#23252a] space-y-1.5 text-[11px]">
                         <div className="flex items-center gap-2 text-[#27a644]">
                           <span className="w-2 h-2 rounded-full bg-[#27a644]" />
                           <span>Green Path: Branch True (Satisfied)</span>
@@ -2160,7 +2160,7 @@ export const WorkflowsApp: React.FC = () => {
                   )}
 
                   {selectedNode.type === "trigger" && (
-                    <div className="p-3 rounded-lg bg-[#111319] border border-[#1f232f] text-[11px] text-[#8a8f98]">
+                    <div className="p-3 rounded-lg bg-[#111319] border border-[#23252a] text-[11px] text-[#8a8f98]">
                       Trigger events execute immediately as webhooks and audience memberships update.
                     </div>
                   )}
@@ -2184,7 +2184,7 @@ export const WorkflowsApp: React.FC = () => {
                         alert(err?.message || "Step test failed");
                       }
                     }}
-                    className="w-full py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#f7f8f8] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1f2b] border border-[#23252a] text-[#f7f8f8] text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 text-[#fcfdff]" />
                     <span>Test This Step Execution</span>
@@ -2205,7 +2205,7 @@ export const WorkflowsApp: React.FC = () => {
 
           {/* 3. COLLAPSIBLE BOTTOM PANEL: EXECUTION HISTORY (n8n signature) */}
           {isExecutionHistoryOpen && (
-            <div className="h-44 bg-[#0a0b0e] border-t border-[#1f232d] flex flex-col shrink-0 animate-in slide-in-from-bottom-2">
+            <div className="h-44 bg-[#08090b] border-t border-[#1f232d] flex flex-col shrink-0 animate-in slide-in-from-bottom-2">
               <div className="px-4 py-2 border-b border-[#1f232d] flex items-center justify-between text-[11px]">
                 <div className="flex items-center gap-2">
                   <Activity className="w-3.5 h-3.5 text-[#fcfdff]" />
@@ -2280,7 +2280,7 @@ export const WorkflowsApp: React.FC = () => {
            ======================================================== */
         <div className="flex-1 flex overflow-hidden">
           {/* Left Folder Hierarchy Sidebar */}
-          <div className="w-64 bg-[#0a0b0e] border-r border-[#1e222c] flex flex-col justify-between shrink-0">
+          <div className="w-64 bg-[#08090b] border-r border-[#23252a] flex flex-col justify-between shrink-0">
             <div className="p-3 space-y-3">
               <div className="flex items-center justify-between px-1">
                 <span className="text-[10px] font-semibold text-[#8a8f98] uppercase tracking-wider font-mono">
@@ -2289,7 +2289,7 @@ export const WorkflowsApp: React.FC = () => {
                 <button
                   onClick={() => setIsAddingFolderInline(!isAddingFolderInline)}
                   title="Create New Folder"
-                  className="p-1 rounded hover:bg-[#141720] text-[#8a8f98] hover:text-[#fcfdff] transition-colors cursor-pointer"
+                  className="p-1 rounded hover:bg-[#141518] text-[#8a8f98] hover:text-[#fcfdff] transition-colors cursor-pointer"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                 </button>
@@ -2297,14 +2297,14 @@ export const WorkflowsApp: React.FC = () => {
 
               {/* Inline Folder Creator (NO MODAL) */}
               {isAddingFolderInline && (
-                <div className="p-2.5 rounded-xl bg-[#11131a] border border-[#232734] space-y-2">
+                <div className="p-2.5 rounded-xl bg-[#0e0f12] border border-[#232734] space-y-2">
                   <input
                     type="text"
                     autoFocus
                     placeholder="Folder name..."
                     value={inlineFolderName}
                     onChange={(e) => setInlineFolderName(e.target.value)}
-                    className="w-full bg-[#161922] border border-[#2a3040] rounded-lg px-2.5 py-1 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
+                    className="w-full bg-[#161922] border border-[#23252a] rounded-lg px-2.5 py-1 text-xs text-[#f7f8f8] focus:border-white/[0.35] focus:outline-none"
                   />
                   <div className="flex justify-end gap-1.5">
                     <button
@@ -2347,7 +2347,7 @@ export const WorkflowsApp: React.FC = () => {
                       onClick={() => setSelectedFolderId(f.id)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#141722] text-[#f7f8f8] font-medium border border-white/[0.2] shadow-md"
+                          ? "bg-[#141518] text-[#f7f8f8] font-medium border border-white/[0.2] shadow-md"
                           : "text-[#8a8f98] hover:bg-[#111319] hover:text-[#d0d6e0]"
                       }`}
                     >
@@ -2364,7 +2364,7 @@ export const WorkflowsApp: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-3 border-t border-[#1e222c] text-[11px] text-[#62666d]">
+            <div className="p-3 border-t border-[#23252a] text-[11px] text-[#62666d]">
               ZEVARG sequences orchestrate KumoMTA injection policies through n8n-style visual DAGs.
             </div>
           </div>
@@ -2372,10 +2372,10 @@ export const WorkflowsApp: React.FC = () => {
           {/* Right Main Panel: Saved Workflows in Selected Folder */}
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Header with Search and PRIMARY CREATE BUTTON */}
-            <div className="flex items-center justify-between px-5 py-3 bg-[#0c0d12] border-b border-[#1f232d] shrink-0">
+            <div className="flex items-center justify-between px-5 py-3 bg-[#0b0c0f] border-b border-[#1f232d] shrink-0">
               <div className="flex items-center gap-3">
                 {/* Tab Switcher */}
-                <div className="flex items-center bg-[#14161f] p-0.5 rounded-lg border border-[#262c3b]">
+                <div className="flex items-center bg-[#14161f] p-0.5 rounded-lg border border-[#23252a]">
                   <button
                     type="button"
                     onClick={() => {
@@ -2396,17 +2396,17 @@ export const WorkflowsApp: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="h-4 w-px bg-[#222735] hidden sm:block" />
+                <div className="h-4 w-px bg-[#23252a] hidden sm:block" />
 
                 <div className="flex items-center gap-2">
                   <GitBranch className="w-4 h-4 text-[#fcfdff]" />
                   <span className="font-semibold text-[#f7f8f8]">{currentFolder.name}</span>
-                  <span className="text-[10px] text-[#8a8f98] font-mono px-2 py-0.5 rounded-full bg-[#141720] border border-[#222735]">
+                  <span className="text-[10px] text-[#8a8f98] font-mono px-2 py-0.5 rounded-full bg-[#141518] border border-[#23252a]">
                     {displayedWorkflows.length} saved
                   </span>
                 </div>
 
-                <div className="h-4 w-px bg-[#222735] hidden sm:block" />
+                <div className="h-4 w-px bg-[#23252a] hidden sm:block" />
 
                 {/* Search */}
                 <div className="relative hidden md:block">
@@ -2416,7 +2416,7 @@ export const WorkflowsApp: React.FC = () => {
                     placeholder="Search saved sequences..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="bg-[#12141c] border border-[#222735] rounded-lg pl-8 pr-3 py-1 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/[0.35] w-52"
+                    className="bg-[#0e0f12] border border-[#23252a] rounded-lg pl-8 pr-3 py-1 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/[0.35] w-52"
                   />
                 </div>
               </div>
@@ -2453,7 +2453,7 @@ export const WorkflowsApp: React.FC = () => {
                       setActiveWorkflow(w);
                       setSelectedNodeId(w.nodes[0]?.id || null);
                     }}
-                    className="p-4 rounded-2xl bg-[#0e1017] border border-[#1f232f] hover:border-[#384055] hover:bg-[#12151e] transition-all cursor-pointer shadow-lg shadow-black/40 group"
+                    className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] hover:border-[#384055] hover:bg-[#141518] transition-all cursor-pointer shadow-lg shadow-black/40 group"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="space-y-1.5 min-w-0 flex-1">
@@ -2471,7 +2471,7 @@ export const WorkflowsApp: React.FC = () => {
                             {w.status === "active" && <span className="w-1.5 h-1.5 rounded-full bg-[#27a644] animate-pulse" />}
                             {w.status}
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141722] text-[#8a8f98]">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141518] text-[#8a8f98]">
                             {w.folderName}
                           </span>
                         </div>
@@ -2494,14 +2494,14 @@ export const WorkflowsApp: React.FC = () => {
                       </div>
 
                       {/* WORKFLOW ACTION BUTTONS */}
-                      <div className="flex items-center gap-2 shrink-0 border-l border-[#1f232f] pl-4">
+                      <div className="flex items-center gap-2 shrink-0 border-l border-[#23252a] pl-4">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             setActiveWorkflow(w);
                             setSelectedNodeId(w.nodes[0]?.id || null);
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-[#141722] hover:bg-[#1a1f2e] text-[#f7f8f8] text-xs font-medium border border-[#252b3d] flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1f2e] text-[#f7f8f8] text-xs font-medium border border-[#252b3d] flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5 text-[#fcfdff]" />
                           <span>Open n8n Canvas</span>

@@ -365,23 +365,23 @@ export const ContactsApp: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#08090c] text-xs select-none">
+    <div className="flex flex-col h-full bg-[#08090b] text-xs select-none">
       {/* ========================================================
           SCREEN VIEW 1: ADD OR EDIT CONTACT SCREEN (NO DIALOGS)
           ======================================================== */}
       {screenView === "add" || screenView === "edit" ? (
-        <div className="flex-1 flex flex-col bg-[#0a0b0e] overflow-auto">
+        <div className="flex-1 flex flex-col bg-[#08090b] overflow-auto">
           {/* Top Breadcrumb */}
-          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e1015] border-b border-[#20242e] shrink-0">
+          <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setScreenView("directory")}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1e2a] border border-[#262c3b] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1e2a] border border-[#23252a] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Audience</span>
               </button>
-              <div className="h-4 w-px bg-[#262c3b]" />
+              <div className="h-4 w-px bg-[#23252a]" />
               <div className="flex items-center gap-2">
                 <span className="text-[#8a8f98]">ZEVARG Audience</span>
                 <span className="text-[#62666d]">/</span>
@@ -395,7 +395,7 @@ export const ContactsApp: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setScreenView("directory")}
-                className="px-3 py-1.5 rounded-lg text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141720]"
+                className="px-3 py-1.5 rounded-lg text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141518]"
               >
                 Cancel
               </button>
@@ -421,7 +421,7 @@ export const ContactsApp: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0e1015] border border-[#20242e] space-y-4">
+            <div className="p-6 rounded-xl bg-[#0e0f12] border border-[#23252a] space-y-4">
               <h3 className="font-bold text-sm text-[#f7f8f8]">Contact Credentials</h3>
 
               <div className="grid grid-cols-2 gap-4">
@@ -431,7 +431,7 @@ export const ContactsApp: React.FC = () => {
                     type="text"
                     value={formFirstName}
                     onChange={(e) => setFormFirstName(e.target.value)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -440,7 +440,7 @@ export const ContactsApp: React.FC = () => {
                     type="text"
                     value={formLastName}
                     onChange={(e) => setFormLastName(e.target.value)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
               </div>
@@ -451,7 +451,7 @@ export const ContactsApp: React.FC = () => {
                   type="email"
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
-                  className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
+                  className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] font-mono focus:border-white/40/60 focus:outline-none"
                 />
               </div>
 
@@ -462,7 +462,7 @@ export const ContactsApp: React.FC = () => {
                     type="text"
                     value={formCompany}
                     onChange={(e) => setFormCompany(e.target.value)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -470,7 +470,7 @@ export const ContactsApp: React.FC = () => {
                   <select
                     value={formStage}
                     onChange={(e) => setFormStage(e.target.value as any)}
-                    className="w-full bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="w-full bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   >
                     <option value="Lead">Lead</option>
                     <option value="Demo Booked">Demo Booked</option>
@@ -486,7 +486,7 @@ export const ContactsApp: React.FC = () => {
                   <select
                     value={formList}
                     onChange={(e) => setFormList(e.target.value)}
-                    className="flex-1 min-w-0 bg-[#141720] border border-[#262c3b] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
+                    className="flex-1 min-w-0 bg-[#141518] border border-[#23252a] rounded-xl px-3.5 py-2 text-xs text-[#f7f8f8] focus:border-white/40/60 focus:outline-none"
                   >
                     {Array.from(
                       new Set([
@@ -520,7 +520,7 @@ export const ContactsApp: React.FC = () => {
                       }
                     }}
                     title="Add new Audience Segment"
-                    className="px-2.5 py-1.5 rounded-lg bg-[#141720] hover:bg-[#ff2e88] border border-[#262c3b] hover:border-[#ff2e88] text-[#fcfdff] hover:text-white text-xs font-bold transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#141518] hover:bg-[#ff2e88] border border-[#23252a] hover:border-[#ff2e88] text-[#fcfdff] hover:text-white text-xs font-bold transition-colors flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -529,7 +529,7 @@ export const ContactsApp: React.FC = () => {
             </div>
 
             {/* Deliverability Health Card */}
-            <div className="p-5 rounded-2xl bg-[#0e1015] border border-[#20242e] flex items-center justify-between">
+            <div className="p-5 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#27a644]" />
                 <div>
@@ -551,8 +551,8 @@ export const ContactsApp: React.FC = () => {
            ======================================================== */
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Universal Audience App Mode Switcher */}
-          <div className="flex items-center justify-between px-5 py-2.5 bg-[#0a0b0e] border-b border-[#1e222c] shrink-0">
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#06070a] border border-[#1a1e28]">
+          <div className="flex items-center justify-between px-5 py-2.5 bg-[#08090b] border-b border-[#23252a] shrink-0">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#06070a] border border-[#23252a]">
               <button
                 type="button"
                 onClick={() => setActiveTab("contacts")}
@@ -581,7 +581,7 @@ export const ContactsApp: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#11131a] border border-[#202532] text-[#8a8f98]">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0e0f12] border border-[#202532] text-[#8a8f98]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#27a644]" />
                 <span>DNS Resolver: ACTIVE</span>
               </span>
@@ -592,9 +592,9 @@ export const ContactsApp: React.FC = () => {
             /* ========================================================
                SCREEN VIEW: REAL-TIME LEAD HYGIENE & VERIFIER STUDIO
                ======================================================== */
-            <div className="flex-1 flex flex-col overflow-hidden bg-[#0a0b0e]">
+            <div className="flex-1 flex flex-col overflow-hidden bg-[#08090b]">
               {/* Header Action Bar */}
-              <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e1015] border-b border-[#20242e] shrink-0">
+              <div className="flex items-center justify-between px-6 py-3.5 bg-[#0e0f12] border-b border-[#23252a] shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center text-[#fcfdff]">
                     <ShieldCheck className="w-4 h-4" />
@@ -630,7 +630,7 @@ export const ContactsApp: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleExportCleanCsv}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1c2130] border border-[#2a3142] text-xs font-semibold text-[#f7f8f8] transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1c2130] border border-[#2a3142] text-xs font-semibold text-[#f7f8f8] transition-colors cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-[#fcfdff]" />
                       <span>Copy Clean List</span>
@@ -643,19 +643,19 @@ export const ContactsApp: React.FC = () => {
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 {/* Metrics Cards Strip */}
                 <div className="grid grid-cols-4 gap-4">
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Total Leads Analyzed</span>
                       <p className="text-xl font-bold text-white mt-1">
                         {verifierSummary ? verifierSummary.total_processed : 0}
                       </p>
                     </div>
-                    <div className="w-9 h-9 rounded-xl bg-[#181c26] border border-[#262c3b] flex items-center justify-center text-[#fcfdff]">
+                    <div className="w-9 h-9 rounded-xl bg-[#141518] border border-[#23252a] flex items-center justify-center text-[#fcfdff]">
                       <FileSpreadsheet className="w-4 h-4" />
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Deliverable & Clean (Valid MX)</span>
                       <p className="text-xl font-bold text-[#27a644] mt-1">
@@ -672,7 +672,7 @@ export const ContactsApp: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Risky (Role / Generic)</span>
                       <p className="text-xl font-bold text-[#f59e0b] mt-1">
@@ -684,7 +684,7 @@ export const ContactsApp: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#11131a] border border-[#20242e] flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#23252a] flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-mono uppercase text-[#8a8f98]">Invalid / Disposable / Dead</span>
                       <p className="text-xl font-bold text-[#ef4444] mt-1">
@@ -698,7 +698,7 @@ export const ContactsApp: React.FC = () => {
                 </div>
 
                 {/* Input & Action Panel */}
-                <div className="p-5 rounded-2xl bg-[#0d0f15] border border-[#1e2330] space-y-4">
+                <div className="p-5 rounded-xl bg-[#0d0f15] border border-[#1e2330] space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Zap className="w-4 h-4 text-[#fcfdff]" />
@@ -716,7 +716,7 @@ export const ContactsApp: React.FC = () => {
                         value={verifierInput}
                         onChange={(e) => setVerifierInput(e.target.value)}
                         placeholder="alex@example.com&#10;sarah@company.com"
-                        className="w-full bg-[#12141c] border border-[#242938] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono leading-relaxed focus:outline-none focus:border-white/40"
+                        className="w-full bg-[#0e0f12] border border-[#242938] rounded-xl p-3 text-xs text-[#f7f8f8] font-mono leading-relaxed focus:outline-none focus:border-white/40"
                       />
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-[11px] text-[#62666d] font-mono">
@@ -743,7 +743,7 @@ export const ContactsApp: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#12141c] border border-[#222736] space-y-2 text-[11px] text-[#8a8f98]">
+                    <div className="p-4 rounded-xl bg-[#0e0f12] border border-[#222736] space-y-2 text-[11px] text-[#8a8f98]">
                       <h4 className="font-bold text-xs text-white flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#27a644]" />
                         <span>Hygiene Audit Checkpoints</span>
@@ -772,12 +772,12 @@ export const ContactsApp: React.FC = () => {
 
                 {/* Audit Results Table */}
                 {verifierSummary && (
-                  <div className="rounded-2xl bg-[#0e1015] border border-[#20242e] overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-[#20242e] flex items-center justify-between bg-[#12141c]">
+                  <div className="rounded-xl bg-[#0e0f12] border border-[#23252a] overflow-hidden">
+                    <div className="px-5 py-3.5 border-b border-[#23252a] flex items-center justify-between bg-[#0e0f12]">
                       <div className="flex items-center gap-2">
                         <Layers className="w-4 h-4 text-[#fcfdff]" />
                         <h4 className="font-bold text-xs uppercase tracking-wider text-white">Hygiene Audit Inspection Results</h4>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#181d28] text-[#8a8f98] border border-[#262c3b]">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#181d28] text-[#8a8f98] border border-[#23252a]">
                           {verifierSummary.results.length} Leads Analyzed
                         </span>
                       </div>
@@ -792,7 +792,7 @@ export const ContactsApp: React.FC = () => {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="border-b border-[#20242e] bg-[#0c0d12] text-[#8a8f98] font-mono text-[11px]">
+                          <tr className="border-b border-[#23252a] bg-[#0b0c0f] text-[#8a8f98] font-mono text-[11px]">
                             <th className="py-3 px-4">Email Address</th>
                             <th className="py-3 px-4">Domain</th>
                             <th className="py-3 px-4">DNS MX Host</th>
@@ -801,9 +801,9 @@ export const ContactsApp: React.FC = () => {
                             <th className="py-3 px-4">Audit Diagnostic</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#181c26]">
+                        <tbody className="divide-y divide-[#141518]">
                           {verifierSummary.results.map((r, idx) => (
-                            <tr key={idx} className="hover:bg-[#12151e]/80 transition-colors">
+                            <tr key={idx} className="hover:bg-[#141518]/80 transition-colors">
                               <td className="py-3 px-4 font-mono font-medium text-white">
                                 {r.email}
                               </td>
@@ -863,17 +863,17 @@ export const ContactsApp: React.FC = () => {
                ======================================================== */
             <div className="flex-1 flex flex-col overflow-hidden">
           {/* Header Action Bar */}
-          <div className="flex items-center justify-between px-5 py-3 bg-[#0c0d12] border-b border-[#1f232d] shrink-0">
+          <div className="flex items-center justify-between px-5 py-3 bg-[#0b0c0f] border-b border-[#1f232d] shrink-0">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-[#fcfdff]" />
                 <span className="font-semibold text-[#f7f8f8]">Audience Directory</span>
-                <span className="text-[10px] text-[#8a8f98] font-mono px-2 py-0.5 rounded-full bg-[#141720] border border-[#222735]">
+                <span className="text-[10px] text-[#8a8f98] font-mono px-2 py-0.5 rounded-full bg-[#141518] border border-[#23252a]">
                   {contacts.length} recipients
                 </span>
               </div>
 
-              <div className="h-4 w-px bg-[#222735] hidden sm:block" />
+              <div className="h-4 w-px bg-[#23252a] hidden sm:block" />
 
               {/* Search */}
               <div className="relative hidden md:block">
@@ -883,7 +883,7 @@ export const ContactsApp: React.FC = () => {
                   placeholder="Search by name, email, company..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-[#12141c] border border-[#222735] rounded-lg pl-8 pr-3 py-1 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/[0.35] w-60"
+                  className="bg-[#0e0f12] border border-[#23252a] rounded-lg pl-8 pr-3 py-1 text-xs text-[#f7f8f8] placeholder-[#555a66] focus:outline-none focus:border-white/[0.35] w-60"
                 />
               </div>
             </div>
@@ -933,7 +933,7 @@ export const ContactsApp: React.FC = () => {
                 type="button"
                 onClick={() => setFoldersCollapsed((v) => !v)}
                 title={foldersCollapsed ? "Show folders" : "Collapse folders"}
-                className="px-2.5 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#d0d6e0] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-[#141518] hover:bg-[#1a1f2b] border border-[#23252a] text-[#d0d6e0] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
               >
                 {foldersCollapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
                 <span className="hidden sm:inline">{foldersCollapsed ? "Folders" : "Hide Folders"}</span>
@@ -953,7 +953,7 @@ export const ContactsApp: React.FC = () => {
           <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
             {/* Left Segment List */}
             {!foldersCollapsed && (
-              <div className="w-full md:w-56 max-h-48 md:max-h-none overflow-y-auto bg-[#0a0b0e] border-b md:border-b-0 md:border-r border-[#1e222c] p-3 space-y-1 shrink-0">
+              <div className="w-full md:w-56 max-h-48 md:max-h-none overflow-y-auto bg-[#08090b] border-b md:border-b-0 md:border-r border-[#23252a] p-3 space-y-1 shrink-0">
               <div className="flex items-center justify-between px-2 mb-2">
                 <span className="text-[10px] uppercase font-mono text-[#8a8f98] font-semibold">
                   Folders / Segments
@@ -981,7 +981,7 @@ export const ContactsApp: React.FC = () => {
                       }
                     }}
                     placeholder="Folder name..."
-                    className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#141720] border border-[#262c3b] text-[11px] text-[#f7f8f8] focus:outline-none focus:border-white/40"
+                    className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#141518] border border-[#23252a] text-[11px] text-[#f7f8f8] focus:outline-none focus:border-white/40"
                     autoFocus
                   />
                   <button
@@ -1002,7 +1002,7 @@ export const ContactsApp: React.FC = () => {
                     onClick={() => setSelectedFolder(f.name)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-[#141722] text-[#f7f8f8] font-medium border border-white/[0.2] shadow-md"
+                        ? "bg-[#141518] text-[#f7f8f8] font-medium border border-white/[0.2] shadow-md"
                         : "text-[#8a8f98] hover:bg-[#111319] hover:text-[#d0d6e0]"
                     }`}
                   >
@@ -1033,10 +1033,10 @@ export const ContactsApp: React.FC = () => {
 
             {/* Contacts Table */}
             <div className="flex-1 overflow-auto p-3 sm:p-5">
-              <div className="rounded-lg border border-[#1f232f] bg-[#0e1017] overflow-x-auto shadow-lg shadow-black/40">
+              <div className="rounded-lg border border-[#23252a] bg-[#0e0f12] overflow-x-auto shadow-lg shadow-black/40">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#1f232f] bg-[#12141d] text-[#8a8f98] text-[11px]">
+                    <tr className="border-b border-[#23252a] bg-[#12141d] text-[#8a8f98] text-[11px]">
                       <th className="p-3 w-10 text-center">
                         <button
                           onClick={handleSelectAll}
@@ -1066,7 +1066,7 @@ export const ContactsApp: React.FC = () => {
                         <tr
                           key={c.id}
                           className={`hover:bg-[#131620] transition-colors ${
-                            isChecked ? "bg-[#141722]" : ""
+                            isChecked ? "bg-[#141518]" : ""
                           }`}
                         >
                           <td className="p-3 text-center">
