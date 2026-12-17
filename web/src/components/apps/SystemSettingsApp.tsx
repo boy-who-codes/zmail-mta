@@ -23,7 +23,7 @@ import {
   UserPlus,
   Trash2,
 } from "lucide-react";
-import { useWindowManager, WallpaperId } from "../../context/WindowManagerContext";
+import { useWindowManager } from "../../context/WindowManagerContext";
 import {
   fetchSystemSettings,
   updateSystemSettings,
@@ -35,55 +35,10 @@ import {
   fetchMLInsights,
 } from "../../lib/api";
 
-const WALLPAPERS: { id: WallpaperId; name: string; desc: string; previewBg: string; borderAccent: string }[] = [
-  {
-    id: "obsidian",
-    name: "Obsidian Minimal",
-    desc: "Default pitch-black studio with subtle indigo atmospheric depth",
-    previewBg: "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(94,106,210,0.3),rgba(1,1,2,1))]",
-    borderAccent: "border-[#34343a]",
-  },
-  {
-    id: "midnight",
-    name: "Cyber Midnight",
-    desc: "Deep navy indigo dusk inspired by night operational command centers",
-    previewBg: "bg-[radial-gradient(ellipse_90%_90%_at_50%_0%,rgba(30,58,138,0.6),rgba(4,7,14,1))]",
-    borderAccent: "border-[#1e3a8a]/50",
-  },
-  {
-    id: "matrix",
-    name: "Carbon Matrix",
-    desc: "Precision engineering grid with subtle dotted blueprint substrate",
-    previewBg: "bg-[#050608] bg-[radial-gradient(#3a3d46_1px,transparent_1px)] [background-size:12px_12px]",
-    borderAccent: "border-[#3b414f]",
-  },
-  {
-    id: "aurora",
-    name: "Aurora Spectrum",
-    desc: "Subtle emerald-to-violet cosmic atmospheric gradients",
-    previewBg: "bg-[radial-gradient(ellipse_80%_60%_at_20%_20%,rgba(16,185,129,0.3),transparent_70%),radial-gradient(ellipse_80%_60%_at_80%_30%,rgba(139,92,246,0.3),rgba(4,9,8,1))]",
-    borderAccent: "border-[#059669]/40",
-  },
-  {
-    id: "slate",
-    name: "Titanium Slate",
-    desc: "Clean industrial metallic dark monochrome gradient",
-    previewBg: "bg-[linear-gradient(to_bottom,rgba(40,44,54,0.8)_0%,rgba(10,11,14,1)_100%)]",
-    borderAccent: "border-[#4b5563]/50",
-  },
-  {
-    id: "cosmic",
-    name: "Deep Cosmic",
-    desc: "Deep purple dusk nebula with cosmic galactic depth",
-    previewBg: "bg-[radial-gradient(ellipse_100%_100%_at_50%_40%,rgba(126,34,206,0.4),rgba(5,2,12,1))]",
-    borderAccent: "border-[#7e22ce]/40",
-  },
-];
-
 export const SystemSettingsApp: React.FC = () => {
   const [selectedSection, setSelectedSection] = useState<
-    "wallpaper" | "accessibility" | "appearance" | "security" | "admins" | "ml" | "api" | "rotation" | "about"
-  >("wallpaper");
+    "accessibility" | "appearance" | "security" | "admins" | "ml" | "api" | "rotation" | "about"
+  >("accessibility");
 
   const [primaryAdmin, setPrimaryAdmin] = useState<string>("");
   const [adminUsers, setAdminUsers] = useState<AdminUserRecord[]>([]);
@@ -193,8 +148,6 @@ export const SystemSettingsApp: React.FC = () => {
   };
 
   const {
-    wallpaper,
-    setWallpaper,
     showCenterLogo,
     setShowCenterLogo,
     accessibility,
@@ -205,16 +158,6 @@ export const SystemSettingsApp: React.FC = () => {
     <div className="flex h-full bg-[#0a0a0c] text-xs">
       {/* Left Sidebar */}
       <div className="w-56 border-r border-[#23252a] bg-[#0f1011] p-2 space-y-1">
-        <button
-          onClick={() => setSelectedSection("wallpaper")}
-          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors ${
-            selectedSection === "wallpaper" ? "bg-[#18191a] text-[#f7f8f8]" : "text-[#8a8f98] hover:bg-[#141516]"
-          }`}
-        >
-          <ImageIcon className="w-3.5 h-3.5 text-[#3b9eff]" />
-          <span>Wallpaper & Desktop</span>
-        </button>
-
         <button
           onClick={() => setSelectedSection("accessibility")}
           className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors ${
@@ -298,60 +241,6 @@ export const SystemSettingsApp: React.FC = () => {
 
       {/* Main Settings Body */}
       <div className="flex-1 overflow-auto p-4 space-y-4">
-        {/* WALLPAPER & DESKTOP SECTION */}
-        {selectedSection === "wallpaper" && (
-          <div className="space-y-4 max-w-2xl">
-            <div>
-              <h3 className="text-sm font-semibold text-[#f7f8f8] flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-[#3b9eff]" />
-                <span>Desktop Wallpaper & Ambience</span>
-              </h3>
-              <p className="text-[11px] text-[#8a8f98] mt-0.5">
-                Select an atmospheric desktop background that matches your environment. Changes apply instantly and persist across sessions.
-              </p>
-            </div>
-
-            {/* Wallpaper Selection Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {WALLPAPERS.map((wp) => {
-                const isActive = wallpaper === wp.id;
-                return (
-                  <div
-                    key={wp.id}
-                    onClick={() => setWallpaper(wp.id)}
-                    className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                      isActive
-                        ? "bg-[#18191a] border-[#3b9eff] shadow-lg shadow-[#3b9eff]/10 ring-1 ring-[#3b9eff]"
-                        : "bg-[#0f1011] border-[#23252a] hover:border-[#34343a] hover:bg-[#141516]"
-                    }`}
-                  >
-                    {/* Visual Preview Box */}
-                    <div
-                      className={`w-full h-20 rounded-lg border ${wp.borderAccent} ${wp.previewBg} relative overflow-hidden flex items-center justify-center mb-2.5 shadow-inner`}
-                    >
-                      {isActive && (
-                        <div className="px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#3b9eff] text-[#f7f8f8] text-[10px] font-medium flex items-center gap-1 shadow-md">
-                          <Check className="w-3 h-3 text-[#3b9eff]" />
-                          <span>Active</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="font-medium text-[#f7f8f8] text-xs flex items-center justify-between">
-                      <span>{wp.name}</span>
-                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#3b9eff]" />}
-                    </div>
-                    <div className="text-[10px] text-[#8a8f98] mt-0.5 line-clamp-2 leading-relaxed">
-                      {wp.desc}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-          </div>
-        )}
-
         {/* ACCESSIBILITY SECTION */}
         {selectedSection === "accessibility" && (
           <div className="space-y-4 max-w-xl">
