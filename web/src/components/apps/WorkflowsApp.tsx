@@ -6,6 +6,7 @@ import {
   fetchIPPools,
   fetchDomains,
   fetchContacts,
+  importContactsCSV,
   injectMessage,
   fetchWorkflows,
   saveWorkflow,
@@ -59,6 +60,7 @@ import {
   FileCode2,
   Undo2,
   Redo2,
+  Upload,
 } from "lucide-react";
 
 export interface N8nNode {
@@ -1459,6 +1461,36 @@ export const WorkflowsApp: React.FC = () => {
                   <span className="text-[#555a66]">(Del / Ctrl+D)</span>
                 </div>
               )}
+
+              {/* Import CSV Leads with Custom {{variables}} */}
+              <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#d0d6e0] font-medium text-[11px] transition-colors cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-[#3b9eff]" />
+                <span>Import CSV</span>
+                <input
+                  type="file"
+                  accept=".csv"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const res = await importContactsCSV(file);
+                      const varsList = Array.isArray(res.variables)
+                        ? res.variables.map((v: string) => `{{${v}}}`).join(", ")
+                        : "";
+                      setSaveToast(
+                        `Imported ${res.imported} leads${varsList ? ` • Vars: ${varsList}` : ""}`
+                      );
+                      setTimeout(() => setSaveToast(null), 4000);
+                    } catch (err: any) {
+                      setSaveToast(err?.message || "Failed to import CSV");
+                      setTimeout(() => setSaveToast(null), 3500);
+                    } finally {
+                      e.target.value = "";
+                    }
+                  }}
+                />
+              </label>
 
               {/* Real Backend Execution Trigger */}
               <button

@@ -47,16 +47,43 @@ func (s *Server) handleImportContactsCSV(w http.ResponseWriter, r *http.Request)
 	nameIdx := -1
 	companyIdx := -1
 	tagsIdx := -1
+	colKeys := make([]string, len(headers))
+	var detectedVars []string
+	seenVars := make(map[string]bool)
+
+	normalizeCSVHeader := func(raw string) string {
+		clean := strings.ToLower(strings.TrimSpace(raw))
+		clean = strings.TrimPrefix(clean, "\ufeff") // strip UTF-8 BOM if present
+		var b strings.Builder
+		lastUnderscore := false
+		for _, r := range clean {
+			if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+				b.WriteRune(r)
+				lastUnderscore = false
+			} else if !lastUnderscore && b.Len() > 0 {
+				b.WriteByte('_')
+				lastUnderscore = true
+			}
+		}
+		return strings.TrimSuffix(b.String(), "_")
+	}
 
 	for i, h := range headers {
-		clean := strings.ToLower(strings.TrimSpace(h))
-		if clean == "email" || clean == "email address" || clean == "email_address" {
+		key := normalizeCSVHeader(h)
+		colKeys[i] = key
+		if key != "" && !seenVars[key] {
+			seenVars[key] = true
+			detectedVars = append(detectedVars, key)
+		}
+		if key == "email" || key == "email_address" {
 			emailIdx = i
-		} else if clean == "name" || clean == "full name" || clean == "first name" {
-			nameIdx = i
-		} else if clean == "company" || clean == "organization" {
+		} else if key == "name" || key == "full_name" || key == "first_name" {
+			if nameIdx == -1 {
+				nameIdx = i
+			}
+		} else if key == "company" || key == "organization" {
 			companyIdx = i
-		} else if clean == "tags" || clean == "tag" {
+		} else if key == "tags" || key == "tag" {
 			tagsIdx = i
 		}
 	}
@@ -69,6 +96,7 @@ func (s *Server) handleImportContactsCSV(w http.ResponseWriter, r *http.Request)
 	imported := 0
 	skipped := 0
 	var errorRows []string
+	var importedEmails []string
 
 	for rowIdx, row := range records[1:] {
 		if len(row) <= emailIdx {
@@ -110,33 +138,47 @@ func (s *Server) handleImportContactsCSV(w http.ResponseWriter, r *http.Request)
 			}
 		}
 
+		customFields := make(map[string]string)
+		for colIdx, colKey := range colKeys {
+			if colKey == "" || colIdx >= len(row) {
+				continue
+			}
+			val := strings.TrimSpace(row[colIdx])
+			if val != "" {
+				customFields[colKey] = val
+			}
+		}
+
 		c := models.Contact{
 			Email:          email,
 			Name:           name,
 			Company:        company,
 			Tags:           tags,
+			CustomFields:   customFields,
 			Status:         "subscribed",
 			DeliveryHealth: "optimal",
 			CreatedAt:      time.Now().UTC(),
 			LastActive:     "Never",
 		}
 
-		_, err := s.store.AddContact(c)
-		if err != nil {
+		if _, err := s.store.UpsertContact(c); err != nil {
 			skipped++
 			errorRows = append(errorRows, fmt.Sprintf("Row %d: %s", rowIdx+2, err.Error()))
 		} else {
 			imported++
+			importedEmails = append(importedEmails, strings.ToLower(email))
 		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"success":  true,
-		"imported": imported,
-		"skipped":  skipped,
-		"total":    len(records) - 1,
-		"errors":   errorRows,
+		"success":   true,
+		"imported":  imported,
+		"skipped":   skipped,
+		"total":     len(records) - 1,
+		"emails":    importedEmails,
+		"variables": detectedVars,
+		"errors":    errorRows,
 	})
 }
 

@@ -2258,6 +2258,8 @@ export async function importContactsCSV(file: File): Promise<{
   imported: number;
   skipped: number;
   total: number;
+  emails?: string[];
+  variables?: string[];
   errors?: string[];
 }> {
   const formData = new FormData();

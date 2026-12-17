@@ -3251,6 +3251,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 
 		recipientName := "Valued Customer"
 		recipientCompany := "Your Organization"
+		var contactCustomFields map[string]string
 		for _, ct := range s.contacts {
 			if strings.EqualFold(ct.Email, cleanRecip) {
 				if ct.Name != "" {
@@ -3259,6 +3260,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 				if ct.Company != "" {
 					recipientCompany = ct.Company
 				}
+				contactCustomFields = ct.CustomFields
 				break
 			}
 		}
@@ -3269,6 +3271,11 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 			"name":        recipientName,
 			"company":     recipientCompany,
 			"campaign_id": cmp.ID,
+		}
+		for k, v := range contactCustomFields {
+			if k != "" && v != "" {
+				vars[k] = v
+			}
 		}
 
 		// Determine Sender (Single Sender vs Mailbox Rotation Pool)
@@ -3520,6 +3527,41 @@ func (s *Store) GetContacts() []models.Contact {
 		}
 	}
 	return res
+}
+
+// UpsertContact creates a new contact or merges updated fields/custom variables onto an existing one.
+func (s *Store) UpsertContact(c models.Contact) (*models.Contact, error) {
+	cleanEmail := strings.TrimSpace(strings.ToLower(c.Email))
+	if cleanEmail == "" || !strings.Contains(cleanEmail, "@") {
+		return nil, fmt.Errorf("valid email address required")
+	}
+
+	s.mu.Lock()
+	for id, existing := range s.contacts {
+		if strings.EqualFold(existing.Email, cleanEmail) {
+			if c.Name != "" {
+				existing.Name = c.Name
+			}
+			if c.Company != "" {
+				existing.Company = c.Company
+			}
+			if len(c.CustomFields) > 0 {
+				if existing.CustomFields == nil {
+					existing.CustomFields = make(map[string]string)
+				}
+				for k, v := range c.CustomFields {
+					existing.CustomFields[k] = v
+				}
+			}
+			s.contacts[id] = existing
+			s.saveLocked()
+			s.mu.Unlock()
+			return &existing, nil
+		}
+	}
+	s.mu.Unlock()
+
+	return s.AddContact(c)
 }
 
 func (s *Store) AddContact(c models.Contact) (*models.Contact, error) {

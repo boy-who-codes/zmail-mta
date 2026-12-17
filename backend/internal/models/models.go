@@ -438,7 +438,8 @@ type Contact struct {
 	Email          string    `json:"email"`
 	Name           string    `json:"name"`
 	Company        string    `json:"company,omitempty"`
-	Tags           []string  `json:"tags"`
+	Tags           []string          `json:"tags"`
+	CustomFields   map[string]string `json:"custom_fields,omitempty"`
 	Status         string    `json:"status"` // "subscribed", "unsubscribed", "bounced", "suppressed"
 	DeliveryHealth string    `json:"delivery_health"` // "optimal", "caution", "risk"
 	SentCount      int       `json:"sent_count"`

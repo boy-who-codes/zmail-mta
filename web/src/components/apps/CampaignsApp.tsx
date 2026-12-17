@@ -11,6 +11,7 @@ import {
   fetchIPPools,
   fetchTemplates,
   fetchContacts,
+  importContactsCSV,
   injectMessage,
   fetchMailboxes,
   fetchMailboxPools,
@@ -302,6 +303,8 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
   const [formBody, setFormBody] = useState("");
   const [bodyMode, setBodyMode] = useState<"html" | "text">("html");
+  const [csvImportVars, setCsvImportVars] = useState<string[]>([]);
+  const [isImportingCampaignCSV, setIsImportingCampaignCSV] = useState(false);
   const [formSchedule, setFormSchedule] = useState<"immediate" | "scheduled">("immediate");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
 
@@ -1219,6 +1222,62 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     {finalRecipients.length} Recipient{finalRecipients.length === 1 ? "" : "s"} Selected
                   </span>
                 </div>
+
+                {/* Upload CSV with Custom {{variables}} */}
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#10131b] border border-[#232733]">
+                  <div className="text-[11px] text-[#8a8f98]">
+                    Upload a CSV to import leads &amp; use any column header as <code className="text-[#fcfdff] font-mono">{"{{column_name}}"}</code>
+                  </div>
+                  <label className="px-2.5 py-1.5 rounded-lg bg-[#181c26] hover:bg-[#232836] border border-[#2d3344] text-[11px] font-medium text-[#fcfdff] flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#3b9eff]" />
+                    <span>{isImportingCampaignCSV ? "Importing..." : "Import CSV"}</span>
+                    <input
+                      type="file"
+                      accept=".csv"
+                      className="hidden"
+                      disabled={isImportingCampaignCSV}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          setIsImportingCampaignCSV(true);
+                          const res = await importContactsCSV(file);
+                          if (Array.isArray(res.emails) && res.emails.length > 0) {
+                            setRecipientMode("custom");
+                            setCustomEmailsText(res.emails.join(", "));
+                          }
+                          if (Array.isArray(res.variables)) {
+                            setCsvImportVars(res.variables);
+                          }
+                          const latestContacts = await fetchContacts().catch(() => []);
+                          setContacts(latestContacts);
+                          showNotice(`Imported ${res.imported} leads from CSV`);
+                        } catch (err: any) {
+                          showNotice(err?.message || "CSV import failed");
+                        } finally {
+                          setIsImportingCampaignCSV(false);
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {csvImportVars.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 px-1">
+                    <span className="text-[10px] text-[#8a8f98]">Click to insert variable:</span>
+                    {csvImportVars.map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setFormBody((prev) => `${prev}${prev ? " " : ""}{{${v}}}`)}
+                        className="px-2 py-0.5 rounded bg-[#181c26] hover:bg-[#262c3b] border border-[#2d3344] text-[10px] font-mono text-[#3b9eff] cursor-pointer"
+                      >
+                        {`{{${v}}}`}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {/* Recipient Mode Tabs */}
                 <div className="flex items-center gap-1 bg-[#141720] p-1 rounded-xl border border-[#232733]">
@@ -3098,9 +3157,31 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
             <form onSubmit={handleEnrollCsv} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#8a8f98]">
-                  CSV Data <span className="font-mono text-[10px] text-[#62666d]">(Format: email,first_name,company)</span>
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#8a8f98]">
+                    CSV Data <span className="font-mono text-[10px] text-[#62666d]">(Any column headers: email, first_name, company, ...)</span>
+                  </label>
+                  <label className="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-[#232836] border border-[#2d3344] text-[11px] font-medium text-[#fcfdff] flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3 h-3 text-[#3b9eff]" />
+                    <span>Upload .csv</span>
+                    <input
+                      type="file"
+                      accept=".csv"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const text = await file.text();
+                          setCsvText(text);
+                          await importContactsCSV(file).catch(() => null);
+                        } finally {
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
                 <textarea
                   rows={8}
                   value={csvText}
