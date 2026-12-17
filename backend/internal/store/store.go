@@ -3401,40 +3401,54 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 		msgBuf.WriteString(renderedBody)
 
 		// Socket delivery to KumoMTA / SMTP port 2525 + archive to Roundcube/Dovecot Sent
+		ehloHost := strings.TrimSpace(os.Getenv("SMTP_HOSTNAME"))
+		if ehloHost == "" {
+			ehloHost = activeDomain
+		}
 		mbEmail, mbPass, hasMB := s.findMailboxCredentialsLocked(activeFromEmail)
-		go func(f, t, rawMsg, sentEmail, sentPass string, archiveSent bool) {
-			conn, err := net.DialTimeout("tcp", smtpTarget, 3*time.Second)
+		go func(f, t, rawMsg, ehlo, sentEmail, sentPass string, archiveSent bool) {
+			conn, err := net.DialTimeout("tcp", smtpTarget, 5*time.Second)
 			if err != nil {
+				log.Printf("[DispatchCampaign] dial error to %s (%s -> %s): %v", smtpTarget, f, t, err)
 				return
 			}
 			defer conn.Close()
 
-			c, err := smtp.NewClient(conn, senderDomain)
+			c, err := smtp.NewClient(conn, ehlo)
 			if err != nil {
+				log.Printf("[DispatchCampaign] smtp.NewClient error (%s -> %s): %v", f, t, err)
 				return
 			}
 			defer c.Close()
 
-			if err := c.Hello(senderDomain); err != nil {
-				return
-			}
 			if err := c.Mail(f); err != nil {
+				log.Printf("[DispatchCampaign] MAIL FROM %s error: %v", f, err)
 				return
 			}
 			if err := c.Rcpt(t); err != nil {
+				log.Printf("[DispatchCampaign] RCPT TO %s error: %v", t, err)
 				return
 			}
 			w, err := c.Data()
 			if err != nil {
+				log.Printf("[DispatchCampaign] DATA error (%s -> %s): %v", f, t, err)
 				return
 			}
-			_, _ = w.Write([]byte(rawMsg))
-			_ = w.Close()
+			if _, err := w.Write([]byte(rawMsg)); err != nil {
+				log.Printf("[DispatchCampaign] DATA write error (%s -> %s): %v", f, t, err)
+				_ = w.Close()
+				return
+			}
+			if err := w.Close(); err != nil {
+				log.Printf("[DispatchCampaign] DATA close error (%s -> %s): %v", f, t, err)
+				return
+			}
 			_ = c.Quit()
+			log.Printf("[DispatchCampaign] Accepted by KumoMTA: %s -> %s", f, t)
 			if archiveSent {
 				appendMessageToDovecotSent(sentEmail, sentPass, rawMsg)
 			}
-		}(activeFromEmail, cleanRecip, msgBuf.String(), mbEmail, mbPass, hasMB)
+		}(activeFromEmail, cleanRecip, msgBuf.String(), ehloHost, mbEmail, mbPass, hasMB)
 
 		egressIP := s.getPoolPrimaryIPLocked(pool)
 
