@@ -72,7 +72,14 @@ import { TerminalApp } from "../apps/TerminalApp";
 import { SystemSettingsApp } from "../apps/SystemSettingsApp";
 import { DocsApp } from "../apps/DocsApp";
 
-type ViewId = AppId | "overview" | "drip_sequences";
+type ViewId =
+  | AppId
+  | "overview"
+  | "drip_sequences"
+  | "mb_senders"
+  | "mb_warmup"
+  | "mb_ai"
+  | "mb_sim";
 
 interface SectionTab {
   id: ViewId;
@@ -129,7 +136,13 @@ const SECTIONS: SidebarSection[] = [
     id: "mailboxes",
     label: "Mailboxes",
     icon: Mail,
-    tabs: [{ id: "mailboxes", label: "Senders & Warmup", desc: "Mailboxes, pools & seed warmup", icon: Mail }],
+    tabs: [
+      { id: "mb_senders", label: "Sender Mailboxes", desc: "Create & manage sender accounts", icon: Mail },
+      { id: "mailboxes", label: "Mailbox Pools", desc: "Sender rotation & pool rules", icon: Server },
+      { id: "mb_warmup", label: "Warmup & Seeds", desc: "Gradual IP & domain warmup", icon: Sparkles },
+      { id: "mb_ai", label: "AI Warmup Network", desc: "Automated peer warmup & seeds", icon: Cpu },
+      { id: "mb_sim", label: "Rotation Simulator", desc: "Preview weighted pool routing", icon: BarChart3 },
+    ],
   },
   {
     id: "deliverability",
@@ -155,12 +168,6 @@ const SECTIONS: SidebarSection[] = [
       { id: "terminal", label: "Terminal", desc: "Server diagnostics & logs", icon: TerminalIcon },
       { id: "settings", label: "Settings", desc: "Access, security & preferences", icon: Settings },
     ],
-  },
-  {
-    id: "docs",
-    label: "User Guide",
-    icon: BookOpen,
-    tabs: [{ id: "docs", label: "Visual User Guide", desc: "Screenshots & step-by-step instructions", icon: BookOpen }],
   },
 ];
 
@@ -249,6 +256,13 @@ export const SaasShell: React.FC = () => {
     setCurrentView(view);
     if (view === "drip_sequences") {
       setActiveView("campaigns");
+    } else if (
+      view === "mb_senders" ||
+      view === "mb_warmup" ||
+      view === "mb_ai" ||
+      view === "mb_sim"
+    ) {
+      setActiveView("mailboxes");
     } else {
       setActiveView(view as AppId | "overview");
     }
@@ -299,12 +313,24 @@ export const SaasShell: React.FC = () => {
     return SECTIONS.map((sec) => ({
       ...sec,
       tabs: sec.tabs.filter(
-        (t) => t.id === "overview" || t.id === "drip_sequences" || isAppAllowedForUser(t.id, currentUser)
+        (t) =>
+          t.id === "overview" ||
+          t.id === "drip_sequences" ||
+          t.id.startsWith("mb_") ||
+          isAppAllowedForUser(t.id, currentUser)
       ),
     })).filter((sec) => sec.tabs.length > 0);
   }, [currentUser]);
 
   const activeSection = useMemo(() => {
+    if (currentView === "docs") {
+      return {
+        id: "docs",
+        label: "Documentation",
+        icon: BookOpen,
+        tabs: [{ id: "docs" as ViewId, label: "Documentation", desc: "Screenshots & step-by-step usage guide", icon: BookOpen }],
+      };
+    }
     return (
       visibleSections.find((sec) => sec.tabs.some((t) => t.id === currentView)) ||
       visibleSections[0]
@@ -332,7 +358,14 @@ export const SaasShell: React.FC = () => {
   }
 
   const ActiveViewComponent =
-    currentView !== "overview" && currentView !== "campaigns" && currentView !== "drip_sequences"
+    currentView !== "overview" &&
+    currentView !== "campaigns" &&
+    currentView !== "drip_sequences" &&
+    currentView !== "mailboxes" &&
+    currentView !== "mb_senders" &&
+    currentView !== "mb_warmup" &&
+    currentView !== "mb_ai" &&
+    currentView !== "mb_sim"
       ? VIEW_COMPONENTS[currentView]
       : null;
 
@@ -665,21 +698,37 @@ export const SaasShell: React.FC = () => {
               );
             })}
 
-            <div className="pt-3 mt-3 border-t border-[#202227]">
+            <div className="pt-3 mt-3 border-t border-[#202227] space-y-1">
               <button
                 type="button"
                 onClick={() => {
                   openApp("webmail");
                   setMobileDrawerOpen(false);
                 }}
-                title={sidebarCollapsed ? "Roundcube Webmail" : undefined}
+                title={sidebarCollapsed ? "Open Roundcube" : undefined}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519] transition-colors cursor-pointer ${
                   sidebarCollapsed ? "md:justify-center md:px-2" : ""
                 }`}
               >
                 <ExternalLink className="w-4 h-4 shrink-0 text-[#3b9eff]" />
                 <span className={sidebarCollapsed ? "md:hidden" : ""}>
-                  Roundcube Inbox
+                  Open Roundcube
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo("docs")}
+                title={sidebarCollapsed ? "Documentation" : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  currentView === "docs"
+                    ? "bg-[#fcfdff] text-[#010102] font-semibold shadow-sm"
+                    : "text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519]"
+                } ${sidebarCollapsed ? "md:justify-center md:px-2" : ""}`}
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span className={sidebarCollapsed ? "md:hidden" : ""}>
+                  Documentation
                 </span>
               </button>
             </div>
@@ -758,6 +807,26 @@ export const SaasShell: React.FC = () => {
             ) : currentView === "drip_sequences" ? (
               <div className="h-full min-h-[600px]">
                 <CampaignsApp initialMode="cadence" />
+              </div>
+            ) : currentView === "mailboxes" ? (
+              <div className="h-full min-h-[600px]">
+                <MailboxesApp initialTab="pools" />
+              </div>
+            ) : currentView === "mb_senders" ? (
+              <div className="h-full min-h-[600px]">
+                <MailboxesApp initialTab="mailboxes" />
+              </div>
+            ) : currentView === "mb_warmup" ? (
+              <div className="h-full min-h-[600px]">
+                <MailboxesApp initialTab="warmup" />
+              </div>
+            ) : currentView === "mb_ai" ? (
+              <div className="h-full min-h-[600px]">
+                <MailboxesApp initialTab="ai_network" />
+              </div>
+            ) : currentView === "mb_sim" ? (
+              <div className="h-full min-h-[600px]">
+                <MailboxesApp initialTab="simulator" />
               </div>
             ) : ActiveViewComponent ? (
               <div className="h-full min-h-[600px]">

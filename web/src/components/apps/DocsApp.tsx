@@ -939,51 +939,26 @@ export const DocsApp: React.FC = () => {
         </div>
 
         {/* Guide Content Body */}
-        <div className="p-8 max-w-4xl space-y-6">
-          {/* Interactive UI Preview Card */}
-          <div className="rounded-lg bg-[#0e1017] border border-[#242938] overflow-hidden shadow-2xl space-y-3">
-            <div className="px-5 py-3 border-b border-[#202532] bg-[#121520] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]/60" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]/60" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#27a644]/60" />
-                </div>
-                <span className="text-[11px] font-mono text-[#8a8f98] ml-2">
-                  {selectedSection.uiMockup.header}
-                </span>
-              </div>
-              <span className="text-[10px] text-[#27a644] font-mono flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#27a644] animate-pulse" />
-                Live Screen Preview
-              </span>
+        <div className="p-4 sm:p-6 w-full max-w-6xl space-y-5">
+          {/* Screenshot Preview (no fake window chrome, no wasted whitespace) */}
+          {selectedSection.screenshot && (
+            <div className="rounded-lg border border-[#23252a] overflow-hidden bg-[#07080a]">
+              <img
+                src={selectedSection.screenshot}
+                alt={selectedSection.title}
+                className="w-full h-auto object-cover block"
+              />
             </div>
+          )}
 
-            <div className="p-5 space-y-4">
-              <p className="text-xs text-zinc-300 font-medium">
-                {selectedSection.uiMockup.sub}
-              </p>
-
-              {selectedSection.screenshot && (
-                <div className="rounded-lg border border-[#23252a] overflow-hidden bg-[#07080a]">
-                  <img
-                    src={selectedSection.screenshot}
-                    alt={selectedSection.title}
-                    className="w-full h-auto object-cover block"
-                  />
-                </div>
-              )}
-
-              {/* Stats Bar */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {selectedSection.uiMockup.stats.map((st, idx) => (
-                  <div key={idx} className="p-3 rounded-lg bg-[#141724] border border-[#202538]">
-                    <span className="text-[10px] font-mono uppercase text-[#8a8f98]">{st.label}</span>
-                    <p className={`text-sm font-bold mt-0.5 ${st.color}`}>{st.value}</p>
-                  </div>
-                ))}
+          {/* Key Highlights Bar */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {selectedSection.uiMockup.stats.map((st, idx) => (
+              <div key={idx} className="p-3 rounded-lg bg-[#0e1017] border border-[#202538]">
+                <span className="text-[10px] font-mono uppercase text-[#8a8f98]">{st.label}</span>
+                <p className={`text-sm font-bold mt-0.5 ${st.color}`}>{st.value}</p>
               </div>
-            </div>
+            ))}
           </div>
 
           {/* Section 1: What This Tool Does */}

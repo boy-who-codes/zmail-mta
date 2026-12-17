@@ -73,9 +73,16 @@ import { getRoundcubeUrl } from "../../lib/roundcube";
 import { useWindowManager } from "../../context/WindowManagerContext";
 import { SelectAddButton } from "../ui/SelectAddButton";
 
-export const MailboxesApp: React.FC = () => {
+type MailboxTab = "pools" | "mailboxes" | "warmup" | "ai_network" | "simulator";
+
+export const MailboxesApp: React.FC<{ initialTab?: MailboxTab }> = ({
+  initialTab = "mailboxes",
+}) => {
   const { openApp } = useWindowManager();
-  const [activeTab, setActiveTab] = useState<"pools" | "mailboxes" | "warmup" | "ai_network" | "simulator">("pools");
+  const [activeTab, setActiveTab] = useState<MailboxTab>(initialTab);
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
   const [pools, setPools] = useState<MailboxPool[]>([]);
   const [ipPools, setIpPools] = useState<IPPool[]>([]);
