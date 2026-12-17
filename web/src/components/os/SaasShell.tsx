@@ -23,6 +23,7 @@ import {
   Lock,
   LogOut,
   ChevronDown,
+  ChevronRight,
   Server,
   GitBranch,
   Repeat,
@@ -252,6 +253,10 @@ export const SaasShell: React.FC = () => {
   };
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    campaigns: true,
+    deliverability: true,
+  });
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [rightMenuOpen, setRightMenuOpen] = useState(false);
@@ -592,23 +597,67 @@ export const SaasShell: React.FC = () => {
             {visibleSections.map((sec) => {
               const Icon = sec.icon;
               const isActive = activeSection?.id === sec.id;
+              const hasSubItems = sec.tabs.length > 1;
+              const isExpanded = Boolean(expandedSections[sec.id] ?? isActive);
+
               return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => navigateTo(sec.tabs[0].id)}
-                  title={sidebarCollapsed ? sec.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-[#fcfdff] text-[#010102] font-semibold shadow-sm"
-                      : "text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519]"
-                  } ${sidebarCollapsed ? "md:justify-center md:px-2" : ""}`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className={sidebarCollapsed ? "md:hidden" : ""}>
-                    {sec.label}
-                  </span>
-                </button>
+                <div key={sec.id} className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (hasSubItems && !sidebarCollapsed) {
+                        setExpandedSections((prev) => ({ ...prev, [sec.id]: !isExpanded }));
+                        if (!isActive) navigateTo(sec.tabs[0].id);
+                      } else {
+                        navigateTo(sec.tabs[0].id);
+                      }
+                    }}
+                    title={sidebarCollapsed ? sec.label : undefined}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-[#fcfdff] text-[#010102] font-semibold shadow-sm"
+                        : "text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519]"
+                    } ${sidebarCollapsed ? "md:justify-center md:px-2" : ""}`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className={`truncate ${sidebarCollapsed ? "md:hidden" : ""}`}>
+                        {sec.label}
+                      </span>
+                    </span>
+                    {hasSubItems && !sidebarCollapsed && (
+                      isExpanded ? (
+                        <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                      )
+                    )}
+                  </button>
+
+                  {hasSubItems && isExpanded && !sidebarCollapsed && (
+                    <div className="ml-4 pl-2.5 border-l border-[#202227] space-y-0.5 py-0.5">
+                      {sec.tabs.map((tab) => {
+                        const TabIcon = tab.icon || Icon;
+                        const isTabActive = currentView === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => navigateTo(tab.id)}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                              isTabActive
+                                ? "bg-white/10 text-[#fcfdff]"
+                                : "text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519]"
+                            }`}
+                          >
+                            <TabIcon className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
 

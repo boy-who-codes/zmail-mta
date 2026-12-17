@@ -2266,7 +2266,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 }`}
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>📢 Mass Broadcast Campaigns</span>
+                <span>Mass Broadcast Campaigns</span>
               </button>
 
               <button
@@ -2282,7 +2282,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 }`}
               >
                 <GitCommit className="w-3.5 h-3.5" />
-                <span>🎯 Multi-Step Drip Cadence</span>
+                <span>Multi-Step Drip Cadence</span>
               </button>
 
               <button
@@ -2295,7 +2295,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                 }`}
               >
                 <Zap className="w-3.5 h-3.5" />
-                <span>🔄 Sequence Workflows (DAG Studio)</span>
+                <span>Sequence Workflows (Studio)</span>
               </button>
             </div>
 
@@ -2354,7 +2354,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white disabled:opacity-50 text-[#0a0a0c] font-bold text-xs shadow-md shadow-black/70 transition-all cursor-pointer"
                   >
                     <Zap className={`w-3.5 h-3.5 ${tickingCadence ? "animate-spin" : ""}`} />
-                    <span>{tickingCadence ? "Evaluating Schedule..." : "⚡ Advance Cadence (+1 Day)"}</span>
+                    <span>{tickingCadence ? "Evaluating Schedule..." : "Advance Cadence (+1 Day)"}</span>
                   </button>
 
                   <button
