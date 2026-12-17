@@ -111,7 +111,7 @@ func (s *Store) DispatchLiveSeedTest(fromEmail, subject, htmlBody string) (*Live
 		fromEmail = "sarah@zekea.me"
 	}
 	if strings.TrimSpace(subject) == "" {
-		subject = "HawkMTA Seed Mesh Live Deliverability Probe"
+		subject = "ZEVARG Seed Mesh Live Deliverability Probe"
 	}
 
 	testID := fmt.Sprintf("mesh-%d", time.Now().UnixNano())
@@ -127,7 +127,7 @@ func (s *Store) DispatchLiveSeedTest(fromEmail, subject, htmlBody string) (*Live
 		To:      primarySeed,
 		Subject: fmt.Sprintf("[%s] %s", testID[:8], subject),
 		HTML:    htmlBody,
-		Text:    "Live seed probe verification from HawkMTA Deliverability Engine.",
+		Text:    "Live seed probe verification from ZEVARG Deliverability Engine.",
 		Pool:    "default",
 	}
 

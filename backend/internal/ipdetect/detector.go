@@ -263,7 +263,7 @@ func (d *Detector) queryProvidersConsensus(ctx context.Context) (string, []strin
 				results <- result{provider: prov.Name, err: err}
 				return
 			}
-			req.Header.Set("User-Agent", "MailOps-IPDetect/1.0")
+			req.Header.Set("User-Agent", "ZEVARG-IPDetect/1.0")
 
 			resp, err := d.httpClient.Do(req)
 			if err != nil {

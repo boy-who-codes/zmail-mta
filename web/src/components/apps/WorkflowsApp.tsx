@@ -165,7 +165,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         runsCount: 0,
         config: {
           sender: "alex@yourdomain.com (DKIM✓)",
-          subject: "Welcome to HawkMTA Enterprise — Architecture Setup",
+          subject: "Welcome to ZEVARG Enterprise — Architecture Setup",
           template: "enterprise_welcome_v2",
           stopOnReply: true,
           trackOpens: true,
@@ -281,7 +281,7 @@ const INITIAL_WORKFLOWS: WorkflowItem[] = [
         runsCount: 0,
         config: {
           sender: "dev-rel@yourdomain.com",
-          subject: "Your HawkMTA API Key & Node.js / Go quickstart",
+          subject: "Your ZEVARG API Key & Node.js / Go quickstart",
           template: "dev_quickstart",
           stopOnReply: false,
         },
@@ -702,7 +702,7 @@ export const WorkflowsApp: React.FC = () => {
           runsCount: 0,
           config: {
             sender: "team@yourdomain.com",
-            subject: "Hello from HawkMTA",
+            subject: "Hello from ZEVARG",
             template: "default_template",
           },
         },
@@ -1182,7 +1182,7 @@ export const WorkflowsApp: React.FC = () => {
               </button>
               <div className="h-4 w-px bg-[#262c3b]" />
               <div className="flex items-center gap-2">
-                <span className="text-[#8a8f98]">HawkMTA Workflows</span>
+                <span className="text-[#8a8f98]">ZEVARG Workflows</span>
                 <span className="text-[#62666d]">/</span>
                 <span className="font-semibold text-[#f7f8f8]">New Sequence Studio</span>
               </div>
@@ -2365,7 +2365,7 @@ export const WorkflowsApp: React.FC = () => {
             </div>
 
             <div className="p-3 border-t border-[#1e222c] text-[11px] text-[#62666d]">
-              HawkMTA sequences orchestrate KumoMTA injection policies through n8n-style visual DAGs.
+              ZEVARG sequences orchestrate KumoMTA injection policies through n8n-style visual DAGs.
             </div>
           </div>
 

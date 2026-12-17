@@ -209,7 +209,7 @@ export const Dock: React.FC = () => {
                     id: "action-tour",
                     title: "System Guided Tour (i)",
                     category: "Help & Overview",
-                    description: "Restart the comprehensive interactive tour of HawkMTA at any time.",
+                    description: "Restart the comprehensive interactive tour of ZEVARG at any time.",
                     shortTitle: "Tour",
                   },
                   e
@@ -217,7 +217,7 @@ export const Dock: React.FC = () => {
               }
               onMouseLeave={handleMouseLeave}
               className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-lg sm:rounded-xl flex items-center justify-center bg-[#141516] border border-white/20 hover:bg-white/10 hover:border-white/40 shadow-md transition-all duration-200 hover:-translate-y-1.5 active:scale-95 cursor-pointer group"
-              title="Start HawkMTA Guided Tour"
+              title="Start ZEVARG Guided Tour"
             >
               <Info className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white/70 group-hover:text-white group-hover:scale-110 transition-transform" />
             </button>
@@ -234,7 +234,7 @@ export const Dock: React.FC = () => {
                     id: "action-lock",
                     title: "Lock Session",
                     category: "Security",
-                    description: "Immediately lock the desktop and return to the secure HawkMTA login panel.",
+                    description: "Immediately lock the desktop and return to the secure ZEVARG login panel.",
                     shortTitle: "Lock",
                   },
                   e

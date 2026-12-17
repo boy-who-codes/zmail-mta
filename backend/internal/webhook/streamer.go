@@ -99,7 +99,7 @@ func (st *Streamer) sendWebhookWithRetry(sub models.WebhookSubscription, event m
 		}
 
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("User-Agent", "MailOps-EventStreamer/2.0")
+		req.Header.Set("User-Agent", "ZEVARG-EventStreamer/2.0")
 		req.Header.Set("X-Mailops-Signature", signatureHeader)
 		req.Header.Set("X-Mailops-Event", event.EventType)
 		req.Header.Set("X-Mailops-Delivery", event.EventID)

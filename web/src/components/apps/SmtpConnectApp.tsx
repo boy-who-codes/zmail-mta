@@ -787,9 +787,9 @@ export const SmtpConnectApp: React.FC = () => {
                 onClick={() => {
                   let snippet = "";
                   if (codeLang === "nodejs") {
-                    snippet = `const nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@${snippetDomain}',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through HawkMTA'\n});`;
+                    snippet = `const nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@${snippetDomain}',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through ZEVARG'\n});`;
                   } else if (codeLang === "python") {
-                    snippet = `import smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from HawkMTA'\nmsg['From'] = 'noreply@${snippetDomain}'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`;
+                    snippet = `import smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from ZEVARG'\nmsg['From'] = 'noreply@${snippetDomain}'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`;
                   } else if (codeLang === "php") {
                     snippet = `// In Laravel .env file:\nMAIL_MAILER=smtp\nMAIL_HOST=${effectiveHost}\nMAIL_PORT=${primaryPort}\nMAIL_ENCRYPTION=null\nMAIL_FROM_ADDRESS=noreply@${snippetDomain}\n\n// Or using PHPMailer:\n$mail = new PHPMailer(true);\n$mail->isSMTP();\n$mail->Host = '${effectiveHost}';\n$mail->Port = ${primaryPort};\n$mail->SMTPAuth = false;\n$mail->addCustomHeader('X-Pool', 'default');`;
                   } else if (codeLang === "go") {
@@ -797,7 +797,7 @@ export const SmtpConnectApp: React.FC = () => {
                   } else if (codeLang === "curl") {
                     snippet = `curl -X POST http://${effectiveHost}:8080/api/v1/inject \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "from": "outreach@${snippetDomain}",\n    "to": "recipient@example.com",\n    "subject": "REST API Test",\n    "pool": "default"\n  }'`;
                   } else if (codeLang === "wordpress") {
-                    snippet = `// In wp-config.php or WP Mail SMTP plugin settings:\n// SMTP Host: ${effectiveHost}\n// Encryption: None / TLS\n// SMTP Port: ${primaryPort}\n// Authentication: No (ensure your server IP is whitelisted in HawkMTA IP Whitelist tab)\n// From Email: noreply@${snippetDomain}`;
+                    snippet = `// In wp-config.php or WP Mail SMTP plugin settings:\n// SMTP Host: ${effectiveHost}\n// Encryption: None / TLS\n// SMTP Port: ${primaryPort}\n// Authentication: No (ensure your server IP is whitelisted in ZEVARG IP Whitelist tab)\n// From Email: noreply@${snippetDomain}`;
                   }
                   copyToClipboard(snippet, "snippet");
                 }}
@@ -809,10 +809,10 @@ export const SmtpConnectApp: React.FC = () => {
 
               <pre className="font-mono text-[11px] text-[#d0d6e0] overflow-x-auto p-1 leading-relaxed">
                 {codeLang === "nodejs" && (
-                  `// Node.js (Nodemailer)\nconst nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@${snippetDomain}',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through HawkMTA'\n});`
+                  `// Node.js (Nodemailer)\nconst nodemailer = require('nodemailer');\n\nconst transporter = nodemailer.createTransport({\n  host: '${effectiveHost}',\n  port: ${primaryPort},\n  secure: false,\n  ignoreTLS: false,\n  headers: { 'X-Pool': 'default' }\n});\n\nawait transporter.sendMail({\n  from: 'noreply@${snippetDomain}',\n  to: 'user@example.com',\n  subject: 'Hello from KumoMTA',\n  text: 'High-speed delivery through ZEVARG'\n});`
                 )}
                 {codeLang === "python" && (
-                  `# Python (smtplib)\nimport smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from HawkMTA'\nmsg['From'] = 'noreply@${snippetDomain}'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`
+                  `# Python (smtplib)\nimport smtplib\nfrom email.message import EmailMessage\n\nmsg = EmailMessage()\nmsg['Subject'] = 'Test from ZEVARG'\nmsg['From'] = 'noreply@${snippetDomain}'\nmsg['To'] = 'user@example.com'\nmsg['X-Pool'] = 'default'\nmsg.set_content('High throughput delivery via KumoMTA')\n\nwith smtplib.SMTP('${effectiveHost}', ${primaryPort}) as s:\n    s.send_message(msg)`
                 )}
                 {codeLang === "php" && (
                   `// Laravel .env configuration:\nMAIL_MAILER=smtp\nMAIL_HOST=${effectiveHost}\nMAIL_PORT=${primaryPort}\nMAIL_ENCRYPTION=null\nMAIL_FROM_ADDRESS=noreply@${snippetDomain}\n\n// PHPMailer (Zero Auth / Whitelist Mode):\n$mail = new PHPMailer(true);\n$mail->isSMTP();\n$mail->Host = '${effectiveHost}';\n$mail->Port = ${primaryPort};\n$mail->SMTPAuth = false;\n$mail->addCustomHeader('X-Pool', 'default');`
@@ -824,7 +824,7 @@ export const SmtpConnectApp: React.FC = () => {
                   `curl -X POST http://${effectiveHost}:8080/api/v1/inject \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "from": "outreach@${snippetDomain}",\n    "to": "recipient@example.com",\n    "subject": "REST API Test",\n    "pool": "default"\n  }'`
                 )}
                 {codeLang === "wordpress" && (
-                  `// In WordPress (WP Mail SMTP, Post SMTP, or FluentSMTP):\n// 1. Choose "Other SMTP"\n// 2. SMTP Host: ${effectiveHost}\n// 3. Encryption: None (or STARTTLS)\n// 4. SMTP Port: ${primaryPort}\n// 5. Authentication: Off (Authorize your webserver in HawkMTA IP Whitelist tab)\n// 6. From Email: noreply@${snippetDomain}`
+                  `// In WordPress (WP Mail SMTP, Post SMTP, or FluentSMTP):\n// 1. Choose "Other SMTP"\n// 2. SMTP Host: ${effectiveHost}\n// 3. Encryption: None (or STARTTLS)\n// 4. SMTP Port: ${primaryPort}\n// 5. Authentication: Off (Authorize your webserver in ZEVARG IP Whitelist tab)\n// 6. From Email: noreply@${snippetDomain}`
                 )}
               </pre>
             </div>

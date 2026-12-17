@@ -191,7 +191,7 @@ func (s *Store) ProcessKumoDeliveryEvent(ev KumoDeliveryEvent) (bool, string) {
 			s.mu.Unlock()
 
 			if s.kumoAdmin != nil && isp != "global" {
-				_, _ = s.kumoAdmin.SuspendDomain(context.Background(), isp, "HawkMTA Reputation Shield auto-pause", "15m")
+				_, _ = s.kumoAdmin.SuspendDomain(context.Background(), isp, "ZEVARG Reputation Shield auto-pause", "15m")
 			}
 
 			msg := fmt.Sprintf("Error/deferral spike on %s → %s (EWMA %.1f%%, failures=%d)", arm.Arm, arm.ISP, arm.EWMAError, arm.Failures)

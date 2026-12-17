@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HawkMTA — Enterprise Mail Transfer Agent & Deliverability Platform",
+  title: "ZEVARG — Enterprise Mail Transfer Agent & Deliverability Platform",
   description: "Enterprise email operations platform for high-performance delivery, domain authentication, and real-time reports.",
 };
 

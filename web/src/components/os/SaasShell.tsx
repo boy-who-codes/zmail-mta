@@ -370,10 +370,10 @@ export const SaasShell: React.FC = () => {
             className="flex items-center gap-2 cursor-pointer shrink-0"
           >
             <div className="w-7 h-7 rounded-lg bg-[#fcfdff] text-[#010102] flex items-center justify-center font-display text-xs">
-              H
+              Z
             </div>
             <span className="font-display text-sm sm:text-base text-[#fcfdff] tracking-wider">
-              HAWKMTA
+              ZEVARG
             </span>
           </button>
 
@@ -782,7 +782,7 @@ export const SaasShell: React.FC = () => {
               <div className="flex items-center gap-2">
                 <LayoutGrid className="w-4 h-4 text-[#fcfdff]" />
                 <h2 className="font-display text-sm text-[#fcfdff] tracking-wider">
-                  ALL HAWKMTA APPS
+                  ALL ZEVARG APPS
                 </h2>
               </div>
               <button

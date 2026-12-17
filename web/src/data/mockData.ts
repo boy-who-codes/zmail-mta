@@ -283,7 +283,7 @@ export const APPS: AppDefinition[] = [
   },
   {
     id: "docs",
-    title: "HawkMTA Documentation & Guide",
+    title: "ZEVARG Documentation & Guide",
     shortTitle: "Docs Guide",
     iconName: "BookOpen",
     category: "System & Administration",
@@ -291,7 +291,7 @@ export const APPS: AppDefinition[] = [
     defaultHeight: 700,
     minWidth: 840,
     minHeight: 520,
-    description: "Browse step-by-step guides and visual walkthroughs for every tool in HawkMTA",
+    description: "Browse step-by-step guides and visual walkthroughs for every tool in ZEVARG",
   },
 ];
 

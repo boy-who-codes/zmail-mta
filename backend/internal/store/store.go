@@ -160,7 +160,7 @@ func NewStore(dataFile string) *Store {
 			RequireVerifiedDomain:   false,
 			OneClickUnsubscribe:     true,
 			CustomLegalFooter:       "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
-			CompanyAddress:          "HawkMTA Infrastructure Group • San Francisco, CA",
+			CompanyAddress:          "ZEVARG Infrastructure Group • San Francisco, CA",
 			BrandingEnabled:         true,
 		},
 	}
@@ -651,7 +651,7 @@ func (s *Store) BatchAddDomains(domainNames []string) ([]*models.Domain, []strin
 	return added, failed, nil
 }
 
-// IsLocalDomain checks if a domain belongs to this MailOps instance (domains list or mailboxes)
+// IsLocalDomain checks if a domain belongs to this ZEVARG instance (domains list or mailboxes)
 func (s *Store) IsLocalDomain(domainName string) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -1518,11 +1518,11 @@ func (s *Store) PerformQueueAction(domain, action string) error {
 			defer cancel()
 			switch act {
 			case "pause", "suspend":
-				_, _ = s.kumoAdmin.SuspendDomain(ctx, dom, "Administratively paused via MailOps Console", "24h")
+				_, _ = s.kumoAdmin.SuspendDomain(ctx, dom, "Administratively paused via ZEVARG Console", "24h")
 			case "resume":
 				_ = s.kumoAdmin.ResumeDomain(ctx, dom)
 			case "bounce", "clear":
-				_, _ = s.kumoAdmin.BounceDomain(ctx, dom, "Administratively purged via MailOps Console", "5m")
+				_, _ = s.kumoAdmin.BounceDomain(ctx, dom, "Administratively purged via ZEVARG Console", "5m")
 			}
 		}(domain, action)
 	}
@@ -1798,7 +1798,7 @@ func (s *Store) InjectMessage(req models.InjectRequest) (*models.InjectResponse,
 		smtpTarget = "127.0.0.1:2525"
 	}
 
-	// If recipient domain belongs to this MailOps instance, immediately record in local inbox
+	// If recipient domain belongs to this ZEVARG instance, immediately record in local inbox
 	if s.isLocalDomainLocked(destDomain) {
 		localInbound := models.InboundMessage{
 			ID:         fmt.Sprintf("loc-%s", msgID),
@@ -3369,7 +3369,7 @@ func (s *Store) DispatchCampaign(req models.CampaignDispatchRequest) (*models.Ca
 		}
 
 		if cmp.EnableBranding {
-			footerBuf.WriteString("<p style=\"margin:0;color:#62666d;font-size:10px;\">Delivered via HawkMTA High-Velocity Engine</p>")
+			footerBuf.WriteString("<p style=\"margin:0;color:#62666d;font-size:10px;\">Delivered via ZEVARG High-Velocity Engine</p>")
 		}
 		footerBuf.WriteString("</div>")
 
@@ -3819,7 +3819,7 @@ func dispatchInboundWebhookAsync(url string, payload interface{}) {
 			return
 		}
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("User-Agent", "MailOps-Inbound-Engine/1.0")
+		req.Header.Set("User-Agent", "ZEVARG-Inbound-Engine/1.0")
 		resp, err := sharedHTTPClient.Do(req)
 		if err == nil && resp != nil {
 			_ = resp.Body.Close()

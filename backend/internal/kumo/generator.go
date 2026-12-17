@@ -12,7 +12,7 @@ func GenerateLuaPolicy(pools []models.IPPool, ips []models.SendingIP, domains []
 	var sb strings.Builder
 
 	sb.WriteString("-- KumoMTA Delivery Policy Configuration\n")
-	sb.WriteString("-- Generated automatically by MAILOPS Control Plane\n\n")
+	sb.WriteString("-- Generated automatically by ZEVARG Control Plane\n\n")
 
 	sb.WriteString("local kumo = require 'kumo'\n\n")
 

@@ -20,11 +20,11 @@ func (s *Server) handleGetDocs(w http.ResponseWriter, r *http.Request) {
 	docs := []DocSection{
 		{
 			ID:          "quickstart",
-			Title:       "HawkMTA Cluster Quickstart",
+			Title:       "ZEVARG Cluster Quickstart",
 			Category:    "Getting Started",
 			ReadTime:    "3 min",
 			Description: "Initial setup, domain verification, and high-velocity ESMTP submission.",
-			Content: "HawkMTA combines high-velocity modern MTA infrastructure with developer-first API controls:\n\n" +
+			Content: "ZEVARG combines high-velocity modern MTA infrastructure with developer-first API controls:\n\n" +
 				"• KumoMTA Core: Live daemon listening on port 2525 (ESMTP) and port 8000 (HTTP administration).\n" +
 				"• Dovecot IMAP: Local authentication database stored in /etc/dovecot/users.\n" +
 				"• Roundcube Webmail: Webmail client listening on HTTP port 8085.\n" +
@@ -42,8 +42,8 @@ func (s *Server) handleGetDocs(w http.ResponseWriter, r *http.Request) {
 			Category:    "MTA Configuration",
 			ReadTime:    "5 min",
 			Description: "Custom queue routing, egress pool binding, and MX-specific rate limits.",
-			Content: "HawkMTA automatically generates /api/v1/kumo/policy.lua dynamically based on configured sending IP pools and rate-limiting profiles.\n\n" +
-				"KumoMTA reads this policy at boot and reloads dynamically when IP pools or rate limits are updated via the HawkMTA dashboard.",
+			Content: "ZEVARG automatically generates /api/v1/kumo/policy.lua dynamically based on configured sending IP pools and rate-limiting profiles.\n\n" +
+				"KumoMTA reads this policy at boot and reloads dynamically when IP pools or rate limits are updated via the ZEVARG dashboard.",
 			Endpoints: []string{
 				"GET /api/v1/kumo/policy.lua",
 				"GET /api/v1/kumo/admin/queues",
@@ -76,7 +76,7 @@ func (s *Server) handleGetDocs(w http.ResponseWriter, r *http.Request) {
 			Category:    "Compliance",
 			ReadTime:    "4 min",
 			Description: "Dynamic compliance rules, RFC 8058 one-click headers, and public opt-in/out portals.",
-			Content: "HawkMTA injects mandatory legal footers and RFC 8058 List-Unsubscribe-Post headers dynamically from compliance-config.json.\n\n" +
+			Content: "ZEVARG injects mandatory legal footers and RFC 8058 List-Unsubscribe-Post headers dynamically from compliance-config.json.\n\n" +
 				"Public endpoints (exempt from auth & gateway stealth 404):\n" +
 				"• GET/POST /unsubscribe — Instant one-click opt-out + auto-suppression\n" +
 				"• GET/POST /subscribe — Public double/opt-in subscription portal\n" +

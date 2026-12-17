@@ -22,7 +22,7 @@ type TerminalExecResponse struct {
 	Error    string `json:"error,omitempty"`
 }
 
-// handleTerminalExec executes diagnostics, Linux commands, and HawkMTA CLI commands
+// handleTerminalExec executes diagnostics, Linux commands, and ZEVARG CLI commands
 func (s *Server) handleTerminalExec(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, `{"error": "Method not allowed"}`, http.StatusMethodNotAllowed)
@@ -47,20 +47,20 @@ func (s *Server) handleTerminalExec(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	w.Header().Set("Content-Type", "application/json")
 
-	// 1. Built-in HawkMTA CLI Subcommands (Fast in-memory diagnostics)
+	// 1. Built-in ZEVARG CLI Subcommands (Fast in-memory diagnostics)
 	lower := strings.ToLower(cmdStr)
 	switch lower {
 	case "help":
-		out := `HawkMTA Interactive Operations & Live Diagnostic CLI
+		out := `ZEVARG Interactive Operations & Live Diagnostic CLI
 ==================================================
-HAWKMTA BUILT-IN COMMANDS:
+ZEVARG BUILT-IN COMMANDS:
   status        - Query live cluster state, nodes, acceptance rate, and spool depth
   queues        - Inspect destination queues, active wait states, and deferred counts
   servers       - Display real host CPU, memory, and disk telemetry from /proc/meminfo
   mailboxes     - List active Dovecot mailboxes provisioned on this cluster
   domains       - List configured sending domains and DKIM/SPF verification status
   ips           - Show egress IP pool allocations and binding health
-  version       - Print HawkMTA build and architecture info
+  version       - Print ZEVARG build and architecture info
   clear         - Clear terminal display buffer
 
 SYSTEM DIAGNOSTICS:
@@ -69,7 +69,7 @@ SYSTEM DIAGNOSTICS:
   df -h         - Check host disk and spool filesystem usage
   free -m       - View host RAM and buffer memory allocation
   ps aux        - View active host processes
-  docker ps     - Inspect live HawkMTA container status
+  docker ps     - Inspect live ZEVARG container status
   netstat -tuln - Inspect listening ports (SMTP 25/2525, HTTP 8080/3000/8085)
   curl <url>    - Run egress HTTP/network probe`
 		json.NewEncoder(w).Encode(TerminalExecResponse{
@@ -81,14 +81,14 @@ SYSTEM DIAGNOSTICS:
 
 	case "status", "hawkmta status":
 		st := s.store.GetSystemStatus()
-		out := fmt.Sprintf(`HawkMTA CLUSTER TELEMETRY:
+		out := fmt.Sprintf(`ZEVARG CLUSTER TELEMETRY:
 - Cluster State:     %s
 - Nodes Online:      %d of %d
 - Active Queue Spool: %d messages
 - Real Throughput:   %d msg/sec
 - Deliverability:    %.1f%%
 - Synchronization:   ESTABLISHED (In-Memory + State Spool)
-- Engine Core:       HawkMTA %s`,
+- Engine Core:       ZEVARG %s`,
 			strings.ToUpper(st.Status), st.NodesOnline, st.NodesTotal, st.QueueDepthTotal,
 			st.ThroughputMsgSec, st.AcceptanceRate, st.Version)
 		json.NewEncoder(w).Encode(TerminalExecResponse{
@@ -190,7 +190,7 @@ SYSTEM DIAGNOSTICS:
 		pools := s.store.GetIPPools()
 		ips := s.store.GetSendingIPs()
 		var b bytes.Buffer
-		b.WriteString("HAWKMTA EGRESS POOLS & SENDING IP ADDRESSES:\n")
+		b.WriteString("ZEVARG EGRESS POOLS & SENDING IP ADDRESSES:\n")
 		for _, p := range pools {
 			b.WriteString(fmt.Sprintf("\n[Pool: %s] Type: %s | Warmup: %s (Day %d)\n", p.Name, p.Type, p.WarmupStatus, p.WarmupDay))
 			for _, ip := range ips {
@@ -209,7 +209,7 @@ SYSTEM DIAGNOSTICS:
 
 	case "version", "hawkmta version":
 		json.NewEncoder(w).Encode(TerminalExecResponse{
-			Output:   "HawkMTA Control Plane v2.4-enterprise (Build 2026.11; Linux x86_64; Go 1.24)",
+			Output:   "ZEVARG Control Plane v2.4-enterprise (Build 2026.11; Linux x86_64; Go 1.24)",
 			ExitCode: 0,
 			Duration: time.Since(start).String(),
 		})

@@ -54,7 +54,7 @@ func (s *Store) GetSSLCertificates() []SSLCertificateStatus {
 				ID:            "cert-default",
 				Domain:        "mail.hawkmta.local",
 				SANs:          []string{"mail.hawkmta.local", "smtp.hawkmta.local", "imap.hawkmta.local"},
-				Issuer:        "HawkMTA Automated Production CA",
+				Issuer:        "ZEVARG Automated Production CA",
 				KeyType:       "RSA 2048-bit",
 				ValidFrom:     time.Now().Add(-15 * 24 * time.Hour),
 				ValidTo:       time.Now().Add(75 * 24 * time.Hour),
@@ -157,7 +157,7 @@ func (s *Store) ProvisionSSLCertificate(primaryDomain string, altDomains []strin
 		SerialNumber: serialNumber,
 		Subject: pkix.Name{
 			CommonName:   primaryDomain,
-			Organization: []string{"HawkMTA Deliverability Platform"},
+			Organization: []string{"ZEVARG Deliverability Platform"},
 			Country:      []string{"US"},
 		},
 		NotBefore:             notBefore,

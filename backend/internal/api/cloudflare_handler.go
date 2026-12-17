@@ -754,7 +754,7 @@ func (s *Server) handleDomainBindExport(w http.ResponseWriter, r *http.Request) 
 	// Construct RFC 1035 Standard BIND Zone Format
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("; ====================================================================\n"))
-	sb.WriteString(fmt.Sprintf("; HawkMTA Authoritative DNS Zone Records for %s\n", cleanDomain))
+	sb.WriteString(fmt.Sprintf("; ZEVARG Authoritative DNS Zone Records for %s\n", cleanDomain))
 	sb.WriteString(fmt.Sprintf("; Generated: %s\n", time.Now().UTC().Format(time.RFC3339)))
 	sb.WriteString(fmt.Sprintf("; Ready for direct 1-click import into Cloudflare DNS (BIND format)\n"))
 	sb.WriteString(fmt.Sprintf("; ====================================================================\n\n"))

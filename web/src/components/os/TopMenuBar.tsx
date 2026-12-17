@@ -104,8 +104,8 @@ export const TopMenuBar: React.FC = () => {
 
   const activeApp = APPS.find((a) => a.id === activeWindowId) || {
     id: "system",
-    shortTitle: "HawkMTA",
-    title: "HawkMTA Platform",
+    shortTitle: "ZEVARG",
+    title: "ZEVARG Platform",
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -124,7 +124,7 @@ export const TopMenuBar: React.FC = () => {
     <div className="h-9 w-full bg-[#0a0a0c]/95 backdrop-blur-md border-b border-[#23252a] px-3 flex items-center justify-between text-xs text-[#d0d6e0] z-[20000] select-none">
       {/* Left Menu Items */}
       <div className="flex items-center gap-1.5 md:gap-3">
-        {/* System Menu (HawkMTA Logo) */}
+        {/* System Menu (ZEVARG Logo) */}
         <div className="relative hawkmta-menu-item">
           <button
             onClick={() => handleMenuClick("hawkmta")}
@@ -146,7 +146,7 @@ export const TopMenuBar: React.FC = () => {
               <div className="w-64 bg-[#14151a] border border-[#262c3b] rounded-xl shadow-2xl py-1 text-xs text-[#d0d6e0] animate-in fade-in-50 duration-100">
                 <div className="px-3.5 py-2 font-semibold text-[#f7f8f8] border-b border-[#202535] flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-xs">HawkMTA Engine</span>
+                    <span className="font-bold text-xs">ZEVARG Engine</span>
                     <span className="block text-[10px] text-[#8a8f98] font-normal">v2.4.0 Commercial MTA</span>
                   </div>
                   <span className="text-[10px] text-[#27a644] bg-[#27a644]/15 border border-[#27a644]/30 px-2 py-0.5 rounded-full font-mono font-semibold">
@@ -708,7 +708,7 @@ export const TopMenuBar: React.FC = () => {
         {/* Dedicated "i" Docs Button (User Requested) */}
         <button
           onClick={() => openApp("docs")}
-          title="Open HawkMTA Interactive Guide & Architecture Documentation"
+          title="Open ZEVARG Interactive Guide & Architecture Documentation"
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.12] border border-white/[0.25] text-[#fcfdff] font-bold text-[11px] shadow-sm transition-all cursor-pointer"
         >
           <BookOpen className="w-3.5 h-3.5" />
@@ -874,7 +874,7 @@ export const TopMenuBar: React.FC = () => {
 
         <button
           onClick={logout}
-          title="Log Out of HawkMTA"
+          title="Log Out of ZEVARG"
           className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 hover:text-red-300 font-semibold text-xs transition-all cursor-pointer shadow-sm active:scale-95"
         >
           <LogOut className="w-3.5 h-3.5" />

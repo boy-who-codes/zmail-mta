@@ -16,7 +16,7 @@ export const TerminalApp: React.FC = () => {
     {
       output: (
         <div className="text-[#8a8f98] mb-2 leading-relaxed">
-          HawkMTA Live Diagnostic Console & Interactive Shell
+          ZEVARG Live Diagnostic Console & Interactive Shell
           <br />
           Host container environment: Linux x86_64 | Connected to Go Backend (Port 8080)
           <br />

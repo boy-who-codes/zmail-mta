@@ -383,7 +383,7 @@ export const ContactsApp: React.FC = () => {
               </button>
               <div className="h-4 w-px bg-[#262c3b]" />
               <div className="flex items-center gap-2">
-                <span className="text-[#8a8f98]">HawkMTA Audience</span>
+                <span className="text-[#8a8f98]">ZEVARG Audience</span>
                 <span className="text-[#62666d]">/</span>
                 <span className="font-semibold text-[#f7f8f8]">
                   {screenView === "add" ? "Enroll New Recipient" : `Edit Profile: ${formEmail}`}

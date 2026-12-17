@@ -385,7 +385,7 @@ func (s *Server) registerRoutes() {
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"status":  "ok",
-		"service": "MAILOPS Control Plane",
+		"service": "ZEVARG Control Plane",
 		"time":    time.Now().UTC(),
 	})
 }

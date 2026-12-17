@@ -445,10 +445,10 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#141516] hover:bg-[#18191a] border border-[#23252a] text-xs font-mono text-[#8a8f98] hover:text-[#f7f8f8] transition-colors"
-              title="Switch to MailOps OS Desktop"
+              title="Switch to ZEVARG OS Desktop"
             >
               <Layers className="w-3 h-3 text-[#fcfdff]" />
-              <span>MailOps OS Desktop ↗</span>
+              <span>ZEVARG OS Desktop ↗</span>
             </a>
           )}
         </div>
@@ -912,7 +912,7 @@ export const WebmailApp: React.FC<WebmailAppProps> = ({
                 SSO Auth Bridge
               </span>
               <p className="text-[#8a8f98] leading-relaxed text-[11px]">
-                Users can launch webmail directly from the MailOps desktop without entering IMAP/SMTP passwords.
+                Users can launch webmail directly from the ZEVARG desktop without entering IMAP/SMTP passwords.
               </p>
             </div>
 

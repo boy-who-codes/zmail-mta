@@ -242,7 +242,7 @@ export const TourOverlay: React.FC = () => {
                 onClick={nextSystemTourStep}
                 className="px-4 py-1.5 text-xs font-semibold bg-[#fcfdff] text-black hover:bg-[#ff2e88] hover:text-white rounded-lg shadow-lg shadow-black/70 transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                {isLast ? "Explore HawkMTA" : "Next"}
+                {isLast ? "Explore ZEVARG" : "Next"}
                 {!isLast && <ChevronRight className="w-3.5 h-3.5" />}
               </button>
             </div>

@@ -413,8 +413,8 @@ func (s *Store) RunCanaryProbe(req models.CanaryProbeRequest) (*models.CanaryPro
 		From:    sender,
 		To:      recipient,
 		Subject: fmt.Sprintf("Canary Deliverability Diagnostic Probe [%s]", time.Now().Format("15:04:05")),
-		Text:    fmt.Sprintf("MailOps Deliverability Doctor Canary Probe sent at %s to verify TCP ESMTP egress and spool delivery.", time.Now().UTC().Format(time.RFC3339)),
-		HTML:    fmt.Sprintf("<p><strong>MailOps Deliverability Doctor Canary Probe</strong></p><p>Dispatched at: <code>%s</code></p><p>Egress test from: <code>%s</code></p>", time.Now().UTC().Format(time.RFC3339), sender),
+		Text:    fmt.Sprintf("ZEVARG Deliverability Doctor Canary Probe sent at %s to verify TCP ESMTP egress and spool delivery.", time.Now().UTC().Format(time.RFC3339)),
+		HTML:    fmt.Sprintf("<p><strong>ZEVARG Deliverability Doctor Canary Probe</strong></p><p>Dispatched at: <code>%s</code></p><p>Egress test from: <code>%s</code></p>", time.Now().UTC().Format(time.RFC3339), sender),
 	}
 
 	resp, err := s.InjectMessage(injectReq)

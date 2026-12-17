@@ -419,7 +419,7 @@ export const WebhooksApp: React.FC = () => {
                   </h3>
                   <p className="text-xs text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
                     To deliver tens of millions of emails daily without HTTP REST thread starvation or disk IO bottlenecks,
-                    MailOps uses an O(1) Redis Stream buffer (<code className="text-[#fcfdff]">XADD mailops:ingest:stream</code>).
+                    ZEVARG uses an O(1) Redis Stream buffer (<code className="text-[#fcfdff]">XADD mailops:ingest:stream</code>).
                     Incoming messages return an instant <code className="text-emerald-400">202 Accepted</code> acknowledgement in &lt;1ms, while a pool of 8 concurrent consumer goroutines validates suppressions, checks subaccount quotas, and streams messages directly to KumoMTA.
                   </p>
                 </div>
@@ -710,8 +710,8 @@ export const WebhooksApp: React.FC = () => {
             <div>
               <h3 className="text-sm font-semibold text-white">HMAC-SHA256 Webhook Signature Verification</h3>
               <p className="text-xs text-slate-400 mt-1">
-                Every webhook HTTP POST sent by MailOps includes the <code className="text-[#fcfdff]">X-Mailops-Signature</code> header.
-                This allows your server to cryptographically verify that the payload originated from MailOps and was not altered in transit.
+                Every webhook HTTP POST sent by ZEVARG includes the <code className="text-[#fcfdff]">X-Mailops-Signature</code> header.
+                This allows your server to cryptographically verify that the payload originated from ZEVARG and was not altered in transit.
               </p>
             </div>
 

@@ -96,7 +96,7 @@ func CheckDomainWithDKIM(ctx context.Context, domainName, selector, expectedIP, 
 	}
 	if !result.DKIMValid {
 		if foundOtherDKIM != "" {
-			result.DKIMRecord = "DKIM key mismatch: DNS record does not match HawkMTA's current DKIM key (" + foundOtherDKIM + ")"
+			result.DKIMRecord = "DKIM key mismatch: DNS record does not match ZEVARG's current DKIM key (" + foundOtherDKIM + ")"
 		} else {
 			result.DKIMRecord = "No DKIM signature record found for selector"
 		}

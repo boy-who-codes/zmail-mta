@@ -22,10 +22,10 @@ export interface AppTourConfig {
 
 export const SYSTEM_ONBOARDING_TOUR: TourStep[] = [
   {
-    title: "Welcome to HawkMTA OS",
+    title: "Welcome to ZEVARG OS",
     tagline: "Self-Hosted High-Throughput Email Operating System",
     description:
-      "HawkMTA pairs the KumoMTA Rust delivery engine with Dovecot/Roundcube mailboxes, visual automation, and live compliance controls. Everything runs on your own server with zero per-email markup.",
+      "ZEVARG pairs the KumoMTA Rust delivery engine with Dovecot/Roundcube mailboxes, visual automation, and live compliance controls. Everything runs on your own server with zero per-email markup.",
     badge: "1. Overview",
     highlights: [
       "Master Admins see all 20 apps (infra, DNS, IPs, tenants, terminal, and sending)",
@@ -401,7 +401,7 @@ export const APP_TOURS: Record<string, AppTourConfig> = {
         title: "Connect External Apps via SMTP Relay",
         tagline: "WordPress, CRM, Node.js, Python, Postfix & More",
         description:
-          "Create dedicated SMTP credentials (username + password) so any external app can relay mail through HawkMTA on port 587/2525 with full DKIM signing and tracking.",
+          "Create dedicated SMTP credentials (username + password) so any external app can relay mail through ZEVARG on port 587/2525 with full DKIM signing and tracking.",
         badge: "1. SMTP Auth",
         highlights: [
           "Create separate SMTP credentials per app so you can toggle or revoke them anytime",
@@ -472,7 +472,7 @@ export const APP_TOURS: Record<string, AppTourConfig> = {
         title: "HMAC-Signed Real-Time Event Streaming",
         tagline: "Push Delivered, Bounced, Opened & Unsubscribe Events",
         description:
-          "Subscribe your external backend or CRM to real-time HawkMTA events. Every payload is signed with HMAC-SHA256 so your receiver can verify authenticity.",
+          "Subscribe your external backend or CRM to real-time ZEVARG events. Every payload is signed with HMAC-SHA256 so your receiver can verify authenticity.",
         badge: "1. Event Bus",
         highlights: [
           "Add a webhook URL, pick event types, and copy the signing secret",
@@ -540,9 +540,9 @@ export const APP_TOURS: Record<string, AppTourConfig> = {
     steps: [
       {
         title: "Live Diagnostic Console (Master Admin Only)",
-        tagline: "Built-In HawkMTA CLI & Linux Utilities",
+        tagline: "Built-In ZEVARG CLI & Linux Utilities",
         description:
-          "Run built-in HawkMTA commands (help, status, queues, servers, mailboxes) or standard Linux diagnostics (uptime, df -h, free -m, ps aux) directly from the browser.",
+          "Run built-in ZEVARG commands (help, status, queues, servers, mailboxes) or standard Linux diagnostics (uptime, df -h, free -m, ps aux) directly from the browser.",
         badge: "1. CLI",
         highlights: [
           "Type 'help' first to see all supported diagnostic subcommands",
@@ -591,7 +591,7 @@ export const APP_TOURS: Record<string, AppTourConfig> = {
         title: "Interactive Blueprints & API Reference",
         tagline: "Architecture Guides & Copy-Paste Examples",
         description:
-          "Browse step-by-step setup guides, architecture blueprints, and REST/SMTP integration examples for every module in HawkMTA.",
+          "Browse step-by-step setup guides, architecture blueprints, and REST/SMTP integration examples for every module in ZEVARG.",
         badge: "1. Docs",
         highlights: [
           "Use the left sidebar to jump straight to DNS, KumoMTA, Webhooks, or API guides",

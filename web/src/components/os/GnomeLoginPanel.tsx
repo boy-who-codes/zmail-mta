@@ -128,7 +128,7 @@ export const GnomeLoginPanel: React.FC = () => {
               <span>SOVEREIGN CONTROL PLANE</span>
             </div>
             <h1 className="text-lg font-semibold text-[#fcfdff] tracking-tight">
-              Sign in to HawkMTA
+              Sign in to ZEVARG
             </h1>
             <p className="text-xs text-white/50 mt-1 leading-relaxed">
               Enter your operator credentials to access the delivery infrastructure control plane.
@@ -235,7 +235,7 @@ export const GnomeLoginPanel: React.FC = () => {
       <footer className="flex items-center justify-between px-8 py-4 border-t border-white/[0.06] text-[11px] text-white/40">
         <div className="flex items-center gap-2">
           <Server className="w-3 h-3 text-white/30" />
-          <span>HawkMTA Deliverability Engine</span>
+          <span>ZEVARG Deliverability Engine</span>
         </div>
         <div className="text-right font-mono text-[10px] text-white/30">
           Isolated Environment • Port 3000

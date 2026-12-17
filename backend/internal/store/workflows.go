@@ -62,7 +62,7 @@ func (s *Store) initDefaultWorkflowsLocked() {
 				RunsCount: 0,
 				Config: models.WorkflowNodeConfig{
 					Sender:      "welcome@hawkmta.local",
-					Subject:     "Welcome to HawkMTA Enterprise Infrastructure",
+					Subject:     "Welcome to ZEVARG Enterprise Infrastructure",
 					Template:    "default_welcome",
 					StopOnReply: true,
 					TrackOpens:  true,
@@ -268,7 +268,7 @@ func (s *Store) ExecuteWorkflow(id string, targetEmail string) (*models.Workflow
 			if subj == "" {
 				subj = fmt.Sprintf("Automated Notification: %s", currNode.Title)
 			}
-			body := fmt.Sprintf("Hello,\n\nThis is an automated sequence message dispatched by HawkMTA Workflow Engine.\nWorkflow: %s\nStep: %s\n\nRegards,\nHawkMTA Delivery Team", wf.Name, currNode.Title)
+			body := fmt.Sprintf("Hello,\n\nThis is an automated sequence message dispatched by ZEVARG Workflow Engine.\nWorkflow: %s\nStep: %s\n\nRegards,\nHawkMTA Delivery Team", wf.Name, currNode.Title)
 
 			// Dispatch message into store queue
 			msg := models.QueuedMessage{
@@ -443,7 +443,7 @@ func (s *Store) executeWorkflowLocked(id string, targetEmail string) (*models.Wo
 			if subj == "" {
 				subj = fmt.Sprintf("Automated Sequence: %s", currNode.Title)
 			}
-			body := fmt.Sprintf("Hello,\n\nAutomated event notification from HawkMTA Workflow Daemon.\nWorkflow: %s\nStep: %s\n\nRegards,\nHawkMTA Delivery Team", wf.Name, currNode.Title)
+			body := fmt.Sprintf("Hello,\n\nAutomated event notification from ZEVARG Workflow Daemon.\nWorkflow: %s\nStep: %s\n\nRegards,\nHawkMTA Delivery Team", wf.Name, currNode.Title)
 
 			msg := models.QueuedMessage{
 				ID:          fmt.Sprintf("msg-wf-%d", time.Now().UnixNano()),

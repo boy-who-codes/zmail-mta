@@ -99,7 +99,7 @@ func (c *AdminClient) SuspendDomain(ctx context.Context, domain, reason, duratio
 		duration = "1h"
 	}
 	if reason == "" {
-		reason = "Administratively suspended via MailOps Control Plane"
+		reason = "Administratively suspended via ZEVARG Control Plane"
 	}
 
 	payload := map[string]string{
@@ -169,7 +169,7 @@ func (c *AdminClient) BounceDomain(ctx context.Context, domain, reason, duration
 		duration = "5m"
 	}
 	if reason == "" {
-		reason = "Administratively bounced via MailOps Control Plane"
+		reason = "Administratively bounced via ZEVARG Control Plane"
 	}
 
 	payload := map[string]string{

@@ -621,7 +621,7 @@ export const InboundApp: React.FC = () => {
                   </h3>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                     When subscribers mark an email as spam in Yahoo Mail, Microsoft Outlook/Hotmail, Apple iCloud, or Comcast, their ISP generates an automated RFC 5965 ARF complaint email.
-                    MailOps captures this report on port 25/2525, extracts the original recipient, and immediately adds them to your Suppression Engine. This guarantees zero subsequent messages are sent to that recipient, safeguarding your sender domain reputation.
+                    ZEVARG captures this report on port 25/2525, extracts the original recipient, and immediately adds them to your Suppression Engine. This guarantees zero subsequent messages are sent to that recipient, safeguarding your sender domain reputation.
                   </p>
                 </div>
               </div>
@@ -829,7 +829,7 @@ export const InboundApp: React.FC = () => {
             <div>
               <h3 className="text-sm font-semibold text-white">Inbound MX Mailbox Receiver Architecture</h3>
               <p className="text-xs text-slate-400 mt-1">
-                How external mail agents deliver to MailOps, how KumoMTA handles reception, and how DNS MX records should be configured.
+                How external mail agents deliver to ZEVARG, how KumoMTA handles reception, and how DNS MX records should be configured.
               </p>
             </div>
 
@@ -848,7 +848,7 @@ export const InboundApp: React.FC = () => {
                   <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Step 2</div>
                   <div className="text-[#fcfdff] font-semibold mt-1">KumoMTA Daemon</div>
                   <p className="text-[11px] text-slate-400 mt-1">
-                    Fires Lua hook <code className="text-slate-300">smtp_server_message_received</code> and streams the message to MailOps.
+                    Fires Lua hook <code className="text-slate-300">smtp_server_message_received</code> and streams the message to ZEVARG.
                   </p>
                 </div>
                 <div className="bg-slate-950 border border-slate-800 rounded-lg p-3">

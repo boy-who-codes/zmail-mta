@@ -754,7 +754,7 @@ export const SuppressionApp: React.FC = () => {
                   <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950/60 text-emerald-400 border border-emerald-800/50">Active</span>
                 </div>
                 <p className="text-xs text-[#8a8f98]">
-                  Subscribers clicking &quot;Mark as Spam&quot; generate immediate ARF messages. MAILOPS auto-suppresses these addresses instantly.
+                  Subscribers clicking &quot;Mark as Spam&quot; generate immediate ARF messages. ZEVARG auto-suppresses these addresses instantly.
                 </p>
               </div>
 

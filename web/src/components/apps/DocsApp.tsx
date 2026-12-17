@@ -65,7 +65,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     category: "Core",
     badge: "Start Here",
     overview:
-      "HawkMTA is an enterprise-grade self-hosted email delivery platform. It combines a Rust-based KumoMTA core engine with automated DNS, mailbox pool rotation, P2P warmup, and multi-step drip cadence studios.",
+      "ZEVARG is your all-in-one email delivery and outreach platform with automated domain setup, sender rotation, IP warmup, visual workflows, and bulk campaign management.",
     architecture: [
       "Nginx Gateway (80/443): Terminates TLS, enforces the stealth 404 gate, and proxies public compliance links (/unsubscribe, /subscribe, /privacy-preferences) + API/UI.",
       "Next.js Desktop OS (3000): Cold monochrome multi-window workspace with role-based app filtering (Master Admin vs. Tenant).",
@@ -95,7 +95,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Rotate through a Mailbox Pool rather than blasting from a single inbox.",
     ],
     uiMockup: {
-      header: "HawkMTA Operational Flywheel",
+      header: "ZEVARG Operational Flywheel",
       sub: "Fully autonomous loop: DNS Auth → Verification → Warmup → Cadence → Auto-Stop",
       stats: [
         { label: "Infrastructure State", value: "Online (Healthy)", color: "text-[#27a644]" },
@@ -125,7 +125,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     ],
     proTips: [
       "Each recipient gets their own deterministic spun variation so follow-up steps maintain identical tone.",
-      "HawkMTA automatically attaches RFC-8058 'List-Unsubscribe=One-Click' headers to eliminate spam complaints.",
+      "ZEVARG automatically attaches RFC-8058 'List-Unsubscribe=One-Click' headers to eliminate spam complaints.",
       "Toggle preview between Desktop and Mobile views to verify responsive layout before broadcast.",
     ],
     uiMockup: {
@@ -278,7 +278,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: Globe,
     category: "Deliverability",
     overview:
-      "Achieve 10/10 mail-tester deliverability. HawkMTA automatically generates 2048-bit RSA DKIM keys, SPF includes, DMARC quarantine/reject policies, and reverse DNS (PTR) alignment. Plus, monitor your egress IPs and domains in real time against Spamhaus, Barracuda, and SpamCop DNSBL blacklists.",
+      "Achieve 10/10 mail-tester deliverability. ZEVARG automatically generates 2048-bit RSA DKIM keys, SPF includes, DMARC quarantine/reject policies, and reverse DNS (PTR) alignment. Plus, monitor your egress IPs and domains in real time against Spamhaus, Barracuda, and SpamCop DNSBL blacklists.",
     howToUse: [
       "Open 'DNS & Domains' and click 'Add Domain' to register your sending domain.",
       "Click 'Generate DKIM Key' to produce high-security 2048-bit keys.",
@@ -289,7 +289,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     proTips: [
       "The RBL Watchdog queries authoritative root zones with < 25ms latency; maintain a 100% clean score for inbox placement.",
       "Never send cold emails from an unverified domain; ensure all 4 shields (SPF, DKIM, DMARC, PTR) show green.",
-      "HawkMTA signs outgoing emails via KumoMTA Lua hooks with the exact matching DKIM private key.",
+      "ZEVARG signs outgoing emails via KumoMTA Lua hooks with the exact matching DKIM private key.",
     ],
     uiMockup: {
       header: "Cryptographic Domain Authentication & RBL Shield",
@@ -316,7 +316,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "In Tab 1 ('Mailbox Accounts'), create or import your sender mailboxes.",
       "In Tab 2 ('Pools & Rotation'), bundle mailboxes into pools (e.g. 'Enterprise Outbound Pool').",
       "Configure daily caps (e.g., 40 emails/day per mailbox) and rotation strategy ('Round-Robin' or 'Least-Used').",
-      "Assign campaigns to the pool: HawkMTA automatically routes outgoing messages through available mailboxes.",
+      "Assign campaigns to the pool: ZEVARG automatically routes outgoing messages through available mailboxes.",
     ],
     proTips: [
       "New mailboxes should start with a 15-20 email/day cap and increase by 2-3 daily until reaching 50/day.",
@@ -342,7 +342,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: Layers,
     category: "Infra",
     overview:
-      "Direct your high-reputation transactional emails through clean IPs, and warm new egress IPs with controlled traffic shaping. HawkMTA automatically compiles your shaping rules into KumoMTA's `shaping.toml` configuration.",
+      "Direct your high-reputation transactional emails through clean IPs, and warm new egress IPs with controlled traffic shaping. ZEVARG automatically compiles your shaping rules into KumoMTA's `shaping.toml` configuration.",
     howToUse: [
       "Open 'IP Pools & Shaping' app.",
       "Create IP pools (e.g., 'warm-pool-1', 'trans-pool').",
@@ -416,7 +416,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Terminal runs directly inside the isolated web console and communicates with the backend REST and CLI interfaces.",
     ],
     uiMockup: {
-      header: "HawkMTA Developer Terminal",
+      header: "ZEVARG Developer Terminal",
       sub: "Session: admin@yourdomain.com • Connected to KumoMTA & Go Core",
       stats: [
         { label: "MTA Socket", value: "kumomta:2525 (OK)", color: "text-[#27a644]" },
@@ -600,7 +600,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: KeyRound,
     category: "Infra",
     overview:
-      "Generate per-application SMTP credentials or whitelist trusted server IPs so external software can send through HawkMTA with full DKIM signing and suppression protection.",
+      "Generate per-application SMTP credentials or whitelist trusted server IPs so external software can send through ZEVARG with full DKIM signing and suppression protection.",
     howToUse: [
       "1. Open 'SMTP Connect' and click '+ Create SMTP Credential'.",
       "2. Copy the generated host, port (587 or 2525), username, and password into your app.",
@@ -630,7 +630,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     category: "Infra",
     badge: "1M+ Scale",
     overview:
-      "Manage KumoMTA's live RocksDB spool, destination queues, and per-ISP shaping rules. Paired with HawkMTA's 32+ worker pipelined Redis Stream bus (/api/v1/ingest/bulk), the stack handles 100k–1M+ emails/day.",
+      "Manage KumoMTA's live RocksDB spool, destination queues, and per-ISP shaping rules. Paired with ZEVARG's 32+ worker pipelined Redis Stream bus (/api/v1/ingest/bulk), the stack handles 100k–1M+ emails/day.",
     architecture: [
       "Pipelined Bulk Ingestion: POST /api/v1/ingest/bulk chunks messages into 500-item Redis XADD pipelines in a single TCP flush.",
       "Coordinated Worker Pool: A single Redis stream reader feeds a 4,096-slot channel across 32+ parallel Go workers (tunable via INGEST_WORKERS env var).",
@@ -675,7 +675,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     icon: Activity,
     category: "Infra",
     overview:
-      "Subscribe external endpoints to real-time HawkMTA events. Every webhook request includes an HMAC-SHA256 signature so your server can verify authenticity.",
+      "Subscribe external endpoints to real-time ZEVARG events. Every webhook request includes an HMAC-SHA256 signature so your server can verify authenticity.",
     howToUse: [
       "1. Open 'Webhooks' and click '+ Add Subscription' with your HTTPS receiver URL.",
       "2. Select events (delivered, bounced, opened, unsubscribed) and copy the signing secret.",
@@ -839,7 +839,7 @@ export const DocsApp: React.FC = () => {
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-bold text-sm text-[#f7f8f8]">HawkMTA Documentation</h2>
+              <h2 className="font-bold text-sm text-[#f7f8f8]">ZEVARG Documentation</h2>
               <p className="text-[10px] text-[#8a8f98] font-mono">Platform Guide & Architecture</p>
             </div>
           </div>
@@ -903,7 +903,7 @@ export const DocsApp: React.FC = () => {
 
         {/* Footer */}
         <div className="p-3 border-t border-[#1e222c] bg-[#090a0d] flex items-center justify-between text-[10px] text-[#62666d]">
-          <span>HawkMTA Docs Engine</span>
+          <span>ZEVARG Docs Engine</span>
           <span className="font-mono text-[#27a644]">v2.4.0 Live</span>
         </div>
       </div>
@@ -955,7 +955,7 @@ export const DocsApp: React.FC = () => {
               </div>
               <span className="text-[10px] text-[#27a644] font-mono flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#27a644] animate-pulse" />
-                Live Interface Architecture
+                Live Screen Preview
               </span>
             </div>
 
@@ -986,39 +986,21 @@ export const DocsApp: React.FC = () => {
             </div>
           </div>
 
-          {/* Section 1: Overview & Moat */}
+          {/* Section 1: What This Tool Does */}
           <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-2">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff]">
-              Overview & Commercial Advantage
+              What This Tool Does
             </h3>
             <p className="text-xs text-zinc-300 leading-relaxed">
               {selectedSection.overview}
             </p>
           </div>
 
-          {/* Architecture / How It Works */}
-          {selectedSection.architecture && selectedSection.architecture.length > 0 && (
-            <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
-              <h3 className="font-bold text-xs uppercase tracking-wider text-[#ff2e88] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#ff2e88]" />
-                <span>Architecture &amp; How It Works</span>
-              </h3>
-              <ul className="space-y-2 pt-1">
-                {selectedSection.architecture.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300 leading-relaxed">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff2e88] shrink-0 mt-1.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           {/* Section 2: Step-by-Step Instructions */}
           <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-white flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#27a644]" />
-              <span>Operational Walkthrough</span>
+              <span>How to Use It</span>
             </h3>
             <ul className="space-y-2.5 pt-1">
               {selectedSection.howToUse.map((step, idx) => (
@@ -1031,42 +1013,6 @@ export const DocsApp: React.FC = () => {
               ))}
             </ul>
           </div>
-
-          {/* API / Config Reference */}
-          {selectedSection.apiOrConfig && selectedSection.apiOrConfig.length > 0 && (
-            <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
-              <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff] flex items-center gap-2">
-                <FileCode2 className="w-4 h-4 text-[#fcfdff]" />
-                <span>API &amp; Configuration Reference</span>
-              </h3>
-              <div className="divide-y divide-[#1a1d26] rounded-xl border border-[#1e222c] overflow-hidden">
-                {selectedSection.apiOrConfig.map((row, idx) => (
-                  <div key={idx} className="px-4 py-2.5 bg-[#0a0b0f] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                    <span className="text-[#8a8f98] font-medium">{row.label}</span>
-                    <code className="font-mono text-[#d0d6e0] text-[11px]">{row.value}</code>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Copyable Sample Command */}
-          {selectedSection.sampleCommand && (
-            <div className="p-4 rounded-lg bg-[#090a0e] border border-[#1e222c] flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase text-[#8a8f98] mb-1">Example Command</div>
-                <pre className="text-[11px] font-mono text-[#e4e4e7] overflow-x-auto">{selectedSection.sampleCommand}</pre>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy(selectedSection.sampleCommand || "", selectedSection.id)}
-                className="px-3 py-1.5 rounded-lg bg-[#161922] hover:bg-[#1f2432] border border-[#2a3040] text-xs text-white flex items-center gap-1.5 shrink-0 cursor-pointer"
-              >
-                {copiedId === selectedSection.id ? <Check className="w-3.5 h-3.5 text-[#27a644]" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedId === selectedSection.id ? "Copied" : "Copy"}</span>
-              </button>
-            </div>
-          )}
 
           {/* Troubleshooting & Common Pitfalls */}
           {selectedSection.troubleshooting && selectedSection.troubleshooting.length > 0 && (
@@ -1090,7 +1036,7 @@ export const DocsApp: React.FC = () => {
           <div className="p-6 rounded-lg bg-[#0f1420] border border-[#232f48] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#3b9eff] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#3b9eff]" />
-              <span>Deliverability Pro-Tips & Deliverability Rules</span>
+              <span>Best Practices &amp; Tips</span>
             </h3>
             <ul className="space-y-2 pt-1">
               {selectedSection.proTips.map((tip, idx) => (
@@ -1101,35 +1047,6 @@ export const DocsApp: React.FC = () => {
               ))}
             </ul>
           </div>
-
-          {/* Live Backend Blueprints */}
-          {liveDocs.length > 0 && (
-            <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
-              <h3 className="font-bold text-xs uppercase tracking-wider text-[#8a8f98]">
-                Live Backend API Blueprints (/api/v1/docs)
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {liveDocs.map((doc: any) => (
-                  <div key={doc.id} className="p-3.5 rounded-xl bg-[#090a0e] border border-[#1c202b] space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-white">{doc.title}</span>
-                      <span className="text-[10px] font-mono text-[#3b9eff]">{doc.read_time}</span>
-                    </div>
-                    <p className="text-[11px] text-[#8a8f98]">{doc.description}</p>
-                    {Array.isArray(doc.endpoints) && doc.endpoints.length > 0 && (
-                      <div className="pt-1 flex flex-wrap gap-1">
-                        {doc.endpoints.map((ep: string) => (
-                          <code key={ep} className="px-1.5 py-0.5 rounded bg-[#141720] text-[10px] font-mono text-[#d0d6e0]">
-                            {ep}
-                          </code>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

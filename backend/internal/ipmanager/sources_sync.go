@@ -142,7 +142,7 @@ func FormatSourceName(ipStr string) string {
 func (m *Manager) GenerateSourcesToml(ips map[string]models.SendingIP, pools map[string]models.IPPool) string {
 	var sb strings.Builder
 
-	sb.WriteString("# MailOps KumoMTA Outbound Sources & Multi-IP Pools Configuration\n")
+	sb.WriteString("# ZEVARG KumoMTA Outbound Sources & Multi-IP Pools Configuration\n")
 	sb.WriteString(fmt.Sprintf("# Generated: %s\n\n", time.Now().UTC().Format(time.RFC3339)))
 
 	// 1. Default fallback source (uses system SMTP_HOSTNAME for EHLO when available)

@@ -81,7 +81,7 @@ export const AnalyticsApp: React.FC = () => {
 
   // White-Label Client Deliverability Audit Exporter State
   const [showAuditModal, setShowAuditModal] = useState<boolean>(false);
-  const [clientAgencyName, setClientAgencyName] = useState<string>("MailOps Enterprise Deliverability");
+  const [clientAgencyName, setClientAgencyName] = useState<string>("ZEVARG Enterprise Deliverability");
   const [clientAccountName, setClientAccountName] = useState<string>("Acme Growth Client");
 
   const handleDownloadCSV = () => {
@@ -1007,7 +1007,7 @@ export const AnalyticsApp: React.FC = () => {
 
               {/* Auditor Sign-off */}
               <div className="pt-2 text-[10px] text-[#62666d] flex flex-col sm:flex-row items-center justify-between border-t border-[#1e222e]">
-                <span>Certified by MailOps Multi-MTA Cluster Deliverability Engine</span>
+                <span>Certified by ZEVARG Multi-MTA Cluster Deliverability Engine</span>
                 <span>Cryptographically Verified &bull; RFC Standards Compliant</span>
               </div>
             </div>

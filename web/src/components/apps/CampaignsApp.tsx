@@ -481,7 +481,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
   // 1-to-1 Quick Compose State
   const [composeTo, setComposeTo] = useState("");
-  const [composeFromName, setComposeFromName] = useState("MailOps Support");
+  const [composeFromName, setComposeFromName] = useState("ZEVARG Support");
   const [composeFromEmail, setComposeFromEmail] = useState("");
   const [composeReplyTo, setComposeReplyTo] = useState("");
   const [composeSubject, setComposeSubject] = useState("");
@@ -550,7 +550,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
   const handleOpenCreateScreen = () => {
     setFormName("");
     setFormSubject("");
-    setFormFromName("MailOps Team");
+    setFormFromName("ZEVARG Team");
     const primaryDomain = domains.find((d) => d.is_primary)?.domain_name || (typeof window !== "undefined" && window.location.hostname !== "localhost" && !window.location.hostname.match(/^\d+\.\d+\.\d+\.\d+$/) ? window.location.hostname : "your-domain.com");
     setFormFromEmail(`team@${primaryDomain}`);
     setFormReplyTo(`replies@${primaryDomain}`);
@@ -561,7 +561,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
     setSelectedContactIds([]);
     setSelectedTag("all");
     setFormBody(
-      "<h2>Hello {{first_name | 'Operator'}},</h2>\n<p>We are delighted to share our infrastructure benchmark update from {{company | 'MailOps'}}.</p>\n<p><a href=\"#\">Confirm Delivery Pipeline &rarr;</a></p>"
+      "<h2>Hello {{first_name | 'Operator'}},</h2>\n<p>We are delighted to share our infrastructure benchmark update from {{company | 'ZEVARG'}}.</p>\n<p><a href=\"#\">Confirm Delivery Pipeline &rarr;</a></p>"
     );
     setFormSchedule("immediate");
     setScreenView("create");
@@ -718,7 +718,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
       if (formSchedule === "immediate" && created.id) {
         await dispatchCampaign(created.id, finalRecipients);
-        showNotice(`Campaign "${created.name}" dispatched to ${finalRecipients.length} recipients via HawkMTA High-Velocity MTA!`);
+        showNotice(`Campaign "${created.name}" dispatched to ${finalRecipients.length} recipients via ZEVARG High-Velocity MTA!`);
       } else {
         showNotice(`Campaign "${created.name}" created successfully with ${timelineSteps.length > 0 ? timelineSteps.length + " automated steps" : "broadcast mode"}!`);
       }
@@ -1817,7 +1817,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                             onChange={(e) => setFormEnableBranding(e.target.checked)}
                             className="accent-white"
                           />
-                          <span>Show "Delivered via HawkMTA High-Velocity MTA" attribution</span>
+                          <span>Show "Delivered via ZEVARG High-Velocity MTA" attribution</span>
                         </label>
                       </div>
                     </div>
@@ -2028,7 +2028,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                       onChange={() => setFormSchedule("immediate")}
                       className="accent-white"
                     />
-                    <span>Send Immediately via HawkMTA High-Speed Spool</span>
+                    <span>Send Immediately via ZEVARG High-Speed Spool</span>
                   </label>
                   <label className="flex items-center gap-2 text-xs text-[#d0d6e0] cursor-pointer">
                     <input
@@ -2224,7 +2224,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
 
                 {/* Simulated Footer */}
                 <div className="p-3 border-t border-[#20242e] bg-[#11131a] text-[10px] text-[#62666d] flex items-center justify-between">
-                  <span>Delivered via HawkMTA High-Velocity MTA &bull; IP Pool: {formIPPool}</span>
+                  <span>Delivered via ZEVARG High-Velocity MTA &bull; IP Pool: {formIPPool}</span>
                   <span className="underline cursor-pointer">One-Click Unsubscribe (RFC 8058)</span>
                 </div>
               </div>

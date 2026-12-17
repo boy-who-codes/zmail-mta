@@ -221,7 +221,7 @@ export const MailSandboxApp: React.FC = () => {
       await injectTestMessage(
         "sandbox@yourdomain.com",
         "client-verification@example.com",
-        "HawkMTA Operational Verification Seed Test"
+        "ZEVARG Operational Verification Seed Test"
       );
       await loadMessages();
     } catch {
@@ -740,8 +740,8 @@ To: ${selectedEmail.recipient}
 Subject: ${selectedEmail.subject}
 Message-ID: <${selectedEmail.id}@${selectedEmail.sender?.split("@")[1] || "yourdomain.com"}>
 Authentication-Results: mail.${selectedEmail.sender?.split("@")[1] || "yourdomain.com"}; dkim=pass (2048-bit key); spf=pass; dmarc=pass
-X-HawkMTA-Status: ${selectedEmail.status}
-X-HawkMTA-Attempts: ${selectedEmail.attempts}
+X-ZEVARG-Status: ${selectedEmail.status}
+X-ZEVARG-Attempts: ${selectedEmail.attempts}
 Content-Type: text/html; charset=UTF-8`}
                     </pre>
                   )}

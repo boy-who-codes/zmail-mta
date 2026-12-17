@@ -56,7 +56,7 @@ export const SystemSettingsApp: React.FC = () => {
     require_verified_domain: true,
     one_click_unsubscribe: true,
     custom_legal_footer: "100 Enterprise Way, Suite 400, San Francisco, CA 94107",
-    company_address: "HawkMTA Infrastructure Group • 100 Enterprise Way, SF, CA",
+    company_address: "ZEVARG Infrastructure Group • 100 Enterprise Way, SF, CA",
     branding_enabled: true,
     enable_ml_transformers: false,
   });
@@ -235,7 +235,7 @@ export const SystemSettingsApp: React.FC = () => {
           }`}
         >
           <Info className="w-3.5 h-3.5 text-[#8a8f98]" />
-          <span>About HawkMTA</span>
+          <span>About ZEVARG</span>
         </button>
       </div>
 
@@ -534,7 +534,7 @@ export const SystemSettingsApp: React.FC = () => {
                 <span className="text-[#f7f8f8] font-mono">http://localhost:8080/api/v1</span>
               </div>
               <div className="flex justify-between text-[11px]">
-                <span className="text-[#d0d6e0]">HawkMTA Engine HTTP Port:</span>
+                <span className="text-[#d0d6e0]">ZEVARG Engine HTTP Port:</span>
                 <span className="text-[#f7f8f8] font-mono">http://localhost:8000</span>
               </div>
             </div>
@@ -814,12 +814,12 @@ export const SystemSettingsApp: React.FC = () => {
                 H
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#f7f8f8]">HawkMTA</h3>
+                <h3 className="text-sm font-bold text-[#f7f8f8]">ZEVARG</h3>
                 <p className="text-[11px] text-[#8a8f98]">Enterprise Mail Transfer Agent & Deliverability Platform</p>
               </div>
             </div>
             <p className="text-[11px] text-[#d0d6e0] leading-relaxed">
-              HawkMTA provides industrial-grade multi-IP delivery, automated DKIM/SPF/DMARC authentication, real-time deliverability reports, and shaping policies.
+              ZEVARG provides industrial-grade multi-IP delivery, automated DKIM/SPF/DMARC authentication, real-time deliverability reports, and shaping policies.
             </p>
             <div className="pt-2 text-[10px] text-[#62666d] font-mono">
               Version 2026.11 Enterprise Edition &bull; powered by KumoMTA Core

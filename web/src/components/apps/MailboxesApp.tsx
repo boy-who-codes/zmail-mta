@@ -1709,7 +1709,7 @@ export const MailboxesApp: React.FC = () => {
                 </div>
 
                 <p className="text-[10px] text-[#8a8f98] leading-relaxed">
-                  Used by this mailbox to log into <strong>Roundcube Webmail</strong>, <strong>Dovecot IMAP (:143 / :993)</strong>, and <strong>HawkMTA SMTP (:2525 / :587)</strong>.
+                  Used by this mailbox to log into <strong>Roundcube Webmail</strong>, <strong>Dovecot IMAP (:143 / :993)</strong>, and <strong>ZEVARG SMTP (:2525 / :587)</strong>.
                 </p>
               </div>
 

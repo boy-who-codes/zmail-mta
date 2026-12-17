@@ -27,7 +27,7 @@ export default function RoundcubeRedirectPage() {
         Launching Roundcube Webmail
       </h1>
       <p className="text-xs text-[#8a8f98] max-w-sm mb-6 leading-relaxed">
-        Connecting to isolated Roundcube webmail container connected to Dovecot IMAP (:143) and HawkMTA SMTP (:2525)...
+        Connecting to isolated Roundcube webmail container connected to Dovecot IMAP (:143) and ZEVARG SMTP (:2525)...
       </p>
 
       <div className="flex flex-col sm:flex-row items-center gap-2 mb-6">
@@ -55,7 +55,7 @@ export default function RoundcubeRedirectPage() {
 
       <div className="mt-8 flex items-center gap-2 text-[10px] text-[#8a8f98] font-mono border-t border-[#23252a] pt-4">
         <ShieldCheck className="w-3.5 h-3.5 text-[#27a644]" />
-        <span>Dovecot IMAP + HawkMTA Wire Ready</span>
+        <span>Dovecot IMAP + ZEVARG Wire Ready</span>
       </div>
     </div>
   );

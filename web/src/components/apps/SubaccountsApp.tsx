@@ -704,7 +704,7 @@ export const SubaccountsApp: React.FC = () => {
             <div>
               <h3 className="text-sm font-semibold text-white">Multi-Tenant REST & SMTP API Authentication</h3>
               <p className="text-xs text-slate-400 mt-1">
-                Pass your API key via the HTTP Bearer header or the <code className="text-[#fcfdff]">X-API-Key</code> request header. MailOps automatically resolves the tenant, enforces the daily quota, validates the sender domain, and routes egress through the tenant&apos;s assigned IP pool.
+                Pass your API key via the HTTP Bearer header or the <code className="text-[#fcfdff]">X-API-Key</code> request header. ZEVARG automatically resolves the tenant, enforces the daily quota, validates the sender domain, and routes egress through the tenant&apos;s assigned IP pool.
               </p>
             </div>
 

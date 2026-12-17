@@ -40,7 +40,7 @@ import { Template, DeliverabilityHealthReport } from "../../types/os";
 const STARTER_TEMPLATES: Array<Partial<Template>> = [
   {
     name: "Enterprise Transactional Welcome",
-    subject: "Welcome to {{company | 'MailOps'}}, {{first_name | 'Operator'}}!",
+    subject: "Welcome to {{company | 'ZEVARG'}}, {{first_name | 'Operator'}}!",
     html: `<!DOCTYPE html>
 <html>
 <head>
@@ -58,7 +58,7 @@ const STARTER_TEMPLATES: Array<Partial<Template>> = [
 </head>
 <body>
   <div class="card">
-    <div class="logo">⚡ {{company | 'MAILOPS'}} INFRASTRUCTURE</div>
+    <div class="logo">⚡ {{company | 'ZEVARG'}} INFRASTRUCTURE</div>
     <h1>Welcome aboard, {{first_name | 'Team Member'}}</h1>
     <p>Your dedicated egress pool has been initialized with automated IP warmup schedules and high-throughput KumoMTA shaping.</p>
     <p>Your primary account identifier is <code>{{account_id | 'acc_primary_01'}}</code>.</p>
@@ -70,7 +70,7 @@ const STARTER_TEMPLATES: Array<Partial<Template>> = [
   </div>
 </body>
 </html>`,
-    text: `Welcome to {{company | 'MailOps'}}, {{first_name | 'Operator'}}!
+    text: `Welcome to {{company | 'ZEVARG'}}, {{first_name | 'Operator'}}!
 
 Your dedicated egress pool is active.
 Account: {{account_id | 'acc_primary_01'}}
@@ -186,13 +186,13 @@ export const TemplatesApp: React.FC = () => {
   const handleNewTemplate = () => {
     setSelectedTemplate(null);
     setName("New Transactional Template");
-    setSubject("Notification from {{company | 'MailOps'}} for {{first_name}}");
+    setSubject("Notification from {{company | 'ZEVARG'}} for {{first_name}}");
     setHtmlBody(`<div style="font-family: sans-serif; padding: 24px; background: #0c0d10; color: #fff;">
   <h2>Hello {{first_name | 'there'}},</h2>
-  <p>Here is your delivery update from {{company | 'MailOps'}}.</p>
+  <p>Here is your delivery update from {{company | 'ZEVARG'}}.</p>
   <p><a href="{{cta_url | '#'}}" style="color: #fcfdff;">Confirm Email &rarr;</a></p>
 </div>`);
-    setTextBody("Hello {{first_name | 'there'}},\n\nHere is your update from {{company | 'MailOps'}}.\nConfirm: {{cta_url | '#'}}");
+    setTextBody("Hello {{first_name | 'there'}},\n\nHere is your update from {{company | 'ZEVARG'}}.\nConfirm: {{cta_url | '#'}}");
   };
 
   const handleLoadStarter = async (starter: Partial<Template>) => {

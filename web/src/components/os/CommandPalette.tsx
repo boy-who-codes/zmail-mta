@@ -120,7 +120,7 @@ export const CommandPalette: React.FC = () => {
 
         {/* Footer */}
         <div className="px-4 py-2 border-t border-[#23252a] bg-[#0f1011] text-[11px] text-[#62666d] flex items-center justify-between">
-          <span>HawkMTA Quick Search</span>
+          <span>ZEVARG Quick Search</span>
           <div className="flex items-center gap-2">
             <span>Press Enter to open:</span>
             <kbd className="px-1 py-0.5 bg-[#18191a] border border-[#2b2d33] rounded">↵</kbd>
