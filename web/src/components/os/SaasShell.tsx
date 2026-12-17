@@ -154,8 +154,13 @@ const SECTIONS: SidebarSection[] = [
       { id: "infrastructure", label: "Server & ML", desc: "CPU, RAM, services & ML toggle", icon: Server },
       { id: "terminal", label: "Terminal", desc: "Server diagnostics & logs", icon: TerminalIcon },
       { id: "settings", label: "Settings", desc: "Access, security & preferences", icon: Settings },
-      { id: "docs", label: "Docs", desc: "Guides & walkthroughs", icon: BookOpen },
     ],
+  },
+  {
+    id: "docs",
+    label: "User Guide",
+    icon: BookOpen,
+    tabs: [{ id: "docs", label: "Visual User Guide", desc: "Screenshots & step-by-step instructions", icon: BookOpen }],
   },
 ];
 

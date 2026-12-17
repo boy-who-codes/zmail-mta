@@ -46,6 +46,7 @@ interface GuideSection {
   troubleshooting?: { issue: string; fix: string }[];
   proTips: string[];
   sampleCommand?: string;
+  screenshot?: string;
   uiMockup: {
     header: string;
     sub: string;
@@ -57,6 +58,7 @@ interface GuideSection {
 const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: "quickstart",
+    screenshot: "/docs-screenshots/overview.png",
     title: "Quick Start & Operational Flow",
     shortDesc: "End-to-end operational roadmap from initial domain hookup to sending at scale",
     icon: Sparkles,
@@ -105,6 +107,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "campaigns",
+    screenshot: "/docs-screenshots/campaigns.png",
     appId: "campaigns",
     title: "Campaign Broadcasts & 1-to-1 Quick Compose",
     shortDesc: "High-velocity mass broadcasts and direct test dispatches with RFC-8058 compliance",
@@ -116,7 +119,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Click 'Create Campaign' in the top right to start a new broadcast.",
       "Choose your sender identity: single mailbox or an automated Mailbox Pool for round-robin rotation.",
       "Use Spintax syntax like {Hi|Hello|Hey} and {I saw your work at|Noticed your company} to generate thousands of unique content variations, defeating spam hash filters.",
-      "Click '🎲 Spin Variant' to live-preview random variations and check the exact permutation count.",
+      "Click 'Spin Variant' to live-preview random variations and check the exact permutation count.",
       "Select your audience via custom pasted emails, existing audience contacts, or tag-based segments.",
       "Switch to '1-to-1 Quick Compose' tab to test individual mailbox dispatches directly through the MTA.",
     ],
@@ -138,6 +141,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "cadence",
+    screenshot: "/docs-screenshots/drip_sequences.png",
     appId: "campaigns",
     title: "Multi-Step Drip Cadence (Auto-Stop on Reply)",
     shortDesc: "Automated follow-up drip sequences that automatically halt when prospects respond",
@@ -147,10 +151,10 @@ const GUIDE_SECTIONS: GuideSection[] = [
     overview:
       "Never embarrass yourself by sending an automated follow-up to a lead who already replied. The Cadence Engine locks Step 2 and Step 3 into the original RFC-822 email thread (In-Reply-To header) from the same pinned sender mailbox, and halts instantly upon receiving a reply.",
     howToUse: [
-      "Open Campaigns App and click the '🎯 Multi-Step Drip Cadence' mode button in the top bar.",
+      "Open Campaigns App and click the 'Multi-Step Drip Cadence' mode button in the top bar.",
       "Click 'Import Leads (CSV)' to paste leads with email, first name, and company.",
       "Review the visual 3-step timeline: Step 1 (Day 0) → Wait 3 Days → Step 2 (Follow-up) → Wait 4 Days → Step 3 (Break-up).",
-      "Click '⚡ Advance Cadence (+1 Day)' to evaluate due follow-up delays.",
+      "Click 'Advance Cadence (+1 Day)' to evaluate due follow-up delays.",
       "Test auto-stop anytime: Click 'Simulate Reply' on any active lead to see their status flip to 'Replied & Auto-Halted' immediately!",
     ],
     proTips: [
@@ -170,6 +174,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "webmail",
+    screenshot: "/docs-screenshots/mailboxes.png",
     appId: "webmail",
     title: "Unified Webmail Client (Self-Hosted IMAP)",
     shortDesc: "Standalone webmail client to read, filter, search, and reply across all your mailboxes",
@@ -210,11 +215,11 @@ const GUIDE_SECTIONS: GuideSection[] = [
     overview:
       "Cold email deliverability lives and dies by mailbox reputation. The AI Warmup engine runs autonomous peer-to-peer simulated B2B email threads between your mailboxes, opens them, marks them as important, stars them, and replies with multi-turn realistic engineering and business dialogue.",
     howToUse: [
-      "Open 'Mailbox Pools' and click Tab 4: '⚡ AI Warmup Peer Network'.",
+      "Open 'Mailbox Pools' and click Tab 4: 'AI Warmup Peer Network'.",
       "Review the live Inbox Placement Rate gauge (typically 99.5% - 99.8%).",
       "Configure your daily warmup ramp: set daily increment (e.g. +3 emails/day) and max warmup volume (e.g. 35/day).",
       "Enable 'Auto-Star & Mark Important' and 'Auto-Spam Rescue' in Settings.",
-      "Click '⚡ Trigger AI Warmup Round' to immediately dispatch a conversational exchange round.",
+      "Click 'Trigger AI Warmup Round' to immediately dispatch a conversational exchange round.",
     ],
     proTips: [
       "The background worker runs automatically every 30 minutes with randomized jitter so email providers see natural human conversational patterns.",
@@ -233,6 +238,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "verifier",
+    screenshot: "/docs-screenshots/contacts.png",
     appId: "contacts",
     title: "Lead Hygiene & Syntax/MX Verifier (ZeroBounce Killer)",
     shortDesc: "Built-in MX lookup, disposable burner detection, and syntax validation with zero fees",
@@ -242,9 +248,9 @@ const GUIDE_SECTIONS: GuideSection[] = [
     overview:
       "Avoid paying ZeroBounce or NeverBounce $0.005 per email. The Lead Verifier checks RFC-5322 syntax, queries authoritative DNS nameservers for live MX records, detects disposable burner domains (e.g., mailinator), and flags generic role accounts before you send.",
     howToUse: [
-      "Open 'Audience Contacts' and click the '🛡️ Lead Hygiene & Syntax/MX Verifier' tab at the top.",
+      "Open 'Audience Contacts' and click the 'Lead Hygiene & Syntax/MX Verifier' tab at the top.",
       "Paste your lead list (one email per line or comma-separated CSV rows).",
-      "Click '⚡ Run Real-Time Hygiene Audit'.",
+      "Click 'Run Real-Time Hygiene Audit'.",
       "Review the color-coded breakdown: Deliverable (Green), Risky Role (Amber), Invalid/No MX (Red).",
       "Click 'Import Clean Leads' to instantly add only deliverable emails into your audience with a 100/100 score.",
     ],
@@ -265,6 +271,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "dns",
+    screenshot: "/docs-screenshots/dns.png",
     appId: "dns",
     title: "DNS, SPF, DKIM, RBL Watchdog & Cloudflare Sync",
     shortDesc: "Automated cryptographic DNS records, live RBL blacklist monitoring & Cloudflare API sync",
@@ -275,7 +282,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     howToUse: [
       "Open 'DNS & Domains' and click 'Add Domain' to register your sending domain.",
       "Click 'Generate DKIM Key' to produce high-security 2048-bit keys.",
-      "Click the '🛡️ RBL Blacklist Watchdog' tab to audit your IPs and domains across Spamhaus ZEN, Barracuda BRBL, and SpamCop BL in real time.",
+      "Click the 'RBL Blacklist Watchdog' tab to audit your IPs and domains across Spamhaus ZEN, Barracuda BRBL, and SpamCop BL in real time.",
       "To auto-configure DNS: Enter your Cloudflare API Token and Zone ID, then click 'Sync with Cloudflare'.",
       "Click 'Verify DNS Now' to run live checks across SPF, DKIM, DMARC, and MX records.",
     ],
@@ -328,6 +335,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "ippools",
+    screenshot: "/docs-screenshots/ippools.png",
     appId: "ippools",
     title: "IP Pools & Egress Traffic Shaping",
     shortDesc: "Multi-IP rotation and ISP-specific rate limiting via KumoMTA shaping policy",
@@ -358,6 +366,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "analytics",
+    screenshot: "/docs-screenshots/analytics.png",
     appId: "analytics",
     title: "Delivery Reports & White-Label Client Audit Exporter",
     shortDesc: "Real-time delivery throughput graphs, ISP breakdown & 1-click branded PDF/CSV exporter",
@@ -389,6 +398,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "terminal",
+    screenshot: "/docs-screenshots/terminal.png",
     appId: "terminal",
     title: "System Diagnostics & Developer Terminal",
     shortDesc: "Interactive web terminal with live log feeds, queue management, and CLI utilities",
@@ -465,6 +475,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "workflows",
+    screenshot: "/docs-screenshots/workflows.png",
     appId: "workflows",
     title: "Visual Workflow Sequences & DAG Automations",
     shortDesc: "Drag-and-drop Trigger → Delay → Condition → Email automation builder",
@@ -494,6 +505,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "templates",
+    screenshot: "/docs-screenshots/templates.png",
     appId: "templates",
     title: "Templates & Deliverability Radar",
     shortDesc: "HTML + plain-text templates with variable tags and spam-trigger scanning",
@@ -523,6 +535,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "sandbox",
+    screenshot: "/docs-screenshots/sandbox.png",
     appId: "sandbox",
     title: "MailSandbox Seed & Pre-Flight Tester",
     shortDesc: "Test inbox placement and SPF/DKIM/DMARC verdicts before bulk campaigns",
@@ -551,6 +564,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "suppressions",
+    screenshot: "/docs-screenshots/suppressions.png",
     appId: "suppressions",
     title: "Global Suppressions & Bounce Shield",
     shortDesc: "Automatic blocking for hard bounces, ARF complaints, and opt-outs",
@@ -579,6 +593,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "smtp_connect",
+    screenshot: "/docs-screenshots/smtp_connect.png",
     appId: "smtp_connect",
     title: "SMTP Connect & External App Relay",
     shortDesc: "Relay mail from WordPress, CRMs, Node.js, or Python via port 587 / 2525",
@@ -607,6 +622,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "kumomta",
+    screenshot: "/docs-screenshots/kumomta.png",
     appId: "kumomta",
     title: "KumoMTA Engine, Queue Control & Million-Scale Bus",
     shortDesc: "Inspect live RocksDB queues, suspend/purge domains, and tune ISP shaping",
@@ -652,6 +668,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "webhooks",
+    screenshot: "/docs-screenshots/webhooks.png",
     appId: "webhooks",
     title: "Real-Time HMAC Event Webhooks",
     shortDesc: "Stream delivery, bounce, open, and unsubscribe events to your backend",
@@ -680,6 +697,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "subaccounts",
+    screenshot: "/docs-screenshots/subaccounts.png",
     appId: "subaccounts",
     title: "Multi-Tenant Subaccounts & Scoped API Keys",
     shortDesc: "Isolate client accounts, daily quotas, allowed domains, and dedicated IP pools",
@@ -722,6 +740,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "infrastructure",
+    screenshot: "/docs-screenshots/infrastructure.png",
     appId: "infrastructure",
     title: "Cluster Infrastructure & Service Health",
     shortDesc: "Live CPU, RAM, spool disk, and 8-container daemon status",
@@ -750,6 +769,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "settings",
+    screenshot: "/docs-screenshots/settings.png",
     appId: "settings",
     title: "System Settings & Master Admin Management",
     shortDesc: "Customize desktop appearance, cluster policies, and create additional Master Admins",
@@ -921,7 +941,7 @@ export const DocsApp: React.FC = () => {
         {/* Guide Content Body */}
         <div className="p-8 max-w-4xl space-y-6">
           {/* Interactive UI Preview Card */}
-          <div className="rounded-2xl bg-[#0e1017] border border-[#242938] overflow-hidden shadow-2xl space-y-3">
+          <div className="rounded-lg bg-[#0e1017] border border-[#242938] overflow-hidden shadow-2xl space-y-3">
             <div className="px-5 py-3 border-b border-[#202532] bg-[#121520] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="flex gap-1.5">
@@ -944,10 +964,20 @@ export const DocsApp: React.FC = () => {
                 {selectedSection.uiMockup.sub}
               </p>
 
+              {selectedSection.screenshot && (
+                <div className="rounded-lg border border-[#23252a] overflow-hidden bg-[#07080a]">
+                  <img
+                    src={selectedSection.screenshot}
+                    alt={selectedSection.title}
+                    className="w-full h-auto object-cover block"
+                  />
+                </div>
+              )}
+
               {/* Stats Bar */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {selectedSection.uiMockup.stats.map((st, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-[#141724] border border-[#202538]">
+                  <div key={idx} className="p-3 rounded-lg bg-[#141724] border border-[#202538]">
                     <span className="text-[10px] font-mono uppercase text-[#8a8f98]">{st.label}</span>
                     <p className={`text-sm font-bold mt-0.5 ${st.color}`}>{st.value}</p>
                   </div>
@@ -957,7 +987,7 @@ export const DocsApp: React.FC = () => {
           </div>
 
           {/* Section 1: Overview & Moat */}
-          <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-2">
+          <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-2">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff]">
               Overview & Commercial Advantage
             </h3>
@@ -968,7 +998,7 @@ export const DocsApp: React.FC = () => {
 
           {/* Architecture / How It Works */}
           {selectedSection.architecture && selectedSection.architecture.length > 0 && (
-            <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+            <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-[#ff2e88] flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#ff2e88]" />
                 <span>Architecture &amp; How It Works</span>
@@ -985,7 +1015,7 @@ export const DocsApp: React.FC = () => {
           )}
 
           {/* Section 2: Step-by-Step Instructions */}
-          <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+          <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-white flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#27a644]" />
               <span>Operational Walkthrough</span>
@@ -1004,7 +1034,7 @@ export const DocsApp: React.FC = () => {
 
           {/* API / Config Reference */}
           {selectedSection.apiOrConfig && selectedSection.apiOrConfig.length > 0 && (
-            <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+            <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-[#fcfdff] flex items-center gap-2">
                 <FileCode2 className="w-4 h-4 text-[#fcfdff]" />
                 <span>API &amp; Configuration Reference</span>
@@ -1022,7 +1052,7 @@ export const DocsApp: React.FC = () => {
 
           {/* Copyable Sample Command */}
           {selectedSection.sampleCommand && (
-            <div className="p-4 rounded-2xl bg-[#090a0e] border border-[#1e222c] flex items-center justify-between gap-3">
+            <div className="p-4 rounded-lg bg-[#090a0e] border border-[#1e222c] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-[10px] font-mono uppercase text-[#8a8f98] mb-1">Example Command</div>
                 <pre className="text-[11px] font-mono text-[#e4e4e7] overflow-x-auto">{selectedSection.sampleCommand}</pre>
@@ -1040,7 +1070,7 @@ export const DocsApp: React.FC = () => {
 
           {/* Troubleshooting & Common Pitfalls */}
           {selectedSection.troubleshooting && selectedSection.troubleshooting.length > 0 && (
-            <div className="p-6 rounded-2xl bg-[#110e12] border border-[#2d1e26] space-y-3">
+            <div className="p-6 rounded-lg bg-[#110e12] border border-[#2d1e26] space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-[#f59e0b] flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-[#f59e0b]" />
                 <span>Troubleshooting &amp; Common Pitfalls</span>
@@ -1057,7 +1087,7 @@ export const DocsApp: React.FC = () => {
           )}
 
           {/* Section 3: Pro Tips & Best Practices */}
-          <div className="p-6 rounded-2xl bg-[#0f1420] border border-[#232f48] space-y-3">
+          <div className="p-6 rounded-lg bg-[#0f1420] border border-[#232f48] space-y-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-[#3b9eff] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#3b9eff]" />
               <span>Deliverability Pro-Tips & Deliverability Rules</span>
@@ -1074,7 +1104,7 @@ export const DocsApp: React.FC = () => {
 
           {/* Live Backend Blueprints */}
           {liveDocs.length > 0 && (
-            <div className="p-6 rounded-2xl bg-[#0c0d12] border border-[#1e222c] space-y-3">
+            <div className="p-6 rounded-lg bg-[#0c0d12] border border-[#1e222c] space-y-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-[#8a8f98]">
                 Live Backend API Blueprints (/api/v1/docs)
               </h3>
