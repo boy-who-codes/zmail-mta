@@ -54,7 +54,6 @@ func GetManager() *Manager {
 				"/app/policy/sources.toml",
 				"../deploy/docker/policy/sources.toml",
 				"deploy/docker/policy/sources.toml",
-				"/home/rahul/Desktop/mailops/deploy/docker/policy/sources.toml",
 			},
 			status: SyncStatus{
 				Status: "pending",

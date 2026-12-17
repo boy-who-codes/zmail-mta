@@ -19,9 +19,9 @@
 #     sudo bash /opt/hawkMTA/i.sh --fix-kumo
 #
 #   SSL & Domain Switching Modes (works for any domain/subdomain/IP):
-#     sudo bash /opt/hawkMTA/i.sh --ssl-cf hawkmta.us.ci <CF_DNS_API_TOKEN> [email]
-#     sudo bash /opt/hawkMTA/i.sh --ssl metainsyt.hawkmta.us.ci [email]
-#     sudo bash /opt/hawkMTA/i.sh --ssl-add client2.hawkmta.us.ci [email]
+#     sudo bash /opt/hawkMTA/i.sh --ssl-cf yourdomain.com <CF_DNS_API_TOKEN> [email]
+#     sudo bash /opt/hawkMTA/i.sh --ssl mail.yourdomain.com [email]
+#     sudo bash /opt/hawkMTA/i.sh --ssl-add client2.yourdomain.com [email]
 #     sudo bash /opt/hawkMTA/i.sh --set-domain clientbrand.com [email]         # Switch server domain + SSL cleanly
 #     sudo bash /opt/hawkMTA/i.sh --ssl-only
 # ==============================================================================
@@ -118,6 +118,13 @@ prepare_runtime_files() {
   chown -R 5000:5000 "${COMPOSE_DIR}/spool/mail"
   chmod -R 777 "${COMPOSE_DIR}/spool/mail"
   chmod -R 775 "${REPO_DIR}/backend/data"
+
+  # Initialize empty runtime policy files if missing (untracked in git)
+  [ -f "${CERT_DIR}/dkim_keys.json" ] || echo '{}' > "${CERT_DIR}/dkim_keys.json"
+  [ -f "${CERT_DIR}/local_domains.json" ] || echo '{}' > "${CERT_DIR}/local_domains.json"
+  [ -f "${CERT_DIR}/relay_hosts.json" ] || echo '["127.0.0.1/32"]' > "${CERT_DIR}/relay_hosts.json"
+  [ -f "${CERT_DIR}/suppressions.json" ] || echo '[]' > "${CERT_DIR}/suppressions.json"
+  [ -f "${CERT_DIR}/sources.toml" ] || touch "${CERT_DIR}/sources.toml"
 
   # Ensure Roundcube post-setup hook is executable
   if [ -f "${COMPOSE_DIR}/roundcube/entrypoint-custom.sh" ]; then
@@ -707,7 +714,7 @@ run_config_wizard() {
     2) w_ssl="letsencrypt" ;;
     3)
       w_ssl="cloudflare"
-      read -r -p "Cloudflare Root Domain (e.g. hawkmta.us.ci): " w_cf_root
+      read -r -p "Cloudflare Root Domain (e.g. yourdomain.com): " w_cf_root
       read -r -s -p "Cloudflare DNS API Token: " w_cf_tok
       echo ""
       ;;
@@ -814,7 +821,7 @@ show_menu() {
         [ -n "$dom" ] && bash "${SELF_SCRIPT}" --set-domain "$dom" "${em:-admin@${dom}}"
         ;;
       6)
-        read -r -p "Enter root domain (e.g. hawkmta.us.ci): " rdom
+        read -r -p "Enter root domain (e.g. yourdomain.com): " rdom
         read -r -s -p "Enter Cloudflare DNS API Token: " cftok
         echo ""
         read -r -p "Admin email [admin@${rdom}]: " em
@@ -1095,7 +1102,7 @@ case "${1:-}" in
     ;;
   --ssl-cf)
     if [ -z "${2:-}" ] || [ -z "${3:-}" ]; then
-      echo "Usage: sudo bash $0 --ssl-cf hawkmta.us.ci <CLOUDFLARE_DNS_API_TOKEN> [email]"
+      echo "Usage: sudo bash $0 --ssl-cf yourdomain.com <CLOUDFLARE_DNS_API_TOKEN> [email]"
       exit 1
     fi
     issue_cloudflare_wildcard_ssl "$2" "$3" "${4:-}"

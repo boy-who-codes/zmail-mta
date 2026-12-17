@@ -100,7 +100,6 @@ func GetCollector() *TelemetryCollector {
 				"/app/logs",
 				"deploy/docker/logs",
 				"../deploy/docker/logs",
-				"/home/rahul/Desktop/mailops/deploy/docker/logs",
 			},
 		}
 	})

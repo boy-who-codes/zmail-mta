@@ -1832,11 +1832,11 @@ export const CampaignsApp: React.FC<{
                                 firstEmail ? c.email?.toLowerCase() === firstEmail.toLowerCase() : true
                               );
                               return {
-                                first_name: matched?.name || "Rahul",
-                                name: matched?.name || "Rahul",
+                                first_name: matched?.name || "Alex",
+                                name: matched?.name || "Alex",
                                 email: matched?.email || firstEmail || "recipient@example.com",
-                                company: matched?.company || "Zekea",
-                                sender_name: formFromName || "ZEVARG Team",
+                                company: matched?.company || "Acme Corp",
+                                sender_name: formFromName || "Sender Team",
                                 unsubscribe_url: formUnsubURL || "https://example.com/unsubscribe",
                                 ...(matched?.custom_fields || {}),
                               };
@@ -2571,11 +2571,11 @@ export const CampaignsApp: React.FC<{
                                 firstEmail ? c.email?.toLowerCase() === firstEmail.toLowerCase() : true
                               );
                               return {
-                                first_name: matched?.name || "Rahul",
-                                name: matched?.name || "Rahul",
+                                first_name: matched?.name || "Alex",
+                                name: matched?.name || "Alex",
                                 email: matched?.email || firstEmail || "recipient@example.com",
-                                company: matched?.company || "Zekea",
-                                sender_name: formFromName || "ZEVARG Team",
+                                company: matched?.company || "Acme Corp",
+                                sender_name: formFromName || "Sender Team",
                                 unsubscribe_url: formUnsubURL || "https://example.com/unsubscribe",
                                 ...(matched?.custom_fields || {}),
                               };
@@ -3912,11 +3912,11 @@ export const CampaignsApp: React.FC<{
                             firstEmail ? c.email?.toLowerCase() === firstEmail.toLowerCase() : true
                           );
                           return {
-                            first_name: matched?.name || "Rahul",
-                            name: matched?.name || "Rahul",
+                            first_name: matched?.name || "Alex",
+                            name: matched?.name || "Alex",
                             email: matched?.email || firstEmail || "recipient@example.com",
-                            company: matched?.company || "Zekea",
-                            sender_name: formFromName || "ZEVARG Team",
+                            company: matched?.company || "Acme Corp",
+                            sender_name: formFromName || "Sender Team",
                             unsubscribe_url: formUnsubURL || "https://example.com/unsubscribe",
                             ...(matched?.custom_fields || {}),
                           };

@@ -1475,7 +1475,6 @@ func (s *Store) syncShapingTomlLocked() {
 		"/app/policy/shaping.toml",
 		"../deploy/docker/policy/shaping.toml",
 		"deploy/docker/policy/shaping.toml",
-		"/home/rahul/Desktop/mailops/deploy/docker/policy/shaping.toml",
 	}
 	for _, p := range paths {
 		if _, err := os.Stat(filepath.Dir(p)); err == nil {
