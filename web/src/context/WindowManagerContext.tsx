@@ -34,6 +34,8 @@ interface WindowManagerContextType {
   lockScreen: () => void;
   unlockScreen: (user: AuthUser) => void;
   logout: () => void;
+  activeView: AppId | "overview";
+  setActiveView: (view: AppId | "overview") => void;
   openApp: (appId: AppId) => void;
   closeWindow: (windowId: string) => void;
   minimizeWindow: (windowId: string) => void;
@@ -70,6 +72,7 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
   // Start with a clean desktop - NO apps opened by default!
   const [windows, setWindows] = useState<WindowInstance[]>([]);
   const [activeWindowId, setActiveWindowId] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<AppId | "overview">("overview");
   const [clusterStatus, setClusterStatus] = useState<ClusterStatus>(INITIAL_CLUSTER_STATUS);
   const [notifications, setNotifications] = useState<SystemNotification[]>(INITIAL_NOTIFICATIONS);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
@@ -252,6 +255,8 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
       }
       return;
     }
+
+    setActiveView(appId);
 
     setWindows((prev) => {
       const maxZ = prev.length > 0 ? Math.max(...prev.map((w) => w.zIndex), 10) : 10;
@@ -454,6 +459,8 @@ export function WindowManagerProvider({ children }: { children: React.ReactNode 
         lockScreen,
         unlockScreen,
         logout,
+        activeView,
+        setActiveView,
         openApp,
         closeWindow,
         minimizeWindow,

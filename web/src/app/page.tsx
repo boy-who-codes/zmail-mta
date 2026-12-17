@@ -2,13 +2,13 @@
 
 import { WindowManagerProvider } from "../context/WindowManagerContext";
 import { TourProvider } from "../context/TourContext";
-import { Desktop } from "../components/os/Desktop";
+import { SaasShell } from "../components/os/SaasShell";
 
 export default function Home() {
   return (
     <TourProvider>
       <WindowManagerProvider>
-        <Desktop />
+        <SaasShell />
       </WindowManagerProvider>
     </TourProvider>
   );
