@@ -607,7 +607,6 @@ export const SaasShell: React.FC = () => {
                     onClick={() => {
                       if (hasSubItems && !sidebarCollapsed) {
                         setExpandedSections((prev) => ({ ...prev, [sec.id]: !isExpanded }));
-                        if (!isActive) navigateTo(sec.tabs[0].id);
                       } else {
                         navigateTo(sec.tabs[0].id);
                       }
