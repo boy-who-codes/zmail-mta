@@ -42,6 +42,8 @@ import {
   Layers,
   Zap,
   Upload,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 export interface Contact {
@@ -142,6 +144,7 @@ export const ContactsApp: React.FC = () => {
   });
   const [newFolderName, setNewFolderName] = useState("");
   const [showNewFolderInput, setShowNewFolderInput] = useState(false);
+  const [foldersCollapsed, setFoldersCollapsed] = useState(false);
 
   const saveCustomFolders = (next: string[]) => {
     setCustomFolders(next);
@@ -560,7 +563,7 @@ export const ContactsApp: React.FC = () => {
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>👥 Audience Directory ({contacts.length})</span>
+                <span>Audience Directory ({contacts.length})</span>
               </button>
 
               <button
@@ -573,7 +576,7 @@ export const ContactsApp: React.FC = () => {
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>🛡️ Lead Hygiene & Syntax/MX Verifier (ZeroBounce Studio)</span>
+                <span>Lead Hygiene &amp; Syntax/MX Verifier</span>
               </button>
             </div>
 
@@ -734,7 +737,7 @@ export const ContactsApp: React.FC = () => {
                             className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white disabled:opacity-50 text-[#0a0a0c] font-bold text-xs shadow-md shadow-black/70 transition-all cursor-pointer"
                           >
                             <Zap className={`w-3.5 h-3.5 ${isVerifying ? "animate-spin" : ""}`} />
-                            <span>{isVerifying ? "Verifying MX & Syntax..." : "⚡ Run Real-Time Hygiene Audit"}</span>
+                            <span>{isVerifying ? "Verifying MX & Syntax..." : "Run Real-Time Hygiene Audit"}</span>
                           </button>
                         </div>
                       </div>
@@ -927,6 +930,16 @@ export const ContactsApp: React.FC = () => {
 
               {/* CREATE CONTACT BUTTON (Opens Full Screen, NO DIALOG, Black on Pink) */}
               <button
+                type="button"
+                onClick={() => setFoldersCollapsed((v) => !v)}
+                title={foldersCollapsed ? "Show folders" : "Collapse folders"}
+                className="px-2.5 py-1.5 rounded-lg bg-[#141720] hover:bg-[#1a1f2b] border border-[#262c3b] text-[#d0d6e0] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+              >
+                {foldersCollapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{foldersCollapsed ? "Folders" : "Hide Folders"}</span>
+              </button>
+
+              <button
                 onClick={handleOpenAddScreen}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#fcfdff] hover:bg-white text-[#0a0a0c] font-bold text-xs shadow-md shadow-black/70 transition-all active:scale-95 cursor-pointer"
               >
@@ -936,10 +949,11 @@ export const ContactsApp: React.FC = () => {
             </div>
           </div>
 
-          {/* Main Layout: Folder Sidebar + Table */}
-          <div className="flex-1 flex overflow-hidden">
+          {/* Main Layout: Collapsible Folder Sidebar + Table */}
+          <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
             {/* Left Segment List */}
-            <div className="w-56 bg-[#0a0b0e] border-r border-[#1e222c] p-3 space-y-1 shrink-0">
+            {!foldersCollapsed && (
+              <div className="w-full md:w-56 max-h-48 md:max-h-none overflow-y-auto bg-[#0a0b0e] border-b md:border-b-0 md:border-r border-[#1e222c] p-3 space-y-1 shrink-0">
               <div className="flex items-center justify-between px-2 mb-2">
                 <span className="text-[10px] uppercase font-mono text-[#8a8f98] font-semibold">
                   Folders / Segments
@@ -1014,11 +1028,12 @@ export const ContactsApp: React.FC = () => {
                   </div>
                 );
               })}
-            </div>
+              </div>
+            )}
 
             {/* Contacts Table */}
-            <div className="flex-1 overflow-auto p-5">
-              <div className="rounded-2xl border border-[#1f232f] bg-[#0e1017] overflow-hidden shadow-xl shadow-black/40">
+            <div className="flex-1 overflow-auto p-3 sm:p-5">
+              <div className="rounded-lg border border-[#1f232f] bg-[#0e1017] overflow-x-auto shadow-lg shadow-black/40">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-[#1f232f] bg-[#12141d] text-[#8a8f98] text-[11px]">

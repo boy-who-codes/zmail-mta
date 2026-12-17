@@ -859,7 +859,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
             <div className="flex items-center gap-3 text-[11px] font-mono">
               <span className="text-[#8a8f98]">Sender Mode:</span>
               <span className={senderMode === "pool" ? "text-[#fcfdff] font-bold" : "text-white"}>
-                {senderMode === "pool" ? "★ Auto-Rotating Mailbox Pool" : "Single Static Sender"}
+                {senderMode === "pool" ? "Auto-Rotating Mailbox Pool" : "Single Static Sender"}
               </span>
             </div>
           </div>
@@ -1010,7 +1010,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                     </div>
 
                     <p className="text-[10px] text-white/90 bg-white/[0.04] border border-white/[0.15] p-2 rounded-lg leading-relaxed">
-                      💡 <strong>Deliverability Protection:</strong> Mailbox rotation automatically distributes Step 1 across this pool. Follow-up steps will strictly lock to the assigned origin sender to preserve thread context and prevent spam penalties.
+                      <strong>Deliverability Protection:</strong> Mailbox rotation automatically distributes Step 1 across this pool. Follow-up steps will strictly lock to the assigned origin sender to preserve thread context and prevent spam penalties.
                     </p>
                   </div>
                 ) : (
@@ -1290,7 +1290,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         : "text-[#8a8f98] hover:text-white"
                     }`}
                   >
-                    ✍ Custom Email List
+                    Custom Email List
                   </button>
                   <button
                     type="button"
@@ -1301,7 +1301,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         : "text-[#8a8f98] hover:text-white"
                     }`}
                   >
-                    👥 Contacts Directory ({contacts.length})
+                    Contacts Directory ({contacts.length})
                   </button>
                   <button
                     type="button"
@@ -1312,7 +1312,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                         : "text-[#8a8f98] hover:text-white"
                     }`}
                   >
-                    🏷 Filter by Tag / Segment
+                    Filter by Tag / Segment
                   </button>
                 </div>
 
@@ -1440,7 +1440,7 @@ export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "w
                               : "bg-[#141720] text-[#8a8f98] border-[#262c3b] hover:text-white"
                           }`}
                         >
-                          🏷 {tag}
+                          {tag}
                         </button>
                       ))}
                     </div>

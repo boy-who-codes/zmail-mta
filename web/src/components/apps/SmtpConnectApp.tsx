@@ -450,7 +450,7 @@ export const SmtpConnectApp: React.FC = () => {
                       className="px-2.5 py-1 rounded bg-[#3b9eff]/20 hover:bg-[#3b9eff]/30 border border-[#3b9eff]/40 text-[11px] font-mono text-[#3b9eff] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Zap className={`w-3.5 h-3.5 ${testingConnection ? "animate-spin" : ""}`} />
-                      <span>{testingConnection ? "Pinging 587..." : "⚡ Test Handshake"}</span>
+                      <span>{testingConnection ? "Pinging 587..." : "Test Handshake"}</span>
                     </button>
                     <button
                       onClick={() => {
@@ -478,7 +478,7 @@ export const SmtpConnectApp: React.FC = () => {
                     </div>
                     {testResult.success && (
                       <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#27a644]/20">
-                        ⚡ {testResult.latency_ms}ms latency
+                        {testResult.latency_ms}ms latency
                       </span>
                     )}
                   </div>
@@ -1194,7 +1194,7 @@ export const SmtpConnectApp: React.FC = () => {
                   className="px-2.5 py-1.5 rounded bg-[#3b9eff]/20 hover:bg-[#3b9eff]/30 border border-[#3b9eff]/40 text-xs font-mono text-[#3b9eff] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Zap className={`w-3.5 h-3.5 ${testingConnection ? "animate-spin" : ""}`} />
-                  <span>{testingConnection ? "Pinging 587..." : "⚡ Test Handshake"}</span>
+                  <span>{testingConnection ? "Pinging 587..." : "Test Handshake"}</span>
                 </button>
 
                 <div className="flex gap-2">

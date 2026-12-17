@@ -1293,7 +1293,7 @@ export const MailboxesApp: React.FC = () => {
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
                 >
                   <Bot className={`w-3.5 h-3.5 ${triggeringAi ? "animate-spin" : ""}`} />
-                  <span>{triggeringAi ? "Exchanging AI Round..." : "⚡ Trigger AI Warmup Round"}</span>
+                  <span>{triggeringAi ? "Exchanging AI Round..." : "Trigger AI Warmup Round"}</span>
                 </button>
               </div>
             </div>

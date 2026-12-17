@@ -842,7 +842,7 @@ export const SaasShell: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl bg-[#0e0f12] border border-[#23252a] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+            className="w-full max-w-2xl rounded-xl bg-[#0e0f12] border border-[#23252a] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
           >
             <div className="px-5 py-4 border-b border-[#23252a] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -880,7 +880,7 @@ export const SaasShell: React.FC = () => {
 
               {doctorReport && (
                 <>
-                  <div className="p-3.5 rounded-xl bg-[#141518] border border-[#23252a] flex items-center justify-between gap-3">
+                  <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] flex items-center justify-between gap-3">
                     <div>
                       <div className="font-semibold text-[#f7f8f8]">
                         {doctorReport.summary}
@@ -904,7 +904,7 @@ export const SaasShell: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-xl bg-[#141518] border border-[#23252a] space-y-1.5">
+                    <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] space-y-1.5">
                       <div className="text-[11px] text-[#8a8f98] font-medium">
                         Port 25 Outbound Egress
                       </div>
@@ -922,7 +922,7 @@ export const SaasShell: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#141518] border border-[#23252a] space-y-1.5">
+                    <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] space-y-1.5">
                       <div className="text-[11px] text-[#8a8f98] font-medium">
                         Reverse DNS &amp; FCrDNS
                       </div>
@@ -940,7 +940,7 @@ export const SaasShell: React.FC = () => {
                   </div>
 
                   {doctorReport.actionable_recommendations?.length > 0 && (
-                    <div className="p-3.5 rounded-xl bg-[#141518] border border-[#23252a] space-y-1.5">
+                    <div className="p-3 rounded-lg bg-[#141518] border border-[#23252a] space-y-1.5">
                       <div className="text-[11px] font-semibold text-[#d0d6e0]">
                         Recommendations
                       </div>

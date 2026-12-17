@@ -483,7 +483,7 @@ export const DnsDomainsApp: React.FC = () => {
       });
 
       setCfSyncStatus(
-        `✅ Success! Auto-published ${res.records_created + res.records_updated} DNS records to Cloudflare. Verification is running now...`
+        `Success: Auto-published ${res.records_created + res.records_updated} DNS records to Cloudflare. Verification is running now...`
       );
       setTimeout(() => {
         checkDomainDns(selectedDomain);
@@ -658,7 +658,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#fcfdff]" />
-            <span>🛡️ RBL Blacklist Watchdog</span>
+            <span>RBL Blacklist Watchdog</span>
             {rblAudit && (
               <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${rblAudit.is_clean ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-rose-500/20 text-rose-400 border border-rose-500/30"}`}>
                 {rblAudit.is_clean ? "100% Clean" : `${rblAudit.listed_count} Listed`}
@@ -1547,7 +1547,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                     : "text-[#8a8f98] hover:text-white"
                 }`}
               >
-                ⚡ API Auto Sync
+                API Auto Sync
               </button>
               <button
                 type="button"
@@ -1560,7 +1560,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                     : "text-[#8a8f98] hover:text-white"
                 }`}
               >
-                📥 BIND Zone Import
+                BIND Zone Import
               </button>
               <button
                 type="button"
@@ -1571,7 +1571,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                     : "text-[#8a8f98] hover:text-white"
                 }`}
               >
-                💻 Session Script
+                Session Script
               </button>
             </div>
           </div>
@@ -1619,7 +1619,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
                       className="w-full py-2.5 bg-[#f38020] hover:bg-[#fa8b2c] text-white font-bold rounded-lg text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#f38020]/20 cursor-pointer disabled:opacity-50"
                     >
                       <Cloud className={`w-4 h-4 ${isSyncingCf ? "animate-spin" : ""}`} />
-                      <span>{isSyncingCf ? "Auto-publishing to Cloudflare..." : "⚡ 1-Click Sync to Cloudflare"}</span>
+                      <span>{isSyncingCf ? "Auto-publishing to Cloudflare..." : "1-Click Sync to Cloudflare"}</span>
                     </button>
                   </div>
                 ) : (
@@ -2161,7 +2161,7 @@ _dmarc 3600 IN TXT "${dmarcValue}"
 
                       <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
                         <span className="text-[10px] font-mono text-[#62666d] flex items-center gap-1">
-                          ⚡ {prov.response_time_ms}ms
+                          {prov.response_time_ms}ms
                         </span>
 
                         {prov.listed ? (

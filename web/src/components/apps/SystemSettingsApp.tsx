@@ -811,7 +811,7 @@ export const SystemSettingsApp: React.FC = () => {
           <div className="space-y-3 max-w-md">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-black text-xl shadow-lg shadow-white/5">
-                🦅
+                H
               </div>
               <div>
                 <h3 className="text-sm font-bold text-[#f7f8f8]">HawkMTA</h3>

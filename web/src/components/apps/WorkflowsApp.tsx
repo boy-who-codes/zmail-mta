@@ -1253,7 +1253,7 @@ export const WorkflowsApp: React.FC = () => {
                       .filter((f) => f.id !== "all")
                       .map((f) => (
                         <option key={f.id} value={f.id}>
-                          📁 {f.name}
+                          {f.name}
                         </option>
                       ))}
                   </select>
@@ -2472,7 +2472,7 @@ export const WorkflowsApp: React.FC = () => {
                             {w.status}
                           </span>
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141722] text-[#8a8f98]">
-                            📁 {w.folderName}
+                            {w.folderName}
                           </span>
                         </div>
 
