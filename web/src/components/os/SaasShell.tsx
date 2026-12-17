@@ -24,6 +24,20 @@ import {
   LogOut,
   ChevronDown,
   Server,
+  GitBranch,
+  Repeat,
+  FileCode2,
+  LayoutGrid,
+  BarChart3,
+  Webhook,
+  KeyRound,
+  Terminal as TerminalIcon,
+  BookOpen,
+  Globe,
+  Cpu,
+  ShieldAlert,
+  Sparkles,
+  UserCheck,
 } from "lucide-react";
 import { useWindowManager, isAppAllowedForUser } from "../../context/WindowManagerContext";
 import { AppId } from "../../types/os";
@@ -57,9 +71,13 @@ import { TerminalApp } from "../apps/TerminalApp";
 import { SystemSettingsApp } from "../apps/SystemSettingsApp";
 import { DocsApp } from "../apps/DocsApp";
 
+type ViewId = AppId | "overview" | "drip_sequences";
+
 interface SectionTab {
-  id: AppId | "overview";
+  id: ViewId;
   label: string;
+  desc?: string;
+  icon?: React.FC<{ className?: string }>;
 }
 
 interface SidebarSection {
@@ -74,41 +92,52 @@ const SECTIONS: SidebarSection[] = [
     id: "overview",
     label: "Overview",
     icon: LayoutDashboard,
-    tabs: [{ id: "overview", label: "Dashboard" }],
+    tabs: [{ id: "overview", label: "Dashboard", desc: "Setup checklist & live metrics", icon: LayoutDashboard }],
   },
   {
     id: "campaigns",
     label: "Campaigns",
     icon: Send,
     tabs: [
-      { id: "campaigns", label: "Broadcasts & Drips" },
-      { id: "workflows", label: "Workflows" },
-      { id: "templates", label: "Templates" },
+      { id: "campaigns", label: "Mass Campaigns", desc: "Create & send email broadcasts", icon: Send },
+      { id: "templates", label: "Templates", desc: "Reusable HTML email templates", icon: FileCode2 },
     ],
+  },
+  {
+    id: "drip_sequences",
+    label: "Drip Sequences",
+    icon: Repeat,
+    tabs: [{ id: "drip_sequences", label: "Drip Sequence Studio", desc: "Multi-step auto-stop follow-ups", icon: Repeat }],
+  },
+  {
+    id: "workflows",
+    label: "Workflows Studio",
+    icon: GitBranch,
+    tabs: [{ id: "workflows", label: "Visual Workflow Studio", desc: "Node-based automation canvas", icon: GitBranch }],
   },
   {
     id: "contacts",
     label: "Contacts",
     icon: Users,
     tabs: [
-      { id: "contacts", label: "Subscribers" },
-      { id: "suppressions", label: "Suppressions & Bounces" },
+      { id: "contacts", label: "Subscribers", desc: "Lists, segments & CSV import", icon: Users },
+      { id: "suppressions", label: "Suppressions & Bounces", desc: "Blocked & bounced addresses", icon: ShieldAlert },
     ],
   },
   {
     id: "mailboxes",
     label: "Mailboxes",
     icon: Mail,
-    tabs: [{ id: "mailboxes", label: "Senders & Warmup" }],
+    tabs: [{ id: "mailboxes", label: "Senders & Warmup", desc: "Mailboxes, pools & seed warmup", icon: Mail }],
   },
   {
     id: "deliverability",
     label: "Deliverability",
     icon: ShieldCheck,
     tabs: [
-      { id: "dns", label: "Domains & DNS" },
-      { id: "ippools", label: "IP Pools & Shaping" },
-      { id: "sandbox", label: "Inbox Sandbox" },
+      { id: "dns", label: "Domains & DNS", desc: "SPF, DKIM, DMARC & Cloudflare", icon: Globe },
+      { id: "ippools", label: "IP Pools & Shaping", desc: "Dedicated IPs & warmup schedules", icon: Server },
+      { id: "sandbox", label: "Inbox Sandbox", desc: "Test inbox vs spam placement", icon: Sparkles },
     ],
   },
   {
@@ -116,21 +145,61 @@ const SECTIONS: SidebarSection[] = [
     label: "System",
     icon: Settings,
     tabs: [
-      { id: "analytics", label: "Analytics" },
-      { id: "kumomta", label: "KumoMTA Queues" },
-      { id: "smtp_connect", label: "SMTP Connect" },
-      { id: "webhooks", label: "Webhooks" },
-      { id: "subaccounts", label: "Sub-accounts & API" },
-      { id: "infrastructure", label: "Server & ML" },
-      { id: "terminal", label: "Terminal" },
-      { id: "settings", label: "Settings" },
-      { id: "docs", label: "Docs" },
+      { id: "analytics", label: "Analytics", desc: "Delivery & provider reports", icon: BarChart3 },
+      { id: "kumomta", label: "KumoMTA Queues", desc: "Live MTA queues & shaping", icon: Cpu },
+      { id: "smtp_connect", label: "SMTP Connect", desc: "External app relay credentials", icon: KeyRound },
+      { id: "webhooks", label: "Webhooks", desc: "Real-time event endpoints", icon: Webhook },
+      { id: "subaccounts", label: "Sub-accounts & API", desc: "Client workspaces & API keys", icon: UserCheck },
+      { id: "infrastructure", label: "Server & ML", desc: "CPU, RAM, services & ML toggle", icon: Server },
+      { id: "terminal", label: "Terminal", desc: "Server diagnostics & logs", icon: TerminalIcon },
+      { id: "settings", label: "Settings", desc: "Access, security & preferences", icon: Settings },
+      { id: "docs", label: "Docs", desc: "Guides & walkthroughs", icon: BookOpen },
+    ],
+  },
+];
+
+// Top Navbar Dropdown Groups
+const NAVBAR_DROPDOWNS: { id: string; label: string; items: { id: ViewId; label: string; desc: string }[] }[] = [
+  {
+    id: "outreach",
+    label: "Outreach",
+    items: [
+      { id: "campaigns", label: "Mass Campaigns", desc: "Broadcasts & schedules" },
+      { id: "drip_sequences", label: "Drip Sequences", desc: "Multi-step follow-up cadence" },
+      { id: "workflows", label: "Workflows Studio", desc: "Visual automation canvas" },
+      { id: "templates", label: "Email Templates", desc: "HTML editor & preview" },
+      { id: "mailboxes", label: "Mailboxes & Warmup", desc: "Senders & seed warmup" },
+      { id: "contacts", label: "Contacts", desc: "Lists & CSV import" },
+    ],
+  },
+  {
+    id: "deliverability",
+    label: "Deliverability",
+    items: [
+      { id: "dns", label: "Domains & DNS", desc: "SPF, DKIM, DMARC & Cloudflare" },
+      { id: "ippools", label: "IP Pools & Shaping", desc: "IPs & rate limits" },
+      { id: "suppressions", label: "Suppressions & Bounces", desc: "Blocked addresses" },
+      { id: "sandbox", label: "Inbox Sandbox", desc: "Seed inbox placement test" },
+    ],
+  },
+  {
+    id: "ops",
+    label: "Operations",
+    items: [
+      { id: "analytics", label: "Analytics", desc: "Throughput & provider stats" },
+      { id: "kumomta", label: "KumoMTA Queues", desc: "Engine status & queues" },
+      { id: "smtp_connect", label: "SMTP Connect", desc: "Relay credentials" },
+      { id: "webhooks", label: "Webhooks", desc: "Event webhooks" },
+      { id: "subaccounts", label: "Sub-accounts & API", desc: "Tenants & API keys" },
+      { id: "infrastructure", label: "Server & ML", desc: "Resources & ML toggle" },
+      { id: "terminal", label: "Terminal", desc: "Diagnostics & logs" },
+      { id: "settings", label: "Settings", desc: "Security & preferences" },
+      { id: "docs", label: "Docs", desc: "Guides & help" },
     ],
   },
 ];
 
 const VIEW_COMPONENTS: Record<string, React.FC> = {
-  campaigns: CampaignsApp,
   workflows: WorkflowsApp,
   templates: TemplatesApp,
   contacts: ContactsApp,
@@ -161,13 +230,31 @@ export const SaasShell: React.FC = () => {
     toggleCommandPalette,
     currentUser,
     isLocked,
-    unlockScreen,
     lockScreen,
-    logout,
+  logout,
   } = useWindowManager();
+
+  const [currentView, setCurrentView] = useState<ViewId>(activeView);
+  useEffect(() => {
+    setCurrentView(activeView);
+  }, [activeView]);
+
+  const navigateTo = (view: ViewId) => {
+    setCurrentView(view);
+    if (view === "drip_sequences") {
+      setActiveView("campaigns");
+    } else {
+      setActiveView(view as AppId | "overview");
+    }
+    setOpenDropdown(null);
+    setRightMenuOpen(false);
+    setMobileDrawerOpen(false);
+  };
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [rightMenuOpen, setRightMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Top-bar Deliverability Doctor state
@@ -202,24 +289,24 @@ export const SaasShell: React.FC = () => {
     return SECTIONS.map((sec) => ({
       ...sec,
       tabs: sec.tabs.filter(
-        (t) => t.id === "overview" || isAppAllowedForUser(t.id, currentUser)
+        (t) => t.id === "overview" || t.id === "drip_sequences" || isAppAllowedForUser(t.id, currentUser)
       ),
     })).filter((sec) => sec.tabs.length > 0);
   }, [currentUser]);
 
   const activeSection = useMemo(() => {
     return (
-      visibleSections.find((sec) => sec.tabs.some((t) => t.id === activeView)) ||
+      visibleSections.find((sec) => sec.tabs.some((t) => t.id === currentView)) ||
       visibleSections[0]
     );
-  }, [visibleSections, activeView]);
+  }, [visibleSections, currentView]);
 
   const activeTab = useMemo(() => {
     return (
-      activeSection?.tabs.find((t) => t.id === activeView) ||
+      activeSection?.tabs.find((t) => t.id === currentView) ||
       activeSection?.tabs[0]
     );
-  }, [activeSection, activeView]);
+  }, [activeSection, currentView]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -235,14 +322,16 @@ export const SaasShell: React.FC = () => {
   }
 
   const ActiveViewComponent =
-    activeView !== "overview" ? VIEW_COMPONENTS[activeView] : null;
+    currentView !== "overview" && currentView !== "campaigns" && currentView !== "drip_sequences"
+      ? VIEW_COMPONENTS[currentView]
+      : null;
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#08090b] text-[#f7f8f8] overflow-hidden">
-      {/* FIXED HORIZONTAL TOP NAVBAR */}
+      {/* FIXED HORIZONTAL TOP NAVBAR WITH DROPDOWNS & RIGHT APPS MENU */}
       <header className="h-14 shrink-0 bg-[#0d0e11] border-b border-[#202227] px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
-        {/* Left: Sidebar Toggle + Brand + Breadcrumb */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        {/* Left: Sidebar Toggle + Brand + Navbar Dropdowns */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileDrawerOpen((v) => !v)}
@@ -267,7 +356,7 @@ export const SaasShell: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setActiveView("overview")}
+            onClick={() => navigateTo("overview")}
             className="flex items-center gap-2 cursor-pointer shrink-0"
           >
             <div className="w-7 h-7 rounded-lg bg-[#fcfdff] text-[#010102] flex items-center justify-center font-display text-xs">
@@ -278,22 +367,64 @@ export const SaasShell: React.FC = () => {
             </span>
           </button>
 
-          <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#62666d] pl-2 border-l border-[#202227] truncate">
-            <span>{activeSection?.label}</span>
-            <span>/</span>
-            <span className="text-[#d0d6e0] font-medium truncate">
-              {activeTab?.label}
-            </span>
-          </div>
+          {/* Horizontal Navbar Dropdowns */}
+          <nav className="hidden lg:flex items-center gap-1 pl-3 border-l border-[#202227]">
+            {NAVBAR_DROPDOWNS.map((group) => {
+              const allowedItems = group.items.filter(
+                (item) => item.id === "drip_sequences" || isAppAllowedForUser(item.id, currentUser)
+              );
+              if (allowedItems.length === 0) return null;
+              const isOpen = openDropdown === group.id;
+              return (
+                <div key={group.id} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(isOpen ? null : group.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer ${
+                      isOpen
+                        ? "bg-[#1a1c22] text-[#fcfdff]"
+                        : "text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-[#141519]"
+                    }`}
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown className="w-3 h-3" />
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      onMouseLeave={() => setOpenDropdown(null)}
+                      className="absolute left-0 mt-1.5 w-64 rounded-xl bg-[#111216] border border-[#23252a] shadow-2xl p-1.5 z-50"
+                    >
+                      {allowedItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => navigateTo(item.id)}
+                          className={`w-full text-left px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                            currentView === item.id
+                              ? "bg-white/10 text-[#fcfdff]"
+                              : "hover:bg-[#1a1c22] text-[#d0d6e0]"
+                          }`}
+                        >
+                          <div className="text-xs font-semibold text-[#f7f8f8]">{item.label}</div>
+                          <div className="text-[10px] text-[#8a8f98]">{item.desc}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Right: Search + Doctor + Engine Status + Webmail + Bell + User */}
+        {/* Right: Search + Doctor + Engine Status + Webmail + All Apps Right Menu + Bell + User */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Quick Search */}
           <button
             type="button"
             onClick={toggleCommandPalette}
-            className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs text-[#8a8f98] cursor-pointer"
+            className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-xs text-[#8a8f98] cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Search</span>
@@ -320,7 +451,7 @@ export const SaasShell: React.FC = () => {
           {/* Live Engine Pill */}
           <button
             type="button"
-            onClick={() => setActiveView("kumomta")}
+            onClick={() => navigateTo("kumomta")}
             className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141519] hover:bg-[#1a1c22] border border-[#23252a] text-[11px] font-mono text-[#d0d6e0] cursor-pointer"
             title="View KumoMTA Engine & Queues"
           >
@@ -344,6 +475,21 @@ export const SaasShell: React.FC = () => {
             <Mail className="w-3.5 h-3.5 text-[#3b9eff]" />
             <span className="hidden sm:inline">Webmail</span>
             <ExternalLink className="w-3 h-3 text-[#62666d] hidden sm:inline" />
+          </button>
+
+          {/* Right Menu: All Features / Apps Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => setRightMenuOpen((v) => !v)}
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+              rightMenuOpen
+                ? "bg-[#fcfdff] text-[#010102] border-[#fcfdff]"
+                : "bg-[#141519] hover:bg-[#1a1c22] border-[#23252a] text-[#d0d6e0] hover:text-[#fcfdff]"
+            }`}
+            title="All Apps & Tools (Right Menu)"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Apps</span>
           </button>
 
           {/* Notifications Bell */}
@@ -388,7 +534,7 @@ export const SaasShell: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setActiveView("settings");
+                    navigateTo("settings");
                     setUserMenuOpen(false);
                   }}
                   className="w-full text-left px-3 py-2 hover:bg-[#1c1e24] text-[#d0d6e0] flex items-center gap-2 cursor-pointer"
@@ -450,10 +596,7 @@ export const SaasShell: React.FC = () => {
                 <button
                   key={sec.id}
                   type="button"
-                  onClick={() => {
-                    setActiveView(sec.tabs[0].id);
-                    setMobileDrawerOpen(false);
-                  }}
+                  onClick={() => navigateTo(sec.tabs[0].id)}
                   title={sidebarCollapsed ? sec.label : undefined}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     isActive
@@ -509,24 +652,28 @@ export const SaasShell: React.FC = () => {
 
         {/* MAIN AREA WITH TABBED VIEW */}
         <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#08090b] overflow-hidden">
-          {/* Section Header + Horizontal Sub-Tabs (hidden on Overview since Overview has its own hero header) */}
-          {activeView !== "overview" && activeSection && (
-            <div className="shrink-0 bg-[#0b0c0f] border-b border-[#202227] px-4 sm:px-6 pt-4">
-              <div className="flex items-center justify-between gap-4 pb-3">
-                <h1 className="font-display text-lg sm:text-xl text-[#fcfdff] tracking-wider">
-                  {activeSection.label}
-                </h1>
+          {currentView !== "overview" && activeSection && (
+            <div className="shrink-0 bg-[#0b0c0f] border-b border-[#202227] px-4 sm:px-6 pt-3.5">
+              <div className="flex items-center justify-between gap-4 pb-2.5">
+                <div>
+                  <h1 className="font-display text-lg sm:text-xl text-[#fcfdff] tracking-wider">
+                    {activeTab?.label || activeSection.label}
+                  </h1>
+                  {activeTab?.desc && (
+                    <p className="text-[11px] text-[#8a8f98] mt-0.5">{activeTab.desc}</p>
+                  )}
+                </div>
               </div>
 
               {activeSection.tabs.length > 1 && (
                 <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
                   {activeSection.tabs.map((tab) => {
-                    const isTabActive = activeView === tab.id;
+                    const isTabActive = currentView === tab.id;
                     return (
                       <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setActiveView(tab.id)}
+                        onClick={() => navigateTo(tab.id)}
                         className={`px-3.5 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                           isTabActive
                             ? "border-[#fcfdff] text-[#fcfdff]"
@@ -542,23 +689,102 @@ export const SaasShell: React.FC = () => {
             </div>
           )}
 
-          {/* Active Page Content */}
+          {/* Active Page Content (Full height for Studios!) */}
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-            {activeView === "overview" ? (
+            {currentView === "overview" ? (
               <OverviewDashboard
                 onOpenDoctor={() => {
                   setDoctorOpen(true);
                   runDoctorProbe();
                 }}
               />
+            ) : currentView === "campaigns" ? (
+              <div className="h-full min-h-[600px]">
+                <CampaignsApp initialMode="campaigns" />
+              </div>
+            ) : currentView === "drip_sequences" ? (
+              <div className="h-full min-h-[600px]">
+                <CampaignsApp initialMode="cadence" />
+              </div>
             ) : ActiveViewComponent ? (
-              <div className="h-full min-h-[540px]">
+              <div className="h-full min-h-[600px]">
                 <ActiveViewComponent />
               </div>
             ) : null}
           </div>
         </main>
       </div>
+
+      {/* RIGHT MENU DRAWER: ALL FEATURES FROM OLD UI */}
+      {rightMenuOpen && (
+        <div
+          onClick={() => setRightMenuOpen(false)}
+          className="fixed inset-0 bg-black/50 z-50 flex justify-end"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-80 sm:w-96 h-full bg-[#0e0f12] border-l border-[#23252a] shadow-2xl flex flex-col"
+          >
+            <div className="px-4 py-3.5 border-b border-[#23252a] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <LayoutGrid className="w-4 h-4 text-[#fcfdff]" />
+                <h2 className="font-display text-sm text-[#fcfdff] tracking-wider">
+                  ALL HAWKMTA APPS
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRightMenuOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-[#1a1c22] text-[#8a8f98] hover:text-[#fcfdff] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-5">
+              {visibleSections.map((sec) => (
+                <div key={sec.id} className="space-y-2">
+                  <div className="text-[10px] font-display text-[#8a8f98] tracking-wider">
+                    {sec.label}
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {sec.tabs.map((tab) => {
+                      const TabIcon = tab.icon || sec.icon;
+                      const isCurrent = currentView === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => navigateTo(tab.id)}
+                          className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-center gap-3 cursor-pointer ${
+                            isCurrent
+                              ? "bg-white/10 border-white/25 text-[#fcfdff]"
+                              : "bg-[#141518] hover:bg-[#1a1c22] border-[#23252a] text-[#d0d6e0]"
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-[#0a0b0d] border border-[#23252a] flex items-center justify-center shrink-0">
+                            <TabIcon className="w-4 h-4 text-[#fcfdff]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-[#f7f8f8] truncate">
+                              {tab.label}
+                            </div>
+                            {tab.desc && (
+                              <div className="text-[10px] text-[#8a8f98] truncate">
+                                {tab.desc}
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* DELIVERABILITY DOCTOR TOP-BAR MODAL */}
       {doctorOpen && (

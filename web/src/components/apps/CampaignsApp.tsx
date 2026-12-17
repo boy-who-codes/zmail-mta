@@ -118,7 +118,9 @@ export interface CampaignItem {
   steps?: any[];
 }
 
-export const CampaignsApp: React.FC = () => {
+export const CampaignsApp: React.FC<{ initialMode?: "campaigns" | "cadence" | "workflows" }> = ({
+  initialMode = "campaigns",
+}) => {
   const { openApp } = useWindowManager();
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -304,7 +306,10 @@ export const CampaignsApp: React.FC = () => {
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
 
   // Top App Mode Switcher: "campaigns" | "cadence" | "workflows"
-  const [appMode, setAppMode] = useState<"campaigns" | "cadence" | "workflows">("campaigns");
+  const [appMode, setAppMode] = useState<"campaigns" | "cadence" | "workflows">(initialMode);
+  useEffect(() => {
+    setAppMode(initialMode);
+  }, [initialMode]);
 
   // Drip Sequence Cadence State
   const [selectedSequenceCampaignId, setSelectedSequenceCampaignId] = useState<string>("");
