@@ -131,13 +131,55 @@ export const ContactsApp: React.FC = () => {
   const [formCompany, setFormCompany] = useState("");
   const [formStage, setFormStage] = useState<Contact["stage"]>("Lead");
   const [formList, setFormList] = useState("");
+  const [customFolders, setCustomFolders] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = JSON.parse(localStorage.getItem("hawkmta_contact_folders") || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const [newFolderName, setNewFolderName] = useState("");
+  const [showNewFolderInput, setShowNewFolderInput] = useState(false);
+
+  const saveCustomFolders = (next: string[]) => {
+    setCustomFolders(next);
+    try {
+      localStorage.setItem("hawkmta_contact_folders", JSON.stringify(next));
+    } catch {}
+  };
+
+  const handleCreateFolder = () => {
+    const clean = newFolderName.trim();
+    if (!clean || clean.toLowerCase() === "all contacts") return;
+    if (!customFolders.includes(clean)) {
+      saveCustomFolders([...customFolders, clean]);
+    }
+    setSelectedFolder(clean);
+    setNewFolderName("");
+    setShowNewFolderInput(false);
+  };
+
+  const handleDeleteFolder = (name: string) => {
+    saveCustomFolders(customFolders.filter((f) => f !== name));
+    if (selectedFolder === name) setSelectedFolder("All Contacts");
+  };
+
+  const dynamicFolderNames = Array.from(
+    new Set([
+      ...customFolders,
+      ...contacts.map((c) => c.list).filter((l) => l && l !== "All Contacts"),
+    ])
+  );
 
   const folders = [
-    { name: "All Contacts", count: contacts.length },
-    { name: "Enterprise Tier", count: contacts.filter((c) => c.list === "Enterprise Tier").length },
-    { name: "Q4 High-Touch", count: contacts.filter((c) => c.list === "Q4 High-Touch").length },
-    { name: "Developer Self-Serve", count: contacts.filter((c) => c.list === "Developer Self-Serve").length },
-    { name: "Inactive Re-engagement", count: contacts.filter((c) => c.list === "Inactive Re-engagement").length },
+    { name: "All Contacts", count: contacts.length, removable: false },
+    ...dynamicFolderNames.map((name) => ({
+      name,
+      count: contacts.filter((c) => c.list === name).length,
+      removable: customFolders.includes(name) && contacts.every((c) => c.list !== name),
+    })),
   ];
 
   const filtered = contacts.filter((c) => {
@@ -172,7 +214,7 @@ export const ContactsApp: React.FC = () => {
     setFormLastName("");
     setFormCompany("");
     setFormStage("Lead");
-    setFormList(selectedFolder === "All Contacts" ? "Enterprise Tier" : selectedFolder);
+    setFormList(selectedFolder === "All Contacts" ? (dynamicFolderNames[0] || "") : selectedFolder);
     setScreenView("add");
   };
 
@@ -445,15 +487,15 @@ export const ContactsApp: React.FC = () => {
                   >
                     {Array.from(
                       new Set([
-                        ...contacts.map((c) => c.list).filter(Boolean),
+                        ...dynamicFolderNames,
                         formList,
                       ].filter(Boolean))
                     ).length === 0 && (
-                      <option value="" disabled>No segments — click + to add</option>
+                      <option value="" disabled>No folders — click + to add</option>
                     )}
                     {Array.from(
                       new Set([
-                        ...contacts.map((c) => c.list).filter(Boolean),
+                        ...dynamicFolderNames,
                         formList,
                       ].filter(Boolean))
                     ).map((seg) => (
@@ -465,9 +507,13 @@ export const ContactsApp: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      const custom = prompt("Enter new Audience Segment name:");
+                      const custom = prompt("Enter new folder name:");
                       if (custom && custom.trim()) {
-                        setFormList(custom.trim());
+                        const clean = custom.trim();
+                        if (!customFolders.includes(clean)) {
+                          saveCustomFolders([...customFolders, clean]);
+                        }
+                        setFormList(clean);
                       }
                     }}
                     title="Add new Audience Segment"
@@ -894,13 +940,50 @@ export const ContactsApp: React.FC = () => {
           <div className="flex-1 flex overflow-hidden">
             {/* Left Segment List */}
             <div className="w-56 bg-[#0a0b0e] border-r border-[#1e222c] p-3 space-y-1 shrink-0">
-              <span className="text-[10px] uppercase font-mono text-[#8a8f98] px-2 block mb-2 font-semibold">
-                Audience Segments
-              </span>
+              <div className="flex items-center justify-between px-2 mb-2">
+                <span className="text-[10px] uppercase font-mono text-[#8a8f98] font-semibold">
+                  Folders / Segments
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowNewFolderInput((v) => !v)}
+                  title="Create new folder"
+                  className="p-1 rounded hover:bg-[#1a1d27] text-[#8a8f98] hover:text-[#fcfdff] cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {showNewFolderInput && (
+                <div className="flex items-center gap-1 px-1 pb-2">
+                  <input
+                    type="text"
+                    value={newFolderName}
+                    onChange={(e) => setNewFolderName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleCreateFolder();
+                      }
+                    }}
+                    placeholder="Folder name..."
+                    className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#141720] border border-[#262c3b] text-[11px] text-[#f7f8f8] focus:outline-none focus:border-white/40"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateFolder}
+                    className="px-2 py-1 rounded-lg bg-[#fcfdff] text-[#010102] text-[10px] font-semibold cursor-pointer"
+                  >
+                    Add
+                  </button>
+                </div>
+              )}
+
               {folders.map((f) => {
                 const isSelected = selectedFolder === f.name;
                 return (
-                  <button
+                  <div
                     key={f.name}
                     onClick={() => setSelectedFolder(f.name)}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
@@ -910,10 +993,25 @@ export const ContactsApp: React.FC = () => {
                     }`}
                   >
                     <span className="truncate">{f.name}</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#1a1d27] text-[#8a8f98]">
-                      {f.count}
-                    </span>
-                  </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#1a1d27] text-[#8a8f98]">
+                        {f.count}
+                      </span>
+                      {f.removable && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteFolder(f.name);
+                          }}
+                          title="Delete empty folder"
+                          className="p-0.5 rounded hover:bg-[#232736] text-[#62666d] hover:text-red-400 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
